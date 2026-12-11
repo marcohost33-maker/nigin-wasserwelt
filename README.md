@@ -3,7 +3,11 @@
 <p align="center"><b><a href="https://marcohost33-maker.github.io/nigin-wasserwelt/NIGIN_Wasserwelt_v4_27_1.html">▶ Im Browser spielen</a></b> &nbsp;·&nbsp; <b><a href="https://github.com/marcohost33-maker/nigin-wasserwelt/releases/download/v4.27.1/NIGIN_Wasserwelt_v4_27_1.html">⬇ HTML herunterladen</a></b> &nbsp;·&nbsp; Version 4.27.1</p>
 <p align="center"><sub>Eine Datei · läuft offline · ohne Konto · die Welt sendet keine Daten</sub></p>
 
+<p align="center"><img src="docs/screenshot.png" width="720" alt="Bildschirmfoto aus der Wasserwelt beim Start: eine weite, leicht gekräuselte türkisblaue Wasserfläche unter Nebel, am Horizont bewaldete Ufer. Links der Titel „Wasser. Erleben.“ mit kurzer Einleitung, darunter die Stimmungen Spiegelstille, Brise, Aare, Abendlicht, Regen und Sturm sowie ein Play-Knopf, rechts unten der Knopf „Eintauchen und erkunden“."></p>
+
 Ein interaktives 3D-Wasserlabor. Du erkundest die **Wasseroberfläche**, tauchst in eine **Unterwasserwelt** ab, schwimmst frei und suchst verborgene Lichtkerne. Sechs Stimmungen von Spiegelstille bis Sturm, Wellenhöhe, Wind und Regen lassen sich selbst einstellen. Ein Fingertipp setzt Wasserringe.
+
+*English summary:* An interactive 3D water lab: explore the water surface, dive into an underwater world, swim freely and look for hidden light cores. Six moods from mirror-calm to storm, wave height, wind and rain are yours to set. A single HTML file that runs offline, needs no account and sends no data; the texts are in German.
 
 ## So startest du
 
@@ -13,8 +17,44 @@ Ein interaktives 3D-Wasserlabor. Du erkundest die **Wasseroberfläche**, tauchst
 
 ## Bedienung
 
-- **Ziehen** Kamera · **Tippen** Wasserring · **Scrollen / Pinch** Zoom
-- Stimmungen und Kräfte im **Wasserstudio** · **⛶** Vollbild (am Desktop)
+Stimmungen und Kräfte stellst du im **Wasserstudio** ein.
+
+**An der Oberfläche**
+
+| Aktion | Tastatur | Maus / Touch |
+|---|---|---|
+| Kamera drehen · Zoom | – | ziehen · Mausrad bzw. zwei Finger |
+| Wasserring setzen | – | tippen bzw. klicken |
+| Kamerablick wählen | **1 / 2 / 3 / 4** | – |
+| Wellen abspielen und anhalten | **Leertaste** | Knopf *Play* |
+| Seitenleiste ein/aus | **H** | – |
+| Fenster-Menü | **V**, schliessen mit **Esc** | Knopf *Fenster* |
+| Fokusansicht verlassen | **Esc** | Knopf *Fokus* |
+| Abtauchen | **F** | Knopf *Eintauchen & Erkunden* |
+| Vollbild | – | Knopf *Vollbild* (am Desktop) |
+
+**Unter Wasser**
+
+| Aktion | Tastatur | Maus / Touch | Gamepad |
+|---|---|---|---|
+| Schwimmen | **W A S D**, **↑ / ↓** | Joystick | linker Stick |
+| Blick | – | ziehen | rechter Stick |
+| Steigen · Sinken | **Leertaste** · **Shift** | Knöpfe *Auf* · *Ab* | A (untere Taste) · B (rechte Taste) |
+| Schneller | **Strg** (links) | – | LB (linke Schultertaste) |
+| Lichtkern sammeln | **E** | Knopf *Sammeln* | X (linke Taste) |
+| Kamera wechseln | **C** | Knopf *Kamera* | Y (obere Taste) |
+| Auftauchen | **R** | Knopf *Auftauchen* | – |
+| Zurück an die Oberfläche | **F** | Knopf *Studio* | – |
+
+Das Gamepad wirkt unter Wasser, wenn der Browser es mit der Standardbelegung meldet.
+
+## Barrierefreiheit
+
+- **Reduzierte Bewegung:** Meldet das System „Bewegung reduzieren“, schaltet die Oberfläche Übergänge ab, blendet die Wetterüberlagerung aus und hält einzelne bewegte Bildeffekte an.
+- **Sichtbarer Fokus:** Knöpfe zeigen beim Bedienen mit der Tastatur einen deutlichen Fokusrahmen; im Fenster-Menü bleibt der Tastaturfokus im Menü.
+- **Zielgrössen:** Mehrere Touch-Knöpfe sind im Code auf mindestens 44 px angelegt; auf echten Geräten ist das noch nicht nachgemessen.
+- **Pause bei Tab-Wechsel:** Ist der Tab verborgen, zeichnet die Welt keine Bilder, und gedrückte Steuerknöpfe werden losgelassen.
+- **Noch nicht:** Tasten umbelegen, Textgrösse einstellen, Gamepad an der Oberfläche.
 
 ## Was es ist und was (noch) nicht
 
