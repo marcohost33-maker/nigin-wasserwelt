@@ -21,20 +21,25 @@ jobs:
       - name: Prüfsummen, CSP, Versionen und Links
         run: python3 tests/check.py
   browser:
+    name: browser (${{ matrix.engine }})
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
         with:
           persist-credentials: false
-      - name: Playwright und Chromium
+      - name: Playwright und ${{ matrix.engine }}
         working-directory: tests
         run: |
           npm ci --ignore-scripts
-          npx playwright install --with-deps chromium
+          npx playwright install --with-deps ${{ matrix.engine }}
       - name: Negativkontrolle (4.27.1 muss an den behobenen Fehlern scheitern)
         working-directory: tests
-        run: node regression.mjs ../NIGIN_Wasserwelt_v4_27_1.html --expect-fail E1,E2,S1,O1
+        run: node regression.mjs ../NIGIN_Wasserwelt_v4_27_1.html --browser ${{ matrix.engine }} --expect-fail E1,E2,E3,E6,A1,S1,O1,O2
       - name: Aktuelle Fassung
         working-directory: tests
-        run: node regression.mjs ../NIGIN_Wasserwelt_v4_27_2.html
+        run: node regression.mjs ../NIGIN_Wasserwelt_v4_27_3.html --browser ${{ matrix.engine }}

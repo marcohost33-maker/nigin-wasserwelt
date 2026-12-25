@@ -1,32 +1,38 @@
-// Browser-Regressionen der Wasserwelt (Chromium, file://, offline). Belegt die Spiellogik, kein echtes Geraet.
+// Browser-Regressionen der Wasserwelt (file://, offline). Belegt die Spiellogik, kein echtes Geraet.
 //
-//   node tests/regression.mjs DATEI.html [--expect-fail E1,S1,...]
+//   node tests/regression.mjs DATEI.html [--browser chromium|firefox|webkit] [--expect-fail E1,S1,...]
 //
-//   E1  Taste: Ein Druck von 100 ms wirkt gleich lang, egal bei welcher Bildrate und wo er zwischen zwei Bildern liegt
+//   E1  Taste: Ein Druck wirkt so lange, wie er dauert (30 bis 200 ms), egal bei welcher Bildrate und Lage zwischen zwei Bildern
 //   E2  Dasselbe fuer die Bildschirmknoepfe Auf und Ab
-//   E3  Kein Nachlauf: Langes Halten endet mit dem Loslassen, eine Pause verwirft offene Eingaben
+//   E3  Dasselbe fuer den Joystick; halber Ausschlag bleibt auch bei langsamen Bildern halbe Geschwindigkeit
+//   E4  Langes Halten endet mit dem Loslassen, eine Pause verwirft offene Eingaben, Auftauchen gilt trotz Druck davor
+//   E5  Echte Tastendruecke unter Last: gleiche Zeitbasis wie die Bildzeit, kein Ereignis wird nach seinem Bild zugestellt
+//   E6  Kombinationen (W+D, Strg+W) legen den richtigen Weg zurueck; Eingaben nach Auftauchen (R) gehen nicht verloren
+//   A1  Auftauchen (R) ignoriert vorher gehaltene Tasten, ein neuer Druck auf Auf oder Ab bricht es ab
 //   S1  Jeder eigene Spielstand laedt wieder, auch ueber dem Flachwasserfeld (Raster ueber fuenf Laborexperimente)
 //   O1  Bedienelemente unter der offenen Seitenleiste sind weder sichtbar noch fokussierbar
+//   O2  Die Schliessen-Knoepfe verdecken keinen Live-Messwert
 //
 // --expect-fail dreht die genannten Pruefungen um: Damit laeuft eine bekannt fehlerhafte Fassung als Negativkontrolle.
-// Zeit, Bilder und Ereigniszeiten der E-Pruefungen sind virtuell. Das Ergebnis haengt nicht von der Rechnerlast ab.
+// Zeit, Bilder und Ereigniszeiten von E1 bis E4 sind virtuell. Das Ergebnis haengt nicht von der Rechnerlast ab.
 import { createRequire } from "node:module";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
-const { chromium } = createRequire(join(process.cwd(), "noop.js"))("playwright");
-const argv = process.argv.slice(2), k = argv.indexOf("--expect-fail");
-const expected = k < 0 ? [] : argv.splice(k, 2)[1].split(",");
+const playwright = createRequire(join(process.cwd(), "noop.js"))("playwright");
+const argv = process.argv.slice(2);
+const opt = (name, fallback) => { const k = argv.indexOf(name); return k < 0 ? fallback : argv.splice(k, 2)[1]; };
+const expected = opt("--expect-fail", "").split(",").filter(Boolean), engine = opt("--browser", "chromium");
 const file = argv[0];
 if (!file) { console.error("Aufruf: node tests/regression.mjs DATEI.html [--expect-fail E1,S1]"); process.exit(2); }
 
 const results = {};
 const report = (id, pass, msg) => { results[id] = pass; console.log(`${pass ? "PASS" : "FAIL"} ${id}: ${msg}`); };
-const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
+const browser = await playwright[engine].launch(engine === "chromium" ? { args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] } : {});
 
 const VIRTUAL = `(() => { let now = 1000, cb = null;
   performance.now = () => now;
-  for (const f of ["drawElements", "drawArrays"]) WebGL2RenderingContext.prototype[f] = () => {};   // Logik, kein Bild: spart das Rendern
+  if (window.WebGL2RenderingContext) for (const f of ["drawElements", "drawArrays"]) WebGL2RenderingContext.prototype[f] = () => {};   // Logik, kein Bild: spart das Rendern
   window.requestAnimationFrame = f => { cb = f; return 1; };
   window.__v = { now: () => now, to: t => { now = t; }, frame: t => { now = t; const f = cb; cb = null; f && f(t); },
     fire: (el, type, init, t) => { now = t; const C = type.startsWith("pointer") ? PointerEvent : KeyboardEvent;
@@ -44,49 +50,137 @@ async function open(viewport, virtual) {
   return { ctx, page, errors };
 }
 
-// ---------------------------------------------------------------- E: kurze Eingaben
+// ---------------------------------------------------------------- E: Eingaben
 async function inputs() {
   const { ctx, page, errors } = await open({ width: 320, height: 240 }, true);
-  // Liefert die Zahl der wirksamen Rechenschritte (1/60 s): Der Regler ist linear, also Weg = 2,8 m/s * Schritte / 60.
-  const run = o => page.evaluate(({ frameMs, downAt, heldMs, button, pauseAt }) => {
-    const A = window.NiginWaterStudio, v = window.__v;
-    const go = press => {
+  await page.evaluate(() => {
+    const A = window.NiginWaterStudio, v = window.__v, rest = {};
+    // Ein Lauf mit Ereignissen [Zeit, Art]; Rueckgabe ist die Lage danach.
+    const go = (kind, frameMs, events, end, tilt) => {
       A.pause(); A.enterDive(); A.pause();
       const save = JSON.parse(A.exportSave());
-      Object.assign(save.state, { explore: true, player: [0, -4.1, 0], flow: 0, wave: 0, wind: 0, rain: 0, oxygen: 100, t: 10 });
+      Object.assign(save.state, { explore: true, player: [0, -4.1, 0], yaw: 0, flow: 0, wave: 0, wind: 0, rain: 0, oxygen: 100, t: 10 });
       if (!A.importSave(save)) throw Error("Vorzustand abgelehnt");
       document.activeElement?.blur();
-      const el = button ? document.getElementById("swimDown") : document.body;
-      if (button) el.setPointerCapture = () => {};
-      const init = button ? { pointerId: 7, button: 0 } : { code: "ShiftLeft", key: "Shift" };
-      const start = v.now() + 1000; v.to(start); A.play();
-      const ev = press ? [[downAt, button ? "pointerdown" : "keydown"], [downAt + heldMs, button ? "pointerup" : "keyup"]] : [];
-      if (pauseAt) ev.push([pauseAt, "pause"], [pauseAt + 1, "play"]);
-      ev.sort((a, b) => a[0] - b[0]);
-      const end = downAt + heldMs + 1500;
+      const el = kind === "key" ? document.body : document.getElementById(kind === "joy" ? "joy" : "swimDown");
+      el.setPointerCapture = () => {};
+      const q = el.getBoundingClientRect();
+      const init = kind === "key" ? { code: "ShiftLeft", key: "Shift" } : { pointerId: 7, button: 0, clientX: q.left + q.width / 2 + q.width * .35 * tilt, clientY: q.top + q.height / 2 };
+      const start = v.now() + 1000, todo = [...events]; v.to(start); A.play();
       for (let t = frameMs; t <= end; t += frameMs) {
-        while (ev.length && ev[0][0] < t) { const [at, type] = ev.shift(); if (type === "pause" || type === "play") { v.to(start + at); A[type](); } else v.fire(el, type, init, start + at); }
+        while (todo.length && todo[0][0] < t) {
+          const [at, what] = todo.shift();
+          if (what in A) { v.to(start + at); A[what](); }
+          else if (what.includes(":")) { const [type, code] = what.split(":"); v.fire(document.body, "key" + type, { code }, start + at); }
+          else v.fire(el, kind === "key" ? "key" + what : "pointer" + what, init, start + at);
+        }
         v.frame(start + t);
       }
-      A.pause(); return A.getSwim().position[1];
+      A.pause(); return A.getSwim();
     };
-    window.__rest ??= {};
-    const key = [frameMs, downAt + heldMs, pauseAt].join();
-    return ((window.__rest[key] ??= go(false)) - go(true)) * 60 / 2.8;
-  }, o);
-
-  for (const [id, button] of [["E1", false], ["E2", true]]) {
-    const seen = [];
-    for (const frameMs of [1000 / 60, 1000 / 30, 100, 150, 250]) for (const phase of [.05, .35, .6, .95])
-      seen.push({ frameMs, phase, n: await run({ frameMs, downAt: frameMs * (4 + phase), heldMs: 100, button }) });
-    const bad = seen.filter(x => x.n < 5 || x.n > 7.5), ns = seen.map(x => x.n);
-    report(id, !bad.length, `${button ? "Knopf Ab" : "Shift"} 100 ms, erwartet 6 Schritte: ${Math.min(...ns).toFixed(1)} bis ${Math.max(...ns).toFixed(1)} in ${seen.length} Lagen` +
-      (bad.length ? `; daneben ${bad.length}, z. B. Bildabstand ${bad[0].frameMs.toFixed(0)} ms: ${bad[0].n.toFixed(1)}` : ""));
+    // Zahl der wirksamen Rechenschritte (1/60 s): Der Regler ist linear, also Weg = Tempo * Schritte / 60.
+    window.__steps = (kind, frameMs, events, end, tilt = 1) => {
+      const axis = kind === "joy" ? 0 : 1, speed = kind === "joy" ? 3.2 : -2.8, id = [kind, frameMs, end].join();
+      rest[id] ??= go(kind, frameMs, [], end, tilt).position[axis];
+      return (go(kind, frameMs, events, end, tilt).position[axis] - rest[id]) * 60 / speed;
+    };
+    window.__go = go;
+  });
+  const steps = (...a) => page.evaluate(a => window.__steps(...a), a);
+  // Soll: gehaltene Zeit je Bild. Ein Bild rechnet hoechstens 100 ms Spielzeit, mehr kann darin auch kein Druck bewirken.
+  // Auslauf nach dem Druck in Spielzeit, damit die Bewegung auch bei langsamen Bildern abgeklungen ist.
+  const settle = frameMs => frameMs * Math.ceil(1500 / Math.min(100, frameMs));
+  const wanted = (frameMs, down, held) => {
+    let ms = 0;
+    for (let t = 0; t < down + held; t += frameMs) ms += Math.min(100, Math.max(0, Math.min(down + held, t + frameMs) - Math.max(down, t)));
+    return ms * .06;
+  };
+  for (const [id, kind, name] of [["E1", "key", "Shift"], ["E2", "button", "Knopf Ab"], ["E3", "joy", "Joystick"]]) {
+    let worst = { off: -1 }, n = 0, bad = 0;
+    for (const held of [30, 50, 100, 200]) for (const frameMs of [1000 / 60, 1000 / 30, 100, 150, 250]) for (const phase of [.05, .35, .6, .95]) {
+      const down = frameMs * (4 + phase), want = wanted(frameMs, down, held);
+      const got = await steps(kind, frameMs, [[down, "down"], [down + held, "up"]], frameMs * 5 + held + settle(frameMs));
+      const off = Math.abs(got - want); n++; bad += off > .5;
+      if (off > worst.off) worst = { off, held, frameMs, got, want };
+    }
+    let half = "";
+    if (kind === "joy") for (const frameMs of [1000 / 60, 250]) {
+      const full = await steps(kind, frameMs, [[300, "down"], [1300, "up"]], 1300 + settle(frameMs)), part = await steps(kind, frameMs, [[300, "down"], [1300, "up"]], 1300 + settle(frameMs), .5);
+      if (Math.abs(part / full - .5) > .03) bad++;
+      half += ` ${(part / full).toFixed(2)}`;
+    }
+    report(id, !bad, `${name}: ${n} Lagen, ${bad} daneben; groesste Abweichung ${worst.off.toFixed(1)} Schritte (${worst.held} ms, Bildabstand ${worst.frameMs.toFixed(0)} ms: ${worst.got.toFixed(1)} statt ${worst.want.toFixed(1)})${half && "; halber Ausschlag:" + half}`);
   }
-  const long = await run({ frameMs: 1000 / 60, downAt: 70, heldMs: 500, button: false });
-  const paused = await run({ frameMs: 250, downAt: 1010, heldMs: 100, button: false, pauseAt: 1150 });
-  report("E3", Math.abs(long - 30) <= 1.5 && Math.abs(paused) < .5, `500 ms halten: ${long.toFixed(1)} Schritte (30 erwartet); nach Pause: ${paused.toFixed(1)} (0 erwartet)`);
+  const long = await steps("key", 1000 / 60, [[70, "down"], [570, "up"]], 2100);
+  const paused = await steps("key", 250, [[1010, "down"], [1110, "up"], [1150, "pause"], [1151, "play"]], 5000);
+  const ascend = await page.evaluate(() => window.__go("key", 250, [[1010, "down"], [1060, "up"], [1100, "down:KeyR"]], 1500, 1).autoSurface);
+  const late = await page.evaluate(() => [1000 / 60, 100, 250].every(f => window.__go("key", f, [[610, "down"], [1501, "down:KeyR"], [1506, "up"]], 1750, 1).autoSurface));
+  report("E4", Math.abs(long - 30) <= .5 && Math.abs(paused) < .5 && ascend && late, `500 ms halten: ${long.toFixed(1)} Schritte (30 erwartet); nach Pause: ${paused.toFixed(1)} (0 erwartet); Auftauchen bleibt aktiv: ${ascend}, auch bei spaetem Loslassen: ${late}`);
+  const combo = await page.evaluate(() => {
+    const out = [], settle = f => f * Math.ceil(1500 / Math.min(100, f));
+    const dist = (f, ev) => { const p = window.__go("key", f, ev, f * 5 + 50 + settle(f), 1).position; return [p[0], -p[2]]; };
+    for (const f of [1000 / 60, 100, 250]) for (const phase of [.05, .35, .7]) {
+      const d = f * (4 + phase), tap = (...codes) => [...codes.map(c => [d, "down:" + c]), ...codes.map(c => [d + 50, "up:" + c])];
+      const wd = dist(f, tap("KeyW", "KeyD")), fast = dist(f, tap("ControlLeft", "KeyW"));
+      const after = dist(f, [[d - 1, "down:KeyR"], ...tap("KeyD")]);
+      out.push({ f, name: "W+D", got: Math.hypot(...wd), want: .16 }, { f, name: "Strg+W", got: fast[1], want: .27 }, { f, name: "D nach R", got: after[0], want: .16 });
+    }
+    return out;
+  });
+  const off = combo.map(c => ({ ...c, off: Math.abs(c.got / c.want - 1) })).sort((a, b) => b.off - a.off);
+  report("E6", off[0].off < .05, `${off.length} Faelle; groesste Abweichung ${(100 * off[0].off).toFixed(0)} % (${off[0].name}, Bildabstand ${off[0].f.toFixed(0)} ms: ${off[0].got.toFixed(3)} statt ${off[0].want.toFixed(3)} m)`);
   if (errors.length) report("E.seitenfehler", false, errors[0]);
+  await ctx.close();
+}
+
+async function clock() {
+  const { ctx, page } = await open({ width: 320, height: 240 }, false);
+  await page.evaluate(() => {
+    window.__log = []; let frame = 0;
+    for (const type of ["keydown", "keyup"]) document.addEventListener(type, e => window.__log.push({ age: performance.now() - e.timeStamp, late: frame - e.timeStamp }), true);
+    const loop = t => { frame = t; const end = performance.now() + 60; while (performance.now() < end); window.__raf = performance.now() - t; requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
+  });
+  for (let i = 0; i < 12; i++) { await page.keyboard.press("ShiftLeft", { delay: 10 + 7 * i }); await page.waitForTimeout(13); }
+  await page.waitForFunction(() => window.__log.length === 24 && window.__raf !== undefined);
+  const { log, raf } = await page.evaluate(() => ({ log: window.__log, raf: window.__raf }));
+  const ages = log.map(x => x.age), late = Math.max(...log.map(x => x.late));
+  // Alter: Firefox und WebKit runden Zeiten, und ein ausgelasteter Rechner stellt Ereignisse spaeter zu.
+  report("E5", [...ages, raf].every(x => x > -20 && x < 3000) && late < 20,
+    `24 Ereignisse, Alter bei Zustellung ${Math.min(...ages).toFixed(1)} bis ${Math.max(...ages).toFixed(1)} ms, Bild ${raf.toFixed(1)} ms; spaetestens ${late.toFixed(1)} ms nach dem Bildbeginn`);
+  await ctx.close();
+}
+
+// ---------------------------------------------------------------- A: Auftauchen
+async function ascent() {
+  const { ctx, page } = await open({ width: 320, height: 240 }, true);
+  // Je Fall: Ereignisse [Zeit, Art, Taste oder Knopf] und ob der Aufstieg am Ende noch laeuft.
+  const wrong = await page.evaluate(() => {
+    const A = window.NiginWaterStudio, v = window.__v, bad = [];
+    const cases = {
+      "Shift und Leertaste gehalten, R, beide spaet los": [[["down", "ShiftLeft", 300], ["down", "Space", 301], ["down", "KeyR", 1001], ["up", "Space", 1006], ["up", "ShiftLeft", 1011]], true],
+      "Shift gehalten, R, Leertaste tippen": [[["down", "ShiftLeft", 300], ["down", "KeyR", 1001], ["down", "Space", 1100], ["up", "Space", 1160]], false],
+      "Shift gehalten, R": [[["down", "ShiftLeft", 300], ["down", "KeyR", 1001]], true],
+      "Shift gehalten, R, Shift neu": [[["down", "ShiftLeft", 300], ["down", "KeyR", 1001], ["up", "ShiftLeft", 1100], ["down", "ShiftLeft", 1140], ["up", "ShiftLeft", 1200]], false],
+      "Klick Ab, R, nochmals Klick Ab": [[["click", "swimDown", 700], ["down", "KeyR", 900], ["click", "swimDown", 1000]], false],
+    };
+    for (const [name, [events, want]] of Object.entries(cases)) for (const frame of [1000 / 60, 100]) {
+      A.pause(); A.enterDive(); A.pause();
+      const save = JSON.parse(A.exportSave());
+      Object.assign(save.state, { explore: true, player: [0, -6, 0], flow: 0, wave: 0, wind: 0, rain: 0, oxygen: 100, t: 10 });
+      if (!A.importSave(save)) throw Error("Vorzustand abgelehnt");
+      document.activeElement?.blur();
+      const start = v.now() + 1000, todo = [...events]; v.to(start); A.play();
+      for (let t = frame; t < 1350; t += frame) {
+        while (todo.length && todo[0][2] < t) { const [type, what, at] = todo.shift(); if (type === "click") { v.to(start + at); document.getElementById(what).click(); } else v.fire(document.body, "key" + type, { code: what }, start + at); }
+        v.frame(start + t);
+      }
+      if (A.getSwim().autoSurface !== want) bad.push(`${name} (${frame.toFixed(0)} ms)`);
+      A.pause();
+    }
+    return bad;
+  });
+  report("A1", !wrong.length, wrong.length ? `falsch: ${wrong.join("; ")}` : "Auftauchen in 10 Faellen richtig fortgesetzt oder abgebrochen");
   await ctx.close();
 }
 
@@ -129,7 +223,27 @@ async function covered() {
   report("O1", seen > 0 && !bad.length, `${seen} gesperrte Elemente in 4 Fenstergroessen${bad.length ? "; sichtbar trotz Sperre: " + bad.join(" | ") : ", keines sichtbar"}`);
 }
 
-await Promise.all([inputs(), saves(), covered()]);
+// ---------------------------------------------------------------- O: Messwerte
+async function stats() {
+  const bad = []; let seen = 0;
+  for (const width of [1100, 1280, 1920]) {
+    const { ctx, page } = await open({ width, height: 720 }, false);
+    const r = await page.evaluate(() => {
+      document.getElementById("statFPS").textContent = "144 FPS";
+      const x = document.querySelector(".now > .window-x").getBoundingClientRect();
+      return [...document.querySelectorAll(".now .stat")].map(e => {
+        const range = document.createRange(); range.selectNodeContents(e); const q = range.getBoundingClientRect();
+        return q.width > 0 && q.right > x.left && q.left < x.right && q.bottom > x.top && q.top < x.bottom ? e.textContent : "";
+      });
+    });
+    seen += r.length; bad.push(...r.filter(Boolean).map(s => `${width} px: ${s}`));
+    await ctx.close();
+  }
+  report("O2", seen === 12 && !bad.length, `${seen} Messwerte in 3 Fensterbreiten${bad.length ? "; verdeckt: " + bad.join(" | ") : ", keiner verdeckt"}`);
+}
+
+console.log(`${engine} ${browser.version()}`);
+await Promise.all([inputs(), clock(), ascent(), saves(), covered(), stats()]);
 await browser.close();
 const wrong = Object.entries(results).filter(([id, pass]) => pass === expected.includes(id)).map(([id]) => id);
 const missing = expected.filter(id => !(id in results));
