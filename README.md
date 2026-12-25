@@ -1,6 +1,6 @@
 <h1 align="center">NIGIN · Wasserwelt</h1>
 
-<p align="center"><b><a href="https://marcohost33-maker.github.io/nigin-wasserwelt/NIGIN_Wasserwelt_v4_27_3.html">▶ Im Browser spielen</a></b> &nbsp;·&nbsp; <b><a href="https://marcohost33-maker.github.io/nigin-wasserwelt/">⬇ HTML herunterladen</a></b> &nbsp;·&nbsp; Version 4.27.3</p>
+<p align="center"><b><a href="https://marcohost33-maker.github.io/nigin-wasserwelt/NIGIN_Wasserwelt_v4_27_4.html">▶ Im Browser spielen</a></b> &nbsp;·&nbsp; <b><a href="https://marcohost33-maker.github.io/nigin-wasserwelt/">⬇ HTML herunterladen</a></b> &nbsp;·&nbsp; Version 4.27.4</p>
 <p align="center"><sub>Eine Datei · läuft offline · ohne Konto · die Welt sendet keine Daten</sub></p>
 
 <p align="center"><img src="docs/screenshot.png" width="720" alt="Bildschirmfoto aus der Wasserwelt beim Start: eine weite, leicht gekräuselte türkisblaue Wasserfläche unter Nebel, am Horizont bewaldete Ufer. Links der Titel „Wasser. Erleben.“ mit kurzer Einleitung, darunter die Stimmungen Spiegelstille, Brise, Aare, Abendlicht, Regen und Sturm sowie ein Play-Knopf, rechts unten der Knopf „Eintauchen und erkunden“."></p>
@@ -73,7 +73,7 @@ Das Gamepad wirkt unter Wasser, wenn der Browser es mit der Standardbelegung mel
 SHA-256 der aktuellen Fassung. `SHA256SUMS.txt` führt auch die frühere Fassung 4.27.1. Sie bleibt unverändert im Repository, damit alte Links weiter funktionieren.
 
 ```
-6b9934c9df06eb8f6d623758207e83871d697b273b8f42df910b18866bbfa96a  NIGIN_Wasserwelt_v4_27_3.html
+20b764c2be86dc120a4c9f8840dd969c59a421191e7a234fc36e57f5bd747f72  NIGIN_Wasserwelt_v4_27_4.html
 ```
 
 Was sich je Version geändert hat, steht in [CHANGELOG.md](CHANGELOG.md).
@@ -85,7 +85,7 @@ Bei jeder Änderung prüft GitHub Actions Prüfsummen, Versionsangaben, Links un
 ```
 python3 tests/check.py
 cd tests && npm ci --ignore-scripts && npx playwright install chromium
-node regression.mjs ../NIGIN_Wasserwelt_v4_27_3.html
+node regression.mjs ../NIGIN_Wasserwelt_v4_27_4.html
 ```
 
 ## Lizenz

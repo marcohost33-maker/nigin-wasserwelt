@@ -39,7 +39,7 @@ jobs:
           npx playwright install --with-deps ${{ matrix.engine }}
       - name: Negativkontrolle (4.27.1 muss an den behobenen Fehlern scheitern)
         working-directory: tests
-        run: node regression.mjs ../NIGIN_Wasserwelt_v4_27_1.html --browser ${{ matrix.engine }} --expect-fail E1,E2,E3,E6,A1,S1,O1,O2
+        run: node regression.mjs ../NIGIN_Wasserwelt_v4_27_1.html --browser ${{ matrix.engine }} --expect-fail E1,E2,E3,E6,E7,E8,A1,S1,O1,O2
       - name: Aktuelle Fassung
         working-directory: tests
-        run: node regression.mjs ../NIGIN_Wasserwelt_v4_27_3.html --browser ${{ matrix.engine }}
+        run: node regression.mjs ../NIGIN_Wasserwelt_v4_27_4.html --browser ${{ matrix.engine }}

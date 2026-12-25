@@ -6,8 +6,10 @@
 //   E2  Dasselbe fuer die Bildschirmknoepfe Auf und Ab
 //   E3  Dasselbe fuer den Joystick; halber Ausschlag bleibt auch bei langsamen Bildern halbe Geschwindigkeit
 //   E4  Langes Halten endet mit dem Loslassen, eine Pause verwirft offene Eingaben, Auftauchen gilt trotz Druck davor
-//   E5  Echte Tastendruecke unter Last: gleiche Zeitbasis wie die Bildzeit, kein Ereignis wird nach seinem Bild zugestellt
+//   E5  Echte Tastendruecke unter Last: gleiche Zeitbasis wie die Bildzeit
 //   E6  Kombinationen (W+D, Strg+W) legen den richtigen Weg zurueck; Eingaben nach Auftauchen (R) gehen nicht verloren
+//   E7  Ereignisse, die der Browser erst nach ihrem Bild zustellt (WebKit), wirken trotzdem gleich lang
+//   E8  Echte Tastendruecke im laufenden Spiel bei langsamen Bildern: Weg = wirkliche Haltezeit
 //   A1  Auftauchen (R) ignoriert vorher gehaltene Tasten, ein neuer Druck auf Auf oder Ab bricht es ab
 //   S1  Jeder eigene Spielstand laedt wieder, auch ueber dem Flachwasserfeld (Raster ueber fuenf Laborexperimente)
 //   O1  Bedienelemente unter der offenen Seitenleiste sind weder sichtbar noch fokussierbar
@@ -68,9 +70,10 @@ async function inputs() {
       const init = kind === "key" ? { code: "ShiftLeft", key: "Shift" } : { pointerId: 7, button: 0, clientX: q.left + q.width / 2 + q.width * .35 * tilt, clientY: q.top + q.height / 2 };
       const start = v.now() + 1000, todo = [...events]; v.to(start); A.play();
       for (let t = frameMs; t <= end; t += frameMs) {
-        while (todo.length && todo[0][0] < t) {
+        while (todo.length && (todo[0][2] ?? todo[0][0]) < t) {
           const [at, what] = todo.shift();
           if (what in A) { v.to(start + at); A[what](); }
+          else if (what.startsWith("move:")) v.fire(el, "pointermove", { ...init, clientX: q.left + q.width / 2 + q.width * .35 * what.slice(5) }, start + at);
           else if (what.includes(":")) { const [type, code] = what.split(":"); v.fire(document.body, "key" + type, { code }, start + at); }
           else v.fire(el, kind === "key" ? "key" + what : "pointer" + what, init, start + at);
         }
@@ -116,6 +119,42 @@ async function inputs() {
   const ascend = await page.evaluate(() => window.__go("key", 250, [[1010, "down"], [1060, "up"], [1100, "down:KeyR"]], 1500, 1).autoSurface);
   const late = await page.evaluate(() => [1000 / 60, 100, 250].every(f => window.__go("key", f, [[610, "down"], [1501, "down:KeyR"], [1506, "up"]], 1750, 1).autoSurface));
   report("E4", Math.abs(long - 30) <= .5 && Math.abs(paused) < .5 && ascend && late, `500 ms halten: ${long.toFixed(1)} Schritte (30 erwartet); nach Pause: ${paused.toFixed(1)} (0 erwartet); Auftauchen bleibt aktiv: ${ascend}, auch bei spaetem Loslassen: ${late}`);
+  // [Druck, Loslassen, Verspaetung beider Ereignisse]; 50 ms und 300 ms Druck, danach ein puenktlicher Druck von 100 ms.
+  let lateBad = 0, lateWorst = { off: -1 }, lateCount = 0;
+  for (const kind of ["key", "joy"]) for (const frameMs of [1000 / 60, 1000 / 30, 100]) for (const held of [50, 300]) for (const [lateDown, lateUp] of [[20, 20], [42, 42], [42, 0], [90, 90]]) {
+    const d = frameMs * 4.6 + 400, u = d + held;
+    const got = await steps(kind, frameMs, [[d, "down", d + lateDown], [u, "up", Math.max(u + lateUp, d + lateDown + .1)], [u + 700, "down"], [u + 800, "up"]], u + 800 + settle(frameMs));
+    // Was schon gezeigt ist, bevor das Loslassen ankommt, laesst sich nicht zuruecknehmen; der verspaetete Beginn wird damit verrechnet.
+    const shown = (at, delivered) => Math.max(0, Math.floor(delivered / frameMs + 1e-9) * frameMs - at);
+    const over = Math.max(0, shown(u, Math.max(u + lateUp, d + lateDown + .1)) - shown(d, d + lateDown));
+    const want = (held + over + 100) * .06, off = Math.abs(got - want); lateCount++; lateBad += off > .5;
+    if (off > lateWorst.off) lateWorst = { off, kind, frameMs, held, lateDown, lateUp, got, want };
+  }
+  const f60 = 1000 / 60, edge = await page.evaluate(f => {
+    const x = (events, end) => window.__go("key", f, events, end, 1).position;
+    // Weg in den 100 ms nach dem Umschalten von D auf A: Nachgeholtes darf nicht gegen die neue Richtung laufen.
+    const turn = late => { const ev = [[400, "down:KeyD", 400 + late], [1000, "up:KeyD"], [1000, "down:KeyA"]]; return x(ev, 1100)[0] - x(ev, 1000)[0]; };
+    const tap = x([[400, "down:KeyD", 570], [460, "up:KeyD", 570]], 2000)[0];
+    const sprint = late => -x([[400, "down:KeyW", 400 + late], [700, "down:ControlLeft"], [760, "up:ControlLeft"], [1000, "up:KeyW"]], 2500)[2];
+    const paused = x([[300, "pause"], [330, "down:KeyD", 410], [395, "up:KeyD", 410], [400, "play"]].sort((a, b) => (a[2] ?? a[0]) - (b[2] ?? b[0])), 1800)[0];
+    // Schraeg: verspaetetes W, waehrenddessen puenktlich D; und ein spaetes Loslassen darf den Taucher nicht zurueckziehen.
+    const slant = late => x([[110, "down:KeyW", 110 + late], [500, "down:KeyD"], [900, "up:KeyD"], [1000, "up:KeyW"]], 2500);
+    const s0 = slant(0), s1 = slant(90), skew = Math.hypot(s1[0] - s0[0], s1[2] - s0[2]);
+    const back = late => { const ev = [[300, "down:KeyD"], [600, "up:KeyD", 600 + late], [701, "down:KeyA"], [706, "up:KeyA"]]; return x(ev, 700)[0] - x(ev, 2500)[0]; };
+    // Alle Ereignisse gleich spaet: Der Weg muss gleich bleiben, auch bei wechselndem Ausschlag, kurzem Neudruck und Seitenwechsel.
+    const same = (kind, frameMs, ev) => { const run = l => window.__go(kind, frameMs, ev.map(([t, w]) => [t, w, t + l]), 4000 * Math.max(1, frameMs / 100), 1).position[0]; const p = run(0); return Math.max(Math.abs(run(45) - p), Math.abs(run(90) - p)); };
+    const wiggle = [[300, "down"], ...Array.from({ length: 60 }, (_, k) => [320 + 20 * k, "move:" + (k % 2 ? .6 : .4)]), [1520, "up"]];
+    const taps = Array.from({ length: 8 }, (_, k) => [[300 + 133 * k, "down:KeyD"], [360 + 133 * k, "up:KeyD"]]).flat();
+    const evenly = Math.max(same("joy", f, wiggle), same("key", f, [[300, "down:KeyD"], [600, "up:KeyD"], [640, "down:KeyD"], [900, "up:KeyD"]]));
+    // Acht Tipps: je Tipp darf hoechstens ein halbes Bild zu viel schon gezeigt sein.
+    const tapping = same("key", f, taps) / 8;
+    // Nach einem Richtungswechsel darf kein altes Guthaben mehr in die fruehere Richtung schieben.
+    const push = late => { const ev = [[300, "down:KeyD", 300 + late], [600, "up:KeyD"], [600, "down:KeyA"], [1500, "up:KeyA"]]; return x(ev, 1600)[0] - x(ev, 1500)[0]; };
+    const flip = late => x([[300, "down:ShiftLeft", 300 + late], [400, "up:ShiftLeft"], [400, "down:Space"], [900, "up:Space"]], 2500)[1];
+    return { push: Math.max(Math.abs(push(80) - push(0)), Math.abs(flip(40) - flip(0)) - .06), evenly, tapping, skew, back: back(100) - back(0), turn: turn(80) - turn(0), tap, sprint: sprint(80) / sprint(0), paused };
+  }, f60);
+  const edgeOk = edge.turn < .01 && Math.abs(edge.tap - .192) < .02 && Math.abs(edge.sprint - 1) < .02 && Math.abs(edge.paused) < .005 && edge.push < .02 && edge.evenly < .03 && edge.tapping < .027 && edge.skew < .06 && edge.back < .02;
+  report("E7", !lateBad && edgeOk, `Richtungswechsel ${edge.turn.toFixed(3)} m zu weit, 60 ms Druck 110 ms verspaetet ${edge.tap.toFixed(3)} m (0.192), mit Strg ${(100 * edge.sprint).toFixed(0)} %, aus der Pause ${edge.paused.toFixed(3)} m, gleich spaet ${edge.evenly.toFixed(3)} m und je Tipp ${edge.tapping.toFixed(3)} m daneben, Nachschub ${edge.push.toFixed(3)} m, schraeg ${edge.skew.toFixed(3)} m daneben, zurueckgezogen ${edge.back.toFixed(3)} m; ${lateCount} Faelle, ${lateBad} daneben; groesste Abweichung ${lateWorst.off.toFixed(1)} Schritte (${lateWorst.kind}, ${lateWorst.held} ms, ${lateWorst.lateDown}/${lateWorst.lateUp} ms verspaetet, Bildabstand ${lateWorst.frameMs.toFixed(0)} ms: ${lateWorst.got.toFixed(1)} statt ${lateWorst.want.toFixed(1)})`);
   const combo = await page.evaluate(() => {
     const out = [], settle = f => f * Math.ceil(1500 / Math.min(100, f));
     const dist = (f, ev) => { const p = window.__go("key", f, ev, f * 5 + 50 + settle(f), 1).position; return [p[0], -p[2]]; };
@@ -145,9 +184,43 @@ async function clock() {
   await page.waitForFunction(() => window.__log.length === 24 && window.__raf !== undefined);
   const { log, raf } = await page.evaluate(() => ({ log: window.__log, raf: window.__raf }));
   const ages = log.map(x => x.age), late = Math.max(...log.map(x => x.late));
-  // Alter: Firefox und WebKit runden Zeiten, und ein ausgelasteter Rechner stellt Ereignisse spaeter zu.
-  report("E5", [...ages, raf].every(x => x > -20 && x < 3000) && late < 20,
+  // Prueft nur die Zeitbasis. Wie spaet zugestellt wird, haengt vom Rechner ab; die Folgen pruefen E7 und E8.
+  report("E5", [...ages, raf].every(x => x > -20 && x < 60000),
     `24 Ereignisse, Alter bei Zustellung ${Math.min(...ages).toFixed(1)} bis ${Math.max(...ages).toFixed(1)} ms, Bild ${raf.toFixed(1)} ms; spaetestens ${late.toFixed(1)} ms nach dem Bildbeginn`);
+  await ctx.close();
+}
+
+async function live() {
+  const { ctx, page } = await open({ width: 320, height: 240 }, false);
+  await page.evaluate(() => {
+    if (window.WebGL2RenderingContext) for (const f of ["drawElements", "drawArrays"]) WebGL2RenderingContext.prototype[f] = () => {};
+    const A = window.NiginWaterStudio; window.__t = {};
+    A.enterDive(); A.pause();
+    const save = JSON.parse(A.exportSave());
+    Object.assign(save.state, { explore: true, player: [0, -4.1, 0], yaw: 0, flow: 0, wave: 0, wind: 0, rain: 0, oxygen: 100, t: 10 });
+    if (!A.importSave(save)) throw Error("Vorzustand abgelehnt");
+    document.activeElement?.blur();
+    for (const type of ["keydown", "keyup"]) document.addEventListener(type, e => { window.__t[type] = e.timeStamp; }, true);
+    const load = () => { const end = performance.now() + 55; while (performance.now() < end); requestAnimationFrame(load); };
+    requestAnimationFrame(load); A.play();
+  });
+  // Wartet, bis der Taucher seitlich steht, und liefert seine Lage.
+  const still = () => page.evaluate(async () => {
+    const x = () => window.NiginWaterStudio.getSwim().position[0], wait = ms => new Promise(f => setTimeout(f, ms));
+    for (let last = x(), k = 0; k < 60; k++) { await wait(250); const now = x(); if (k && Math.abs(now - last) < .0005) return now; last = now; }
+    throw Error("Taucher kommt nicht zur Ruhe");
+  });
+  const off = []; let from = await still();
+  for (let i = 0; i < 9; i++) {
+    await page.waitForTimeout(17 * i % 60);
+    // A und D im Wechsel, damit der Taucher in der Mitte bleibt.
+    await page.keyboard.press(i % 2 ? "KeyA" : "KeyD", { delay: 40 });
+    const to = await still(), held = await page.evaluate(() => window.__t.keyup - window.__t.keydown);
+    off.push(Math.abs(Math.abs(to - from) / 3.2 * 1000 - held)); from = to;
+  }
+  off.sort((a, b) => a - b);
+  // Mittlerer Fehler: ein einzelner Aussetzer des Rechners soll nicht entscheiden.
+  report("E8", off[4] < 10, `9 echte Tastendruecke; Abweichung von der Haltezeit im Mittel (Median) ${off[4].toFixed(1)} ms, hoechstens ${off[8].toFixed(1)} ms`);
   await ctx.close();
 }
 
@@ -243,7 +316,7 @@ async function stats() {
 }
 
 console.log(`${engine} ${browser.version()}`);
-await Promise.all([inputs(), clock(), ascent(), saves(), covered(), stats()]);
+await Promise.all([inputs(), clock(), live(), ascent(), saves(), covered(), stats()]);
 await browser.close();
 const wrong = Object.entries(results).filter(([id, pass]) => pass === expected.includes(id)).map(([id]) => id);
 const missing = expected.filter(id => !(id in results));

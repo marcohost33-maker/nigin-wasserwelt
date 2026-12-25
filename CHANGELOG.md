@@ -13,14 +13,14 @@ Alle nennenswerten Änderungen an diesem Repository stehen hier. Die Form folgt 
 
 - *Herunterladen* auf der Startseite liefert die Datei direkt von der Seite, nicht mehr aus dem Release.
 
-## [4.27.3]
+## [4.27.4]
 
-Noch ohne Release-Tag. Neue Datei `NIGIN_Wasserwelt_v4_27_3.html`; die Fassung 4.27.1 bleibt unverändert liegen. 4.27.2 war ein Zwischenstand und wurde nie veröffentlicht.
+Noch ohne Release-Tag. Neue Datei `NIGIN_Wasserwelt_v4_27_4.html`; die Fassung 4.27.1 bleibt unverändert liegen. 4.27.2 und 4.27.3 waren Zwischenstände und wurden nie veröffentlicht.
 
 ### Behoben
 
 - Spielstand: Über Wellen des Strömungsfelds konnte das Spiel einen Spielstand speichern, den es danach selbst ablehnte. Jetzt lädt jeder eigene Spielstand wieder.
-- Steuerung: Schwimmtasten, *Auf*/*Ab* und Joystick wirken jetzt so lange, wie sie gehalten werden. Bisher ging ein kurzer Druck bei langsamen Bildern verloren oder wirkte zu lange.
+- Steuerung: Schwimmtasten, *Auf*/*Ab* und Joystick wirken jetzt so lange, wie sie gehalten werden. Bisher ging ein kurzer Druck bei langsamen Bildern verloren oder wirkte zu lange. Das gilt auch, wenn der Browser einen Tastendruck erst nach dem passenden Bild meldet; gemessen in WebKit, der Technik hinter Safari.
 - Steuerung: Wer beim Druck auf *Auftauchen* (R) noch *Sinken* hält, steigt jetzt trotzdem auf. Erst ein neuer Druck auf *Auf* oder *Ab* bricht den Aufstieg ab.
 - Anzeige: Der Schliessen-Knopf der Live-Messwerte verdeckt den Wert *RENDER* nicht mehr.
 - Fenster: Bedienelemente unter der offenen Seitenleiste sind jetzt ganz ausgeblendet statt sichtbar, aber ohne Funktion.
@@ -34,5 +34,5 @@ Noch ohne Release-Tag. Neue Datei `NIGIN_Wasserwelt_v4_27_3.html`; die Fassung 4
 - Erste Fassung in diesem Repository.
 
 [Unreleased]: https://github.com/marcohost33-maker/nigin-wasserwelt/compare/v4.27.1...HEAD
-[4.27.3]: https://github.com/marcohost33-maker/nigin-wasserwelt/compare/v4.27.1...HEAD
+[4.27.4]: https://github.com/marcohost33-maker/nigin-wasserwelt/compare/v4.27.1...HEAD
 [4.27.1]: https://github.com/marcohost33-maker/nigin-wasserwelt/releases/tag/v4.27.1
