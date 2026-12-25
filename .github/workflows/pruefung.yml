@@ -1,0 +1,40 @@
+name: Prüfung
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: pruefung-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  dateien:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+      - name: Selbsttest der Prüfung (jeder eingebaute Fehler muss auffallen)
+        run: python3 tests/check.py --selftest
+      - name: Prüfsummen, CSP, Versionen und Links
+        run: python3 tests/check.py
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+      - name: Playwright und Chromium
+        working-directory: tests
+        run: |
+          npm ci --ignore-scripts
+          npx playwright install --with-deps chromium
+      - name: Negativkontrolle (4.27.1 muss an den behobenen Fehlern scheitern)
+        working-directory: tests
+        run: node regression.mjs ../NIGIN_Wasserwelt_v4_27_1.html --expect-fail E1,E2,S1,O1
+      - name: Aktuelle Fassung
+        working-directory: tests
+        run: node regression.mjs ../NIGIN_Wasserwelt_v4_27_2.html

@@ -1,0 +1,9 @@
+{
+  "name": "nigin-wasserwelt-tests",
+  "private": true,
+  "description": "Browser-Tests der Wasserwelt. Installation nur mit npm ci --ignore-scripts.",
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}
