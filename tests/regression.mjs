@@ -434,20 +434,23 @@ async function renderer() {
   for (const q of ["eco", "auto", "high", "ultra"]) {
     const m = await page.evaluate(async q => {
       const A = window.NiginWaterStudio, until = async (f, ms) => { const t = Date.now(); while (!f() && Date.now() - t < ms) await new Promise(r => setTimeout(r, 60)); return f(); };
-      A.setQuality(q); const n = A.getMetrics().renderedFrames;
-      const drawn = await until(() => A.getMetrics().renderedFrames >= n + 2 && A.getMetrics().panorama !== 0, 40000);
-      // Das Bild gleich nach dem Zeichnen verkleinert auslesen und Farben zaehlen: Eine leere oder einfarbige Flaeche faellt auf.
+      const start = Date.now(); A.setQuality(q); const n = A.getMetrics().renderedFrames;
+      const drawn = await until(() => A.getMetrics().renderedFrames >= n + 2 && A.getMetrics().panorama !== 0, 90000), built = Date.now();
+      // Bild verkleinert auslesen und Farben zaehlen: Eine leere oder einfarbige Flaeche faellt auf. Der Browser leert die Leinwand
+      // nach dem Anzeigen, und die Pause zeichnet nur alle 250 ms. Deshalb zaehlt nur eine Probe aus demselben Bild, in dem gezeichnet wurde.
       const small = Object.assign(document.createElement("canvas"), { width: 64, height: 40 }).getContext("2d", { willReadFrequently: true });
-      let colors = 0;
-      for (const t = Date.now(); colors < 60 && Date.now() - t < 20000;) await new Promise(r => requestAnimationFrame(() => {
-        small.drawImage(document.getElementById("gl"), 0, 0, 64, 40); const d = small.getImageData(0, 0, 64, 40).data, seen = new Set();
+      let colors = 0, samples = 0, last = A.getMetrics().renderedFrames;
+      for (const t = Date.now(); samples < 3 && colors < 60 && (samples || Date.now() - t < 60000);) await new Promise(r => requestAnimationFrame(() => {
+        const now = A.getMetrics().renderedFrames; if (now === last) return r();
+        last = now; samples++; small.drawImage(document.getElementById("gl"), 0, 0, 64, 40); const d = small.getImageData(0, 0, 64, 40).data, seen = new Set();
         for (let i = 0; i < d.length; i += 4) seen.add(d[i] >> 3 << 10 | d[i + 1] >> 3 << 5 | d[i + 2] >> 3);
         colors = Math.max(colors, seen.size); r(); }));
-      return { ...A.getMetrics(), drawn, colors, error: A.getError(), simple: document.getElementById("renderSize").textContent.includes("vereinfacht") };
+      return { ...A.getMetrics(), drawn, colors, samples, wait: [built - start, Date.now() - built], error: A.getError(), simple: document.getElementById("renderSize").textContent.includes("vereinfacht") };
     }, q);
-    lines.push(`${q} ${m.renderSize?.join("x")}/${m.sceneSize?.join("x")} mit ${m.colors} Farben`);
+    lines.push(`${q} ${m.renderSize?.join("x")}/${m.sceneSize?.join("x")} mit ${m.colors} Farben (${m.samples} Probe${m.samples === 1 ? "" : "n"}, ${m.wait.map(x => (x / 1000).toFixed(1)).join(" + ")} s)`);
     if (!m.drawn) bad.push(`${q}: kein fertiges Bild`);
-    if (m.colors < 60) bad.push(`${q}: Bild fast einfarbig (${m.colors} Farben)`);
+    if (!m.samples) bad.push(`${q}: kein neues Bild zum Auslesen`);
+    else if (m.colors < 60) bad.push(`${q}: Bild fast einfarbig (${m.colors} Farben in ${m.samples} Proben)`);
     if (m.error) bad.push(`${q}: WebGL-Fehler ${m.error}`);
     if (!(m.panorama >= 2048)) bad.push(`${q}: kein fertiges Panorama`);
     // Ohne schnelle Grafikkarte (wie in der CI) rechnet Auto absichtlich kleiner und sagt das in den Einstellungen.
