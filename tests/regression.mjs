@@ -70,7 +70,7 @@ async function inputs() {
   const { browser, page, errors } = await open({ width: 320, height: 240 }, true);
   await page.evaluate(() => {
     const A = window.NiginWaterStudio, v = window.__v, rest = {};
-    A.toggleWindow("joystick", true);   // seit 5.0.0 zeigt ihn das Spiel nur bei Touch-Bedienung von selbst
+    A.toggleWindow("joystick", true);   // seit 5.0.1 zeigt ihn das Spiel nur bei Touch-Bedienung von selbst
     // Ein Lauf mit Ereignissen [Zeit, Art]; Rueckgabe ist die Lage danach.
     const go = (kind, frameMs, events, end, tilt) => {
       A.pause(); A.enterDive(); A.pause();
@@ -344,9 +344,11 @@ async function stats() {
 // ---------------------------------------------------------------- O: Ueberdeckungen
 async function layout() {
   const bad = []; let seen = 0;
-  const sizes = [[1280, 800], [1024, 768], [1100, 700], [820, 1180, 1], [390, 844, 1], [360, 740, 1], [320, 568, 1], [740, 360, 1], [640, 360, 1], [568, 320, 1], [360, 240, 1]];
-  const one = async ([width, height, touch]) => {
-    const { browser, page, errors } = await open({ width, height }, false, { flat: true, hasTouch: !!touch });
+  const sizes = [[1280, 800], [1024, 768], [1100, 700], [860, 640], [820, 1180, 1], [390, 844, 1], [360, 740, 1], [320, 568, 1], [740, 360, 1], [640, 360, 1], [568, 320, 1], [360, 240, 1]];
+  // Jede Groesse auch mit einer breiten Schrift: Die Systemschrift ist je Geraet verschieden (bypassCSP nur, um sie hier zu erzwingen).
+  const one = async ([width, height, touch, font]) => {
+    const { browser, page, errors } = await open({ width, height }, false, { flat: true, hasTouch: !!touch, bypassCSP: !!font });
+    if (font) await page.addStyleTag({ content: `*{font-family:${font}!important}` });
     for (const state of ["Start", "Start+Einstellungen", "Tauchgang", "Tauchgang+Einstellungen"]) {
       const r = await page.evaluate(async ([state, touch]) => {
         const A = window.NiginWaterStudio, $ = id => document.getElementById(id);
@@ -382,20 +384,21 @@ async function layout() {
         const top = document.querySelector('.top'), last = Math.max(...[...top.querySelectorAll('button')].filter(shown).map(e => e.getBoundingClientRect().right));
         if (last > top.getBoundingClientRect().right + 1) out.push(`Kopfzeile laeuft ${Math.round(last - top.getBoundingClientRect().right)} px ueber`);
         // Ganze Felder: Ein Feld ueber dem anderen faellt auch ohne Text darunter auf
-        const fields = [...document.querySelectorAll(".controls,#diveHUD,#swimCompass,#joy,#swimActions,#startDive,.quick-scenes,.now,.logo,#hero h1")].filter(shown);
+        const fields = [...document.querySelectorAll(".controls,#diveHUD,#swimCompass,#joy,#swimActions,#startDive,.quick-scenes,.now,.logo,#hero h1,#gameCrosshair")].filter(shown);
         for (const a of fields) for (const b of fields) if (fields.indexOf(a) < fields.indexOf(b) && !a.contains(b) && !b.contains(a) && hit(a.getBoundingClientRect(), b.getBoundingClientRect())) out.push(`${name(a)} ueberlappt ${name(b)}`);
         const n = texts.length + controls.length + fields.length;
         if (state === "Tauchgang+Einstellungen") { $("hidePanel").click(); A.leaveDive(); A.pause(); }
         return { n, out: [...new Set(out)] };
       }, [state, touch]);
       seen += r.n;
-      if (r.out.length) bad.push(`${width}x${height} ${state}: ${r.out.join(", ")}`);
+      if (r.out.length) bad.push(`${width}x${height}${font ? " breite Schrift" : ""} ${state}: ${r.out.join(", ")}`);
     }
     if (errors.length) bad.push(errors[0]);
     await browser.close();
   };
-  for (let i = 0; i < sizes.length; i += 3) await Promise.all(sizes.slice(i, i + 3).map(one));
-  report("O3", seen > 400 && !bad.length, `${seen} Texte und Bedienelemente in ${sizes.length} Fenstergroessen und 4 Zustaenden${bad.length ? `; ${bad.length} Befunde, z. B. ` + bad.slice(0, process.env.ALLE ? 99 : 2).join(" | ") : ", nichts verdeckt"}`);
+  const runs = sizes.flatMap(([w, h, touch]) => [[w, h, touch], [w, h, touch, '"DejaVu Sans",Verdana']]);
+  for (let i = 0; i < runs.length; i += 3) await Promise.all(runs.slice(i, i + 3).map(one));
+  report("O3", seen > 400 && !bad.length, `${seen} Texte und Bedienelemente in ${sizes.length} Fenstergroessen, 4 Zustaenden und 2 Schriften${bad.length ? `; ${bad.length} Befunde, z. B. ` + bad.slice(0, process.env.ALLE ? 99 : 2).join(" | ") : ", nichts verdeckt"}`);
 }
 
 // ---------------------------------------------------------------- C: Einstellungen der Steuerung
@@ -433,26 +436,33 @@ async function renderer() {
       const A = window.NiginWaterStudio, until = async (f, ms) => { const t = Date.now(); while (!f() && Date.now() - t < ms) await new Promise(r => setTimeout(r, 60)); return f(); };
       A.setQuality(q); const n = A.getMetrics().renderedFrames;
       const drawn = await until(() => A.getMetrics().renderedFrames >= n + 2 && A.getMetrics().panorama !== 0, 40000);
-      return { ...A.getMetrics(), drawn, error: A.getError(), simple: document.getElementById("renderSize").textContent.includes("vereinfacht") };
+      // Das Bild gleich nach dem Zeichnen verkleinert auslesen und Farben zaehlen: Eine leere oder einfarbige Flaeche faellt auf.
+      const small = Object.assign(document.createElement("canvas"), { width: 64, height: 40 }).getContext("2d", { willReadFrequently: true });
+      let colors = 0;
+      for (const t = Date.now(); colors < 60 && Date.now() - t < 20000;) await new Promise(r => requestAnimationFrame(() => {
+        small.drawImage(document.getElementById("gl"), 0, 0, 64, 40); const d = small.getImageData(0, 0, 64, 40).data, seen = new Set();
+        for (let i = 0; i < d.length; i += 4) seen.add(d[i] >> 3 << 10 | d[i + 1] >> 3 << 5 | d[i + 2] >> 3);
+        colors = Math.max(colors, seen.size); r(); }));
+      return { ...A.getMetrics(), drawn, colors, error: A.getError(), simple: document.getElementById("renderSize").textContent.includes("vereinfacht") };
     }, q);
-    lines.push(`${q} ${m.renderSize?.join("x")}/${m.sceneSize?.join("x")}`);
+    lines.push(`${q} ${m.renderSize?.join("x")}/${m.sceneSize?.join("x")} mit ${m.colors} Farben`);
     if (!m.drawn) bad.push(`${q}: kein fertiges Bild`);
+    if (m.colors < 60) bad.push(`${q}: Bild fast einfarbig (${m.colors} Farben)`);
     if (m.error) bad.push(`${q}: WebGL-Fehler ${m.error}`);
     if (!(m.panorama >= 2048)) bad.push(`${q}: kein fertiges Panorama`);
     // Ohne schnelle Grafikkarte (wie in der CI) rechnet Auto absichtlich kleiner und sagt das in den Einstellungen.
     const wide = q === "eco" || q === "auto" && m.simple ? 600 : 960;
     if (m.renderSize[0] !== wide) bad.push(`${q}: Ausgabe ${m.renderSize[0]} statt ${wide} Punkte breit`);
   }
-  const png = await page.screenshot();
-  if (png.length < 60000) bad.push(`Bildschirmfoto fast einfarbig (${png.length} Byte)`);
-  report("G1", !bad.length && !errors.length, `${lines.join(", ")}; Bildschirmfoto ${Math.round(png.length / 1024)} KB${bad.length ? "; " + bad.join(" | ") : ""}${errors.length ? "; " + errors[0] : ""}`);
+  report("G1", !bad.length && !errors.length, `${lines.join(", ")}${bad.length ? "; " + bad.join(" | ") : ""}${errors.length ? "; " + errors[0] : ""}`);
   await browser.close();
 }
 
 if (want("E8")) await live();   // allein, damit die anderen Pruefungen die Bilder nicht zusaetzlich bremsen
 await Promise.all([want("E1", "E2", "E3", "E4", "E6", "E7") && inputs(), want("E5") && clock(), want("A1") && ascent(), want("S1") && saves(),
   want("O1") && covered(), want("O2") && stats(), want("C1") && controls()]);
-await Promise.all([want("O3") && layout(), want("G1") && renderer()]);
+if (want("O3")) await layout();
+if (want("G1")) await renderer();     // allein: Ultra lastet einen Rechner ohne Grafikkarte aus
 const wrong = Object.entries(results).filter(([id, pass]) => pass === expected.includes(id)).map(([id]) => id);
 const missing = expected.filter(id => !(id in results) && !skipped.has(id));
 console.log(wrong.length || missing.length ? `NICHT WIE ERWARTET: ${[...wrong, ...missing].join(", ")}` : `WIE ERWARTET: ${Object.keys(results).length} Pruefungen`);

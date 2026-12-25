@@ -13,9 +13,9 @@ Alle nennenswerten Änderungen an diesem Repository stehen hier. Die Form folgt 
 
 - *Herunterladen* auf der Startseite liefert die Datei direkt von der Seite, nicht mehr aus dem Release.
 
-## [5.0.0]
+## [5.0.1]
 
-Noch ohne Release-Tag. Neue Datei `NIGIN_Wasserwelt_v5_0_0.html`; die Fassung 4.27.1 bleibt unverändert liegen. Die Fassungen 4.27.2 bis 4.27.4 waren Zwischenstände ohne Release. Spielstände aus 4.27.1 laden weiterhin.
+Noch ohne Release-Tag. Neue Datei `NIGIN_Wasserwelt_v5_0_1.html`; die Fassung 4.27.1 bleibt unverändert liegen. Die Fassungen 4.27.2 bis 4.27.4 und 5.0.0 waren Zwischenstände ohne Release. Spielstände aus 4.27.1 laden weiterhin.
 
 ### Hinzugefügt
 
@@ -48,5 +48,5 @@ Noch ohne Release-Tag. Neue Datei `NIGIN_Wasserwelt_v5_0_0.html`; die Fassung 4.
 - Erste Fassung in diesem Repository.
 
 [Unreleased]: https://github.com/marcohost33-maker/nigin-wasserwelt/compare/v4.27.1...HEAD
-[5.0.0]: https://github.com/marcohost33-maker/nigin-wasserwelt/compare/v4.27.1...HEAD
+[5.0.1]: https://github.com/marcohost33-maker/nigin-wasserwelt/compare/v4.27.1...HEAD
 [4.27.1]: https://github.com/marcohost33-maker/nigin-wasserwelt/releases/tag/v4.27.1
