@@ -194,33 +194,39 @@ async function live() {
   const { ctx, page } = await open({ width: 320, height: 240 }, false);
   await page.evaluate(() => {
     if (window.WebGL2RenderingContext) for (const f of ["drawElements", "drawArrays"]) WebGL2RenderingContext.prototype[f] = () => {};
-    const A = window.NiginWaterStudio; window.__t = {};
+    const A = window.NiginWaterStudio;
     A.enterDive(); A.pause();
     const save = JSON.parse(A.exportSave());
     Object.assign(save.state, { explore: true, player: [0, -4.1, 0], yaw: 0, flow: 0, wave: 0, wind: 0, rain: 0, oxygen: 100, t: 10 });
     if (!A.importSave(save)) throw Error("Vorzustand abgelehnt");
     document.activeElement?.blur();
-    for (const type of ["keydown", "keyup"]) document.addEventListener(type, e => { window.__t[type] = e.timeStamp; }, true);
-    const load = () => { const end = performance.now() + 55; while (performance.now() < end); requestAnimationFrame(load); };
+    window.__t = { ups: 0, frames: [] };
+    for (const type of ["keydown", "keyup"]) document.addEventListener(type, e => { window.__t[type] = e.timeStamp; if (type === "keyup") window.__t.ups++; }, true);
+    const load = now => { window.__t.frames.push(now); const end = performance.now() + 55; while (performance.now() < end); requestAnimationFrame(load); };
     requestAnimationFrame(load); A.play();
   });
-  // Wartet, bis der Taucher seitlich steht, und liefert seine Lage.
-  const still = () => page.evaluate(async () => {
-    const x = () => window.NiginWaterStudio.getSwim().position[0], wait = ms => new Promise(f => setTimeout(f, ms));
-    for (let last = x(), k = 0; k < 60; k++) { await wait(250); const now = x(); if (k && Math.abs(now - last) < .0005) return now; last = now; }
+  // Wartet, bis so viele Drucke angekommen sind und der Taucher seitlich steht. Gezaehlt werden Bilder, nicht Millisekunden:
+  // Auf einem ausgelasteten Rechner steht das Bild still, obwohl die Bewegung noch laeuft.
+  const still = ups => page.evaluate(async ups => {
+    const x = () => window.NiginWaterStudio.getSwim().position[0], next = () => new Promise(f => requestAnimationFrame(f));
+    while (window.__t.ups < ups) await next();
+    for (let k = 0, calm = 0, last = x(); k < 300; k++) { await next(); const now = x(); calm = Math.abs(now - last) < .0002 ? calm + 1 : 0; last = now; if (k > 8 && calm > 3) return now; }
     throw Error("Taucher kommt nicht zur Ruhe");
-  });
-  const off = []; let from = await still();
-  for (let i = 0; i < 9; i++) {
+  }, ups);
+  const off = []; let from = await still(0);
+  for (let i = 0; i < 15; i++) {
     await page.waitForTimeout(17 * i % 60);
     // A und D im Wechsel, damit der Taucher in der Mitte bleibt.
     await page.keyboard.press(i % 2 ? "KeyA" : "KeyD", { delay: 40 });
-    const to = await still(), held = await page.evaluate(() => window.__t.keyup - window.__t.keydown);
-    off.push(Math.abs(Math.abs(to - from) / 3.2 * 1000 - held)); from = to;
+    const to = await still(i + 1);
+    // Soll wie oben: gehaltene Zeit, hoechstens 100 ms je Bild.
+    const want = await page.evaluate(() => { const { keydown, keyup, frames } = window.__t; let ms = 0;
+      for (let k = 1; k < frames.length; k++) ms += Math.min(100, Math.max(0, Math.min(keyup, frames[k]) - Math.max(keydown, frames[k - 1]))); return ms; });
+    off.push(Math.abs(Math.abs(to - from) / 3.2 * 1000 - want)); from = to;
   }
   off.sort((a, b) => a - b);
   // Mittlerer Fehler: ein einzelner Aussetzer des Rechners soll nicht entscheiden.
-  report("E8", off[4] < 10, `9 echte Tastendruecke; Abweichung von der Haltezeit im Mittel (Median) ${off[4].toFixed(1)} ms, hoechstens ${off[8].toFixed(1)} ms`);
+  report("E8", off[7] < 10, `15 echte Tastendruecke; Abweichung von der Haltezeit (Median) ${off[7].toFixed(1)} ms, hoechstens ${off[14].toFixed(1)} ms`);
   await ctx.close();
 }
 
@@ -316,7 +322,8 @@ async function stats() {
 }
 
 console.log(`${engine} ${browser.version()}`);
-await Promise.all([inputs(), clock(), live(), ascent(), saves(), covered(), stats()]);
+await live();   // allein, damit die anderen Pruefungen die Bilder nicht zusaetzlich bremsen
+await Promise.all([inputs(), clock(), ascent(), saves(), covered(), stats()]);
 await browser.close();
 const wrong = Object.entries(results).filter(([id, pass]) => pass === expected.includes(id)).map(([id]) => id);
 const missing = expected.filter(id => !(id in results));
