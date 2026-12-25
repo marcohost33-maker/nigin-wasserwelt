@@ -1,18 +1,18 @@
 <h1 align="center">NIGIN · Wasserwelt</h1>
 
-<p align="center"><b><a href="https://marcohost33-maker.github.io/nigin-wasserwelt/NIGIN_Wasserwelt_v4_27_1.html">▶ Im Browser spielen</a></b> &nbsp;·&nbsp; <b><a href="https://github.com/marcohost33-maker/nigin-wasserwelt/releases/download/v4.27.1/NIGIN_Wasserwelt_v4_27_1.html">⬇ HTML herunterladen</a></b> &nbsp;·&nbsp; Version 4.27.1</p>
+<p align="center"><b><a href="https://marcohost33-maker.github.io/nigin-wasserwelt/NIGIN_Wasserwelt_v5_0_1.html">▶ Im Browser spielen</a></b> &nbsp;·&nbsp; <b><a href="https://marcohost33-maker.github.io/nigin-wasserwelt/">⬇ HTML herunterladen</a></b> &nbsp;·&nbsp; Version 5.0.1</p>
 <p align="center"><sub>Eine Datei · läuft offline · ohne Konto · die Welt sendet keine Daten</sub></p>
 
-<p align="center"><img src="docs/screenshot.png" width="720" alt="Bildschirmfoto aus der Wasserwelt beim Start: eine weite, leicht gekräuselte türkisblaue Wasserfläche unter Nebel, am Horizont bewaldete Ufer. Links der Titel „Wasser. Erleben.“ mit kurzer Einleitung, darunter die Stimmungen Spiegelstille, Brise, Aare, Abendlicht, Regen und Sturm sowie ein Play-Knopf, rechts unten der Knopf „Eintauchen und erkunden“."></p>
+<p align="center"><img src="docs/screenshot.jpg" width="720" alt="Bildschirmfoto aus der Wasserwelt beim Start: ein klarer, türkisblauer Bergsee mit feinen Wellen und Sonnenglitzer, dahinter bewaldete Ufer und verschneite Gipfel. Links der Titel „Wasser. Erleben.“ mit kurzer Einleitung, darunter die Stimmungen Spiegelstille, Brise, Aare, Abendlicht, Regen und Sturm sowie ein Play-Knopf, rechts unten der Knopf „Eintauchen und erkunden“."></p>
 
-Ein interaktives 3D-Wasserlabor. Du erkundest die **Wasseroberfläche**, tauchst in eine **Unterwasserwelt** ab, schwimmst frei und suchst verborgene Lichtkerne. Sechs Stimmungen von Spiegelstille bis Sturm, Wellenhöhe, Wind und Regen lassen sich selbst einstellen. Ein Fingertipp setzt Wasserringe.
+Ein interaktives 3D-Wasserlabor. Du erkundest die **Wasseroberfläche**, tauchst in eine **Unterwasserwelt** ab, schwimmst frei und suchst verborgene Lichtkerne. Himmel, Wolken, Berge und Licht unter Wasser berechnet dein Gerät selbst, ohne ein einziges Foto. Sechs Stimmungen von Spiegelstille bis Sturm, Wellenhöhe, Wind und Regen lassen sich selbst einstellen. Ein Fingertipp setzt Wasserringe.
 
-*English summary:* An interactive 3D water lab: explore the water surface, dive into an underwater world, swim freely and look for hidden light cores. Six moods from mirror-calm to storm, wave height, wind and rain are yours to set. A single HTML file that runs offline, needs no account and sends no data; the texts are in German.
+*English summary:* An interactive 3D water lab: explore the water surface, dive into an underwater world, swim freely and look for hidden light cores. Sky, clouds, mountains and underwater light are computed on your device, without a single photo. Six moods from mirror-calm to storm, wave height, wind and rain are yours to set. A single HTML file that runs offline, needs no account and sends no data; the texts are in German.
 
 ## So startest du
 
 1. **Direkt im Browser:** oben auf *Im Browser spielen* klicken. Fertig.
-2. **Offline:** *HTML herunterladen*, dann die Datei mit Chrome, Edge, Firefox oder Safari öffnen. Es ist keine Installation nötig, nur JavaScript muss aktiv sein.
+2. **Offline:** *HTML herunterladen* führt zur Startseite. Dort auf *Herunterladen* klicken, dann die Datei mit Chrome, Edge, Firefox oder Safari öffnen. Es ist keine Installation nötig, nur JavaScript muss aktiv sein.
    - Auf iPhone und iPad zeigt die Vorschau der Dateien-App kein JavaScript. Die Datei dort über *Teilen* in einem Browser öffnen.
 
 ## Bedienung
@@ -27,18 +27,18 @@ Stimmungen und Kräfte stellst du im **Wasserstudio** ein.
 | Wasserring setzen | – | tippen bzw. klicken |
 | Kamerablick wählen | **1 / 2 / 3 / 4** | – |
 | Wellen abspielen und anhalten | **Leertaste** | Knopf *Play* |
-| Seitenleiste ein/aus | **H** | – |
-| Fenster-Menü | **V**, schliessen mit **Esc** | Knopf *Fenster* |
+| Einstellungen ein/aus | **H** | Knopf *Einstellungen* |
+| Fenster-Menü | **V**, schließen mit **Esc** | Knopf *Fenster* |
 | Fokusansicht verlassen | **Esc** | Knopf *Fokus* |
-| Abtauchen | **F** | Knopf *Eintauchen & Erkunden* |
-| Vollbild | – | Knopf *Vollbild* (am Desktop) |
+| Abtauchen | **F** | Knopf *Eintauchen & erkunden* |
+| Vollbild | – | Knopf *Vollbild* (über 640 px Fensterbreite) |
 
 **Unter Wasser**
 
 | Aktion | Tastatur | Maus / Touch | Gamepad |
 |---|---|---|---|
 | Schwimmen | **W A S D**, **↑ / ↓** | Joystick | linker Stick |
-| Blick | – | ziehen | rechter Stick |
+| Umsehen | – | ziehen; mit **M** folgt der Blick der Maus ohne Ziehen | rechter Stick |
 | Steigen · Sinken | **Leertaste** · **Shift** | Knöpfe *Auf* · *Ab* | A (untere Taste) · B (rechte Taste) |
 | Schneller | **Strg** (links) | – | LB (linke Schultertaste) |
 | Lichtkern sammeln | **E** | Knopf *Sammeln* | X (linke Taste) |
@@ -46,20 +46,34 @@ Stimmungen und Kräfte stellst du im **Wasserstudio** ein.
 | Auftauchen | **R** | Knopf *Auftauchen* | – |
 | Zurück an die Oberfläche | **F** | Knopf *Studio* | – |
 
-Das Gamepad wirkt unter Wasser, wenn der Browser es mit der Standardbelegung meldet.
+Das Gamepad wirkt unter Wasser, wenn der Browser es mit der Standardbelegung meldet. Der Joystick auf dem Bildschirm erscheint bei Touch-Bedienung von selbst; mit Maus und Tastatur zeigen die Knöpfe stattdessen ihre Taste.
+
+Unter *Einstellungen → Steuerung* lassen sich Blick-Empfindlichkeit und Achsen, die Größe der Bildschirmtasten und die Seitenverteilung anpassen. Das gilt, bis die Seite geschlossen wird.
+
+## Bildqualität
+
+*Einstellungen → Grafik* zeigt die gerechnete Auflösung und die Bildrate.
+
+| Stufe | Wofür |
+|---|---|
+| **Auto** | Zeigt das Bild in Bildschirmauflösung (bis 3,7 Millionen Punkte) und rechnet dafür am Computer höchstens 2,1 Millionen, auf Touch-Geräten knapp 1 Million. Fällt die Bildrate unter etwa 45, werden es weniger. Ohne schnelle Grafikkarte wählt es eine leichtere Darstellung. |
+| **Hoch**, **Ultra** | Mehr gerechnete Bildpunkte und feineres Wellennetz, für kräftige Grafikkarten. |
+| **Eco** | Weniger Bildpunkte, keine Kantenglättung und keine Lichtstrahlen. Schont Akku und schwache Geräte. |
 
 ## Barrierefreiheit
 
 - **Reduzierte Bewegung:** Meldet das System „Bewegung reduzieren“, schaltet die Oberfläche Übergänge ab, blendet die Wetterüberlagerung aus und hält einzelne bewegte Bildeffekte an.
 - **Sichtbarer Fokus:** Knöpfe zeigen beim Bedienen mit der Tastatur einen deutlichen Fokusrahmen; im Fenster-Menü bleibt der Tastaturfokus im Menü.
-- **Zielgrössen:** Mehrere Touch-Knöpfe sind im Code auf mindestens 44 px angelegt; auf echten Geräten ist das noch nicht nachgemessen.
+- **Steuerung anpassen:** Empfindlichkeit getrennt für beide Achsen, Achsen umkehren, Joystick und Tasten vergrößern oder Seiten tauschen, *Auf* und *Ab* durch Antippen einrasten statt halten.
+- **Zielgrößen:** Die meisten Knöpfe sind auf 44 px angelegt, Schließen-Kreuze und Knöpfe in sehr kleinen Fenstern auf mindestens 34 px; auf echten Geräten ist das noch nicht nachgemessen.
 - **Pause bei Tab-Wechsel:** Ist der Tab verborgen, zeichnet die Welt keine Bilder, und gedrückte Steuerknöpfe werden losgelassen.
-- **Noch nicht:** Tasten umbelegen, Textgrösse einstellen, Gamepad an der Oberfläche.
+- **Noch nicht:** Tasten umbelegen, Textgröße einstellen, Gamepad an der Oberfläche.
 
 ## Was es ist und was (noch) nicht
 
 - Prozedurale Darstellung, keine hydraulisch validierte Strömungsberechnung.
-- Für die volle Darstellung ist WebGL2 nötig; auf Mobilgeräten noch nicht systematisch getestet.
+- Für die volle Darstellung ist WebGL2 nötig, sonst erscheint eine einfache 2D-Ansicht.
+- Auf echten Grafikkarten und Mobilgeräten ist die neue Darstellung noch nicht systematisch gemessen. Die Berge sind erfunden und bilden keinen echten Ort ab.
 
 ## Datenschutz
 
@@ -70,13 +84,23 @@ Das Gamepad wirkt unter Wasser, wenn der Browser es mit der Standardbelegung mel
 
 ## Prüfsumme
 
-Die Dateien in diesem Repository und im Release sind byte-gleich. SHA-256 (auch in `SHA256SUMS.txt`):
+SHA-256 der aktuellen Fassung. `SHA256SUMS.txt` führt auch die frühere Fassung 4.27.1. Sie bleibt unverändert im Repository, damit alte Links weiter funktionieren.
 
 ```
-7c2849d4e94d5e2b7e39aa1fa61ebd2c0c66de9c6b427a35dd4a7053507c45e0  NIGIN_Wasserwelt_v4_27_1.html
+5ea2879ca27ac402ddb7144748e2a75eb10be6bd3549b5beaf7716151945b567  NIGIN_Wasserwelt_v5_0_1.html
 ```
 
 Was sich je Version geändert hat, steht in [CHANGELOG.md](CHANGELOG.md).
+
+## Prüfungen
+
+Bei jeder Änderung prüft GitHub Actions Prüfsummen, Versionsangaben, Links und die Sicherheitsrichtlinie (CSP) der Seiten. Dazu kommen Browser-Tests in Chromium, Firefox und WebKit (der Technik hinter Safari). Sie laufen auch gegen die frühere Fassung 4.27.1 und müssen dort die behobenen Fehler finden. Selbst ausführen:
+
+```
+python3 tests/check.py
+cd tests && npm ci --ignore-scripts && npx playwright install chromium
+node regression.mjs ../NIGIN_Wasserwelt_v5_0_1.html
+```
 
 ## Lizenz
 
