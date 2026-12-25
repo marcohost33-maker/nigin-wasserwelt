@@ -1,6 +1,6 @@
 // Browser-Regressionen der Wasserwelt (file://, offline). Belegt die Spiellogik, kein echtes Geraet.
 //
-//   node tests/regression.mjs DATEI.html [--browser chromium|firefox|webkit] [--expect-fail E1,S1,...]
+//   node tests/regression.mjs DATEI.html [--browser chromium|firefox|webkit] [--expect-fail E1,S1,...] [--only O3,G1,...]
 //
 //   E1  Taste: Ein Druck wirkt so lange, wie er dauert (30 bis 200 ms), egal bei welcher Bildrate und Lage zwischen zwei Bildern
 //   E2  Dasselbe fuer die Bildschirmknoepfe Auf und Ab
@@ -14,7 +14,11 @@
 //   S1  Jeder eigene Spielstand laedt wieder, auch ueber dem Flachwasserfeld (Raster ueber fuenf Laborexperimente)
 //   O1  Bedienelemente unter der offenen Seitenleiste sind weder sichtbar noch fokussierbar
 //   O2  Die Schliessen-Knoepfe verdecken keinen Live-Messwert
+//   O3  Kein Bedienfeld verdeckt ein anderes oder dessen Text, keine Beschriftung laeuft aus ihrem Feld (Start, Tauchgang, Einstellungen)
+//   C1  Blick-Empfindlichkeit, vertauschte Achsen und einrastende Tasten wirken wie eingestellt und stehen nicht im Spielstand
+//   G1  Jede Qualitaetsstufe zeichnet ohne WebGL-Fehler, in Bildschirmaufloesung und mit fertigem Bergpanorama
 //
+// ALLE=1 als Umgebungsvariable zeigt bei O3 alle Befunde statt der ersten zwei.
 // --expect-fail dreht die genannten Pruefungen um: Damit laeuft eine bekannt fehlerhafte Fassung als Negativkontrolle.
 // Zeit, Bilder und Ereigniszeiten von E1 bis E4 sind virtuell. Das Ergebnis haengt nicht von der Rechnerlast ab.
 import { createRequire } from "node:module";
@@ -24,13 +28,15 @@ import { pathToFileURL } from "node:url";
 const playwright = createRequire(join(process.cwd(), "noop.js"))("playwright");
 const argv = process.argv.slice(2);
 const opt = (name, fallback) => { const k = argv.indexOf(name); return k < 0 ? fallback : argv.splice(k, 2)[1]; };
-const expected = opt("--expect-fail", "").split(",").filter(Boolean), engine = opt("--browser", "chromium");
+const expected = opt("--expect-fail", "").split(",").filter(Boolean), engine = opt("--browser", "chromium"), only = opt("--only", "").split(",").filter(Boolean);
+const want = (...ids) => !only.length || ids.some(id => only.includes(id));
 const file = argv[0];
 if (!file) { console.error("Aufruf: node tests/regression.mjs DATEI.html [--expect-fail E1,S1]"); process.exit(2); }
 
-const results = {};
+const results = {}, skipped = new Set(); let version;
 const report = (id, pass, msg) => { results[id] = pass; console.log(`${pass ? "PASS" : "FAIL"} ${id}: ${msg}`); };
-const browser = await playwright[engine].launch(engine === "chromium" ? { args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] } : {});
+// Jede Seite bekommt einen eigenen Browser: Sonst teilen sich alle einen Grafikprozess, und der Rueckstau der einen bremst die andere.
+const launch = () => playwright[engine].launch(engine === "chromium" ? { args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] } : {});
 
 const VIRTUAL = `(() => { let now = 1000, cb = null;
   performance.now = () => now;
@@ -41,22 +47,30 @@ const VIRTUAL = `(() => { let now = 1000, cb = null;
       const e = new C(type, { bubbles: true, cancelable: true, ...init }); Object.defineProperty(e, "timeStamp", { value: t }); el.dispatchEvent(e); } };
 })();`;
 
-async function open(viewport, virtual) {
-  const ctx = await browser.newContext({ viewport, deviceScaleFactor: 1 });
-  const page = await ctx.newPage(), errors = [];
+// Mit virtueller Uhr zaehlt nur die Spiellogik: Die WebGL-Zeichenbefehle entfallen, alles andere laeuft wie im Spiel.
+const NODRAW = `for (const k of ["drawArrays", "drawElements", "drawArraysInstanced", "drawElementsInstanced"]) WebGL2RenderingContext.prototype[k] = () => {};`;
+// Layoutpruefungen brauchen kein 3D-Bild: Ohne WebGL2 zeigt das Spiel seine 2D-Ansicht mit derselben Bedienoberflaeche.
+const FLAT = `(() => { const get = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function (kind, ...rest) { return /webgl/.test(kind) ? null : get.call(this, kind, ...rest); }; })();`;
+
+async function open(viewport, virtual, { flat, ...options } = {}) {
+  const browser = await launch(), page = await (await browser.newContext({ viewport, deviceScaleFactor: 1, ...options })).newPage(), errors = [];
+  if (!version) console.log(version = `${engine} ${browser.version()}`);
   page.on("pageerror", e => errors.push(String(e)));
-  if (virtual) await page.addInitScript(VIRTUAL);
+  if (virtual) await page.addInitScript(VIRTUAL + "\n" + NODRAW);
+  if (flat) await page.addInitScript(FLAT);
   await page.goto(pathToFileURL(resolve(file)).href);
   await page.waitForFunction(() => !!window.NiginWaterStudio, null, { polling: 50 });
   await page.evaluate(() => { window.NiginWaterStudio.pause(); window.NiginWaterStudio.setQuality("eco"); });
-  return { ctx, page, errors };
+  return { browser, page, errors };
 }
 
 // ---------------------------------------------------------------- E: Eingaben
 async function inputs() {
-  const { ctx, page, errors } = await open({ width: 320, height: 240 }, true);
+  const { browser, page, errors } = await open({ width: 320, height: 240 }, true);
   await page.evaluate(() => {
     const A = window.NiginWaterStudio, v = window.__v, rest = {};
+    A.toggleWindow("joystick", true);   // seit 5.0.0 zeigt ihn das Spiel nur bei Touch-Bedienung von selbst
     // Ein Lauf mit Ereignissen [Zeit, Art]; Rueckgabe ist die Lage danach.
     const go = (kind, frameMs, events, end, tilt) => {
       A.pause(); A.enterDive(); A.pause();
@@ -169,11 +183,11 @@ async function inputs() {
   const off = combo.map(c => ({ ...c, off: Math.abs(c.got / c.want - 1) })).sort((a, b) => b.off - a.off);
   report("E6", off[0].off < .05, `${off.length} Faelle; groesste Abweichung ${(100 * off[0].off).toFixed(0)} % (${off[0].name}, Bildabstand ${off[0].f.toFixed(0)} ms: ${off[0].got.toFixed(3)} statt ${off[0].want.toFixed(3)} m)`);
   if (errors.length) report("E.seitenfehler", false, errors[0]);
-  await ctx.close();
+  await browser.close();
 }
 
 async function clock() {
-  const { ctx, page } = await open({ width: 320, height: 240 }, false);
+  const { browser, page } = await open({ width: 320, height: 240 }, false);
   await page.evaluate(() => {
     window.__log = []; let frame = 0;
     for (const type of ["keydown", "keyup"]) document.addEventListener(type, e => window.__log.push({ age: performance.now() - e.timeStamp, late: frame - e.timeStamp }), true);
@@ -187,11 +201,11 @@ async function clock() {
   // Prueft nur die Zeitbasis. Wie spaet zugestellt wird, haengt vom Rechner ab; die Folgen pruefen E7 und E8.
   report("E5", [...ages, raf].every(x => x > -20 && x < 60000),
     `24 Ereignisse, Alter bei Zustellung ${Math.min(...ages).toFixed(1)} bis ${Math.max(...ages).toFixed(1)} ms, Bild ${raf.toFixed(1)} ms; spaetestens ${late.toFixed(1)} ms nach dem Bildbeginn`);
-  await ctx.close();
+  await browser.close();
 }
 
 async function live() {
-  const { ctx, page } = await open({ width: 320, height: 240 }, false);
+  const { browser, page } = await open({ width: 320, height: 240 }, false);
   await page.evaluate(() => {
     if (window.WebGL2RenderingContext) for (const f of ["drawElements", "drawArrays"]) WebGL2RenderingContext.prototype[f] = () => {};
     const A = window.NiginWaterStudio;
@@ -233,12 +247,12 @@ async function live() {
   off.sort((a, b) => a - b);
   // Mittlerer Fehler: ein einzelner Aussetzer des Rechners soll nicht entscheiden.
   report("E8", off[7] < 10, `15 echte Tastendruecke; Abweichung von der Haltezeit (Median) ${off[7].toFixed(1)} ms, hoechstens ${off[14].toFixed(1)} ms`);
-  await ctx.close();
+  await browser.close();
 }
 
 // ---------------------------------------------------------------- A: Auftauchen
 async function ascent() {
-  const { ctx, page } = await open({ width: 320, height: 240 }, true);
+  const { browser, page } = await open({ width: 320, height: 240 }, true);
   // Je Fall: Ereignisse [Zeit, Art, Taste oder Knopf] und ob der Aufstieg am Ende noch laeuft.
   const wrong = await page.evaluate(() => {
     const A = window.NiginWaterStudio, v = window.__v, bad = [];
@@ -266,12 +280,12 @@ async function ascent() {
     return bad;
   });
   report("A1", !wrong.length, wrong.length ? `falsch: ${wrong.join("; ")}` : "Auftauchen in 10 Faellen richtig fortgesetzt oder abgebrochen");
-  await ctx.close();
+  await browser.close();
 }
 
 // ---------------------------------------------------------------- S: Spielstand
 async function saves() {
-  const { ctx, page, errors } = await open({ width: 640, height: 400 }, false);
+  const { browser, page, errors } = await open({ width: 640, height: 400 }, false);
   const r = await page.evaluate(() => {
     const A = window.NiginWaterStudio, out = { set: 0, ok: 0, bad: [] };
     for (const exp of ["lake", "river", "wetdry", "dam", "open"]) {
@@ -287,14 +301,14 @@ async function saves() {
   });
   report("S1", r.set >= 300 && r.ok === r.set, `${r.ok}/${r.set} eigene Spielstaende laden wieder${r.bad.length ? ", abgelehnt z. B. " + r.bad[0] : ""}`);
   if (errors.length) report("S.seitenfehler", false, errors[0]);
-  await ctx.close();
+  await browser.close();
 }
 
 // ---------------------------------------------------------------- O: verdeckte Bedienelemente
 async function covered() {
   const bad = []; let seen = 0;
   for (const [width, height] of [[390, 844], [768, 1024], [800, 500], [844, 390]]) {
-    const { ctx, page, errors } = await open({ width, height }, false);
+    const { browser, page, errors } = await open({ width, height }, false, { flat: true });
     const r = await page.evaluate(() => {
       document.getElementById("togglePanel").click();
       const inert = [...document.querySelectorAll("#app > [inert]")];
@@ -303,7 +317,7 @@ async function covered() {
     seen += r.n;
     if (r.shown.length) bad.push(`${width}x${height}: ${r.shown.join(" ")}`);
     if (errors.length) bad.push(errors[0]);
-    await ctx.close();
+    await browser.close();
   }
   report("O1", seen > 0 && !bad.length, `${seen} gesperrte Elemente in 4 Fenstergroessen${bad.length ? "; sichtbar trotz Sperre: " + bad.join(" | ") : ", keines sichtbar"}`);
 }
@@ -312,7 +326,7 @@ async function covered() {
 async function stats() {
   const bad = []; let seen = 0;
   for (const width of [1100, 1280, 1920]) {
-    const { ctx, page } = await open({ width, height: 720 }, false);
+    const { browser, page } = await open({ width, height: 720 }, false, { flat: true });
     const r = await page.evaluate(() => {
       document.getElementById("statFPS").textContent = "144 FPS";
       const x = document.querySelector(".now > .window-x").getBoundingClientRect();
@@ -322,16 +336,124 @@ async function stats() {
       });
     });
     seen += r.length; bad.push(...r.filter(Boolean).map(s => `${width} px: ${s}`));
-    await ctx.close();
+    await browser.close();
   }
   report("O2", seen === 12 && !bad.length, `${seen} Messwerte in 3 Fensterbreiten${bad.length ? "; verdeckt: " + bad.join(" | ") : ", keiner verdeckt"}`);
 }
 
-console.log(`${engine} ${browser.version()}`);
-await live();   // allein, damit die anderen Pruefungen die Bilder nicht zusaetzlich bremsen
-await Promise.all([inputs(), clock(), ascent(), saves(), covered(), stats()]);
-await browser.close();
+// ---------------------------------------------------------------- O: Ueberdeckungen
+async function layout() {
+  const bad = []; let seen = 0;
+  const sizes = [[1280, 800], [1024, 768], [1100, 700], [820, 1180, 1], [390, 844, 1], [360, 740, 1], [320, 568, 1], [740, 360, 1], [640, 360, 1], [568, 320, 1], [360, 240, 1]];
+  const one = async ([width, height, touch]) => {
+    const { browser, page, errors } = await open({ width, height }, false, { flat: true, hasTouch: !!touch });
+    for (const state of ["Start", "Start+Einstellungen", "Tauchgang", "Tauchgang+Einstellungen"]) {
+      const r = await page.evaluate(async ([state, touch]) => {
+        const A = window.NiginWaterStudio, $ = id => document.getElementById(id);
+        if (!$("sidebar").classList.contains("closed")) $("hidePanel").click();
+        if (state.startsWith("Tauchgang")) { A.enterDive(); A.pause(); if (touch) A.toggleWindow("joystick", true); }
+        if (state.endsWith("Einstellungen")) $("togglePanel").click();
+        // Laengste Texte, die das Spiel in diese Felder schreibt
+        $("statFPS").textContent = "144 FPS"; $("time").textContent = "168:00:00"; $("depthNumber").textContent = "12,8"; $("oxygenValue").textContent = "100 %";
+        $("heading").textContent = "NW 315°"; $("targetDistance").textContent = "AURORA · 48 m · 11 m tiefer";
+        $("toast").classList.remove("show");
+        await new Promise(f => setTimeout(f, 700));
+        const shown = e => e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && !e.closest("[inert]");
+        const name = e => e.id || e.getAttribute("aria-label") || e.className || e.textContent.trim().slice(0, 20);
+        const hit = (a, b) => a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1;
+        const out = [];
+        // Sichtbarer Textumriss jedes Textes in den Bedienfeldern, auf scrollende Eltern beschnitten
+        const root = [...document.querySelectorAll(".logo,.status-row,#hero,.quick-scenes,.controls,.now,#startDive,#diveHUD,#swimLayer,#togglePanel")].filter(shown);
+        const texts = [];
+        for (const f of root) for (const w = document.createTreeWalker(f, NodeFilter.SHOW_TEXT); w.nextNode();) {
+          const n = w.currentNode, e = n.parentElement; if (!n.data.trim() || !shown(e) || e.closest("[aria-hidden=true]")) continue;
+          const g = document.createRange(); g.selectNodeContents(n); const q = g.getBoundingClientRect();
+          let b = { left: q.left, top: q.top, right: q.right, bottom: q.bottom }, field = e.closest("button,.status,.controls,.now,#diveHUD,#swimCompass,#swimHint"), scroller = e.closest(".quick-scenes");
+          if (scroller) { const c = scroller.getBoundingClientRect(); b.left = Math.max(b.left, c.left); b.right = Math.min(b.right, c.right); if (b.right <= b.left) continue; }
+          else if (field) { const c = field.getBoundingClientRect(); if (b.left < c.left - 1 || b.right > c.right + 1 || b.top < c.top - 1 || b.bottom > c.bottom + 1) out.push(`"${n.data.trim()}" laeuft aus ${name(field)}`); }
+          texts.push({ e, b, s: n.data.trim() });
+        }
+        const controls = [...document.querySelectorAll("#app button, #joy")].filter(e => shown(e) && !e.closest(".quick-scenes"));
+        for (const c of controls) {
+          const q = c.getBoundingClientRect();
+          for (const t of texts) if (!c.contains(t.e) && !t.e.contains(c) && !(c.closest("#sidebar") && !t.e.closest("#sidebar") && innerWidth <= 820) && hit(q, t.b)) out.push(`${name(c)} verdeckt "${t.s}"`);
+          if (!c.closest("#sidebar") && (q.left < -1 || q.top < -1 || q.right > innerWidth + 1 || q.bottom > innerHeight + 1)) out.push(`${name(c)} ragt aus dem Bild`);
+        }
+        const top = document.querySelector('.top'), last = Math.max(...[...top.querySelectorAll('button')].filter(shown).map(e => e.getBoundingClientRect().right));
+        if (last > top.getBoundingClientRect().right + 1) out.push(`Kopfzeile laeuft ${Math.round(last - top.getBoundingClientRect().right)} px ueber`);
+        // Ganze Felder: Ein Feld ueber dem anderen faellt auch ohne Text darunter auf
+        const fields = [...document.querySelectorAll(".controls,#diveHUD,#swimCompass,#joy,#swimActions,#startDive,.quick-scenes,.now,.logo,#hero h1")].filter(shown);
+        for (const a of fields) for (const b of fields) if (fields.indexOf(a) < fields.indexOf(b) && !a.contains(b) && !b.contains(a) && hit(a.getBoundingClientRect(), b.getBoundingClientRect())) out.push(`${name(a)} ueberlappt ${name(b)}`);
+        const n = texts.length + controls.length + fields.length;
+        if (state === "Tauchgang+Einstellungen") { $("hidePanel").click(); A.leaveDive(); A.pause(); }
+        return { n, out: [...new Set(out)] };
+      }, [state, touch]);
+      seen += r.n;
+      if (r.out.length) bad.push(`${width}x${height} ${state}: ${r.out.join(", ")}`);
+    }
+    if (errors.length) bad.push(errors[0]);
+    await browser.close();
+  };
+  for (let i = 0; i < sizes.length; i += 3) await Promise.all(sizes.slice(i, i + 3).map(one));
+  report("O3", seen > 400 && !bad.length, `${seen} Texte und Bedienelemente in ${sizes.length} Fenstergroessen und 4 Zustaenden${bad.length ? `; ${bad.length} Befunde, z. B. ` + bad.slice(0, process.env.ALLE ? 99 : 2).join(" | ") : ", nichts verdeckt"}`);
+}
+
+// ---------------------------------------------------------------- C: Einstellungen der Steuerung
+async function controls() {
+  const { browser, page, errors } = await open({ width: 900, height: 600 }, false);
+  const r = await page.evaluate(() => {
+    const A = window.NiginWaterStudio, $ = id => document.getElementById(id), c = $("gl"), look = () => { const x = JSON.parse(A.exportSave()).state; return [x.yaw, x.pitch]; };
+    if (!$("lookX")) return { missing: true };
+    c.setPointerCapture = () => {};
+    const drag = (dx, dy) => { const a = look(), ev = (type, x, y) => c.dispatchEvent(new PointerEvent(type, { pointerId: 7, clientX: x, clientY: y, bubbles: true })); ev("pointerdown", 400, 300); ev("pointermove", 400 + dx, 300 + dy); ev("pointerup", 400 + dx, 300 + dy); const b = look(); return [b[0] - a[0], b[1] - a[1]]; };
+    const set = (id, v) => { const e = $(id); if (e.type === "checkbox") { e.checked = v; e.dispatchEvent(new Event("change")); } else { e.value = v; e.dispatchEvent(new Event("input")); } };
+    A.enterDive(); A.pause();
+    const base = drag(40, 40); drag(-40, -40);
+    set("lookX", 200); set("lookY", 50); const scaled = drag(40, 40); drag(-40, -40);
+    set("lookX", 100); set("lookY", 100); set("invertY", true); const inv = drag(40, 40); drag(-40, -40); set("invertY", false);
+    const up = $("swimUp"), down = $("swimDown"), tap = b => { for (const type of ["pointerdown", "pointerup"]) b.dispatchEvent(new PointerEvent(type, { pointerId: 9, bubbles: true, cancelable: true })); return [up, down].map(x => x.classList.contains("hold")).join(); };
+    set("latchKeys", true); const latch = [tap(up), tap(down), tap(down)]; const pressed = up.getAttribute("aria-pressed");
+    // Tastatur (Enter), Sprachsteuerung (Klick ohne Zeiger) und Auftauchen
+    const held = () => [up, down].map(x => x.classList.contains("hold")).join(), enter = b => { for (const type of ["keydown", "keyup"]) b.dispatchEvent(new KeyboardEvent(type, { code: "Enter", key: "Enter", bubbles: true, cancelable: true })); return held(); };
+    latch.push(enter(up), (down.click(), held()), ($("swimSurface").click(), held())); A.pause(); set("latchKeys", false);
+    return { base, scaled, inv, latch, pressed, keys: Object.keys(JSON.parse(A.exportSave()).state).length };
+  });
+  const near = (a, b) => Math.abs(a - b) < 1e-6;
+  const ok = !r.missing && r.base[0] !== 0 && r.base[1] !== 0 && near(r.scaled[0], 2 * r.base[0]) && near(r.scaled[1], .5 * r.base[1]) && near(r.inv[1], -r.base[1]) && near(r.inv[0], r.base[0]) && r.latch.join("|") === "true,false|false,true|false,false|true,false|false,true|false,false" && r.pressed === "false" && r.keys === 16;
+  report("C1", ok && !errors.length, r.missing ? "keine Einstellungen fuer die Steuerung vorhanden" : `doppelt so schnell ${(r.scaled[0] / r.base[0]).toFixed(2)}, halb so schnell ${(r.scaled[1] / r.base[1]).toFixed(2)}, vertauscht ${(r.inv[1] / r.base[1]).toFixed(2)}; einrasten ${r.latch.join(" | ")}; Spielstand mit ${r.keys} Feldern${errors.length ? "; " + errors[0] : ""}`);
+}
+
+// ---------------------------------------------------------------- G: Renderer
+async function renderer() {
+  const { browser, page, errors } = await open({ width: 480, height: 300 }, false, { deviceScaleFactor: 2 });
+  if (!await page.evaluate(() => window.NiginWaterStudio.getMetrics().webgl)) { console.log("INFO G1: kein WebGL2 in diesem Browser, nicht geprueft"); skipped.add("G1"); await browser.close(); return; }
+  const lines = [], bad = [];
+  for (const q of ["eco", "auto", "high", "ultra"]) {
+    const m = await page.evaluate(async q => {
+      const A = window.NiginWaterStudio, until = async (f, ms) => { const t = Date.now(); while (!f() && Date.now() - t < ms) await new Promise(r => setTimeout(r, 60)); return f(); };
+      A.setQuality(q); const n = A.getMetrics().renderedFrames;
+      const drawn = await until(() => A.getMetrics().renderedFrames >= n + 2 && A.getMetrics().panorama !== 0, 40000);
+      return { ...A.getMetrics(), drawn, error: A.getError(), simple: document.getElementById("renderSize").textContent.includes("vereinfacht") };
+    }, q);
+    lines.push(`${q} ${m.renderSize?.join("x")}/${m.sceneSize?.join("x")}`);
+    if (!m.drawn) bad.push(`${q}: kein fertiges Bild`);
+    if (m.error) bad.push(`${q}: WebGL-Fehler ${m.error}`);
+    if (!(m.panorama >= 2048)) bad.push(`${q}: kein fertiges Panorama`);
+    // Ohne schnelle Grafikkarte (wie in der CI) rechnet Auto absichtlich kleiner und sagt das in den Einstellungen.
+    const wide = q === "eco" || q === "auto" && m.simple ? 600 : 960;
+    if (m.renderSize[0] !== wide) bad.push(`${q}: Ausgabe ${m.renderSize[0]} statt ${wide} Punkte breit`);
+  }
+  const png = await page.screenshot();
+  if (png.length < 60000) bad.push(`Bildschirmfoto fast einfarbig (${png.length} Byte)`);
+  report("G1", !bad.length && !errors.length, `${lines.join(", ")}; Bildschirmfoto ${Math.round(png.length / 1024)} KB${bad.length ? "; " + bad.join(" | ") : ""}${errors.length ? "; " + errors[0] : ""}`);
+  await browser.close();
+}
+
+if (want("E8")) await live();   // allein, damit die anderen Pruefungen die Bilder nicht zusaetzlich bremsen
+await Promise.all([want("E1", "E2", "E3", "E4", "E6", "E7") && inputs(), want("E5") && clock(), want("A1") && ascent(), want("S1") && saves(),
+  want("O1") && covered(), want("O2") && stats(), want("C1") && controls()]);
+await Promise.all([want("O3") && layout(), want("G1") && renderer()]);
 const wrong = Object.entries(results).filter(([id, pass]) => pass === expected.includes(id)).map(([id]) => id);
-const missing = expected.filter(id => !(id in results));
+const missing = expected.filter(id => !(id in results) && !skipped.has(id));
 console.log(wrong.length || missing.length ? `NICHT WIE ERWARTET: ${[...wrong, ...missing].join(", ")}` : `WIE ERWARTET: ${Object.keys(results).length} Pruefungen`);
 process.exit(wrong.length || missing.length ? 1 : 0);

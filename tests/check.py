@@ -70,6 +70,10 @@ def check(root):
     for n, v in games.items():
         if f"Wasserwelt {'.'.join(map(str, v))} " not in re.search(r"<title>(.*?)</title>", text[n]).group(1):
             bad.append(f"{n}: Titel nennt eine andere Version")
+    # Auch die sichtbaren Angaben im Spiel (Kopfzeile, Info) nennen nur die eigene Version.
+    shown = set(re.findall(r"(?<![\d.])\d{1,2}\.\d{1,3}\.\d{1,2}(?![\d.])", re.sub(r"(?s)<(script|style)\b.*?</\1>|<[^>]+>", " ", text[current])))
+    if shown != {version}:
+        bad.append(f"{current}: zeigt im Spiel die Versionen {', '.join(sorted(shown))}")
 
     # Startseite und README zeigen auf die neueste Fassung, lokale Ziele gibt es
     readme = (root / "README.md").read_text("utf-8")
@@ -93,6 +97,7 @@ def selftest():
     new = names[-1]
     faults = {
         "Spieldatei veraendert": (new, lambda t: t.replace("Wasserstudio", "Wasserstudi0", 1), "SHA-256"),
+        "Alte Version im Info-Text": (new, lambda t: re.sub(r"(<span>Version</span><strong>)[\d.]+", r"\g<1>4.27.1", t), "zeigt im Spiel"),
         "Stil ohne neuen CSP-Hash": ("index.html", lambda t: t.replace("max-width:620px", "max-width:621px"), "CSP-Hash"),
         "Netzwerk erlaubt": ("index.html", lambda t: t.replace("default-src 'none'", "default-src *"), "Netzwerkzugriff"),
         "Bild nachgeladen": ("index.html", lambda t: t.replace("<main>", '<main><img src="https://example.org/a.png">'), "laedt"),
