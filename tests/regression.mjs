@@ -36,7 +36,8 @@ if (!file) { console.error("Aufruf: node tests/regression.mjs DATEI.html [--expe
 const results = {}, skipped = new Set(); let version;
 const report = (id, pass, msg) => { results[id] = pass; console.log(`${pass ? "PASS" : "FAIL"} ${id}: ${msg}`); };
 // Jede Seite bekommt einen eigenen Browser: Sonst teilen sich alle einen Grafikprozess, und der Rueckstau der einen bremst die andere.
-const launch = () => playwright[engine].launch(engine === "chromium" ? { args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] } : {});
+// Chromium rechnet WebGL hier in Software. Seiten ohne 3D-Bild starten ohne diese Schalter, sonst laeuft auch ihre Oberflaeche darueber (O3 brauchte in der CI so 265 s, in WebKit 36 s).
+const launch = flat => playwright[engine].launch(engine === "chromium" && !flat ? { args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] } : {});
 
 const VIRTUAL = `(() => { let now = 1000, cb = null;
   performance.now = () => now;
@@ -54,7 +55,7 @@ const FLAT = `(() => { const get = HTMLCanvasElement.prototype.getContext;
   HTMLCanvasElement.prototype.getContext = function (kind, ...rest) { return /webgl/.test(kind) ? null : get.call(this, kind, ...rest); }; })();`;
 
 async function open(viewport, virtual, { flat, ...options } = {}) {
-  const browser = await launch(), page = await (await browser.newContext({ viewport, deviceScaleFactor: 1, ...options })).newPage(), errors = [];
+  const browser = await launch(flat), page = await (await browser.newContext({ viewport, deviceScaleFactor: 1, ...options })).newPage(), errors = [];
   if (!version) console.log(version = `${engine} ${browser.version()}`);
   page.on("pageerror", e => errors.push(String(e)));
   if (virtual) await page.addInitScript(VIRTUAL + "\n" + NODRAW);

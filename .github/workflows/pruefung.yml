@@ -21,13 +21,19 @@ jobs:
       - name: Prüfsummen, CSP, Versionen und Links
         run: python3 tests/check.py
   browser:
-    name: browser (${{ matrix.engine }})
+    name: ${{ matrix.fassung.name }} (${{ matrix.engine }})
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
         engine: [chromium, firefox, webkit]
+        fassung:
+          - name: browser
+            aufruf: ../NIGIN_Wasserwelt_v5_0_1.html
+          # 4.27.1 muss an genau den behobenen Fehlern scheitern
+          - name: negativkontrolle
+            aufruf: ../NIGIN_Wasserwelt_v4_27_1.html --expect-fail E1,E2,E3,E6,E7,E8,A1,S1,O1,O2,O3,C1,G1
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
         with:
@@ -37,9 +43,6 @@ jobs:
         run: |
           npm ci --ignore-scripts
           npx playwright install --with-deps ${{ matrix.engine }}
-      - name: Negativkontrolle (4.27.1 muss an den behobenen Fehlern scheitern)
+      - name: Regression
         working-directory: tests
-        run: node regression.mjs ../NIGIN_Wasserwelt_v4_27_1.html --browser ${{ matrix.engine }} --expect-fail E1,E2,E3,E6,E7,E8,A1,S1,O1,O2,O3,C1,G1
-      - name: Aktuelle Fassung
-        working-directory: tests
-        run: node regression.mjs ../NIGIN_Wasserwelt_v5_0_1.html --browser ${{ matrix.engine }}
+        run: node regression.mjs ${{ matrix.fassung.aufruf }} --browser ${{ matrix.engine }}
