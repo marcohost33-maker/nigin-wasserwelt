@@ -202,13 +202,19 @@ async function live() {
     document.activeElement?.blur();
     window.__t = { ups: 0, frames: [] };
     for (const type of ["keydown", "keyup"]) document.addEventListener(type, e => { window.__t[type] = e.timeStamp; if (type === "keyup") window.__t.ups++; }, true);
-    const load = now => { window.__t.frames.push(now); const end = performance.now() + 55; while (performance.now() < end); requestAnimationFrame(load); };
-    requestAnimationFrame(load); A.play();
+    // Langsame Bilder: Das Spiel bekommt nur jedes fuenfte, und 35 ms davon ist der Rechner belegt. Dauerlast taugt nicht: Firefox
+    // stempelt Tasten erst, wenn er frei ist, und dann dauert jeder Druck ganze Bilder, was auch die alte Fassung richtig rechnet.
+    const real = window.__raf = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = f => { let n = 0; const tick = now => {
+      if (++n < 5) return real(tick);
+      window.__t.frames.push(now); const end = performance.now() + 35; while (performance.now() < end); f(now); }; return real(tick); };
+    A.play();
   });
   // Wartet, bis so viele Drucke angekommen sind und der Taucher seitlich steht. Gezaehlt werden Bilder, nicht Millisekunden:
   // Auf einem ausgelasteten Rechner steht das Bild still, obwohl die Bewegung noch laeuft.
   const still = ups => page.evaluate(async ups => {
-    const x = () => window.NiginWaterStudio.getSwim().position[0], next = () => new Promise(f => requestAnimationFrame(f));
+    const x = () => window.NiginWaterStudio.getSwim().position[0], { frames } = window.__t;
+    const next = async () => { const n = frames.length; while (frames.length === n) await new Promise(f => window.__raf(f)); };
     while (window.__t.ups < ups) await next();
     for (let k = 0, calm = 0, last = x(); k < 300; k++) { await next(); const now = x(); calm = Math.abs(now - last) < .0002 ? calm + 1 : 0; last = now; if (k > 8 && calm > 3) return now; }
     throw Error("Taucher kommt nicht zur Ruhe");
