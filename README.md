@@ -1,6 +1,6 @@
 <h1 align="center">NIGIN · Wasserwelt</h1>
 
-<p align="center"><b><a href="https://marcohost33-maker.github.io/nigin-wasserwelt/NIGIN_Wasserwelt_v4_27_1.html">▶ Im Browser spielen</a></b> &nbsp;·&nbsp; <b><a href="https://github.com/marcohost33-maker/nigin-wasserwelt/releases/download/v4.27.1/NIGIN_Wasserwelt_v4_27_1.html">⬇ HTML herunterladen</a></b> &nbsp;·&nbsp; Version 4.27.1</p>
+<p align="center"><b><a href="https://marcohost33-maker.github.io/nigin-wasserwelt/NIGIN_Wasserwelt_v4_27_2.html">▶ Im Browser spielen</a></b> &nbsp;·&nbsp; <b><a href="https://marcohost33-maker.github.io/nigin-wasserwelt/">⬇ HTML herunterladen</a></b> &nbsp;·&nbsp; Version 4.27.2</p>
 <p align="center"><sub>Eine Datei · läuft offline · ohne Konto · die Welt sendet keine Daten</sub></p>
 
 <p align="center"><img src="docs/screenshot.png" width="720" alt="Bildschirmfoto aus der Wasserwelt beim Start: eine weite, leicht gekräuselte türkisblaue Wasserfläche unter Nebel, am Horizont bewaldete Ufer. Links der Titel „Wasser. Erleben.“ mit kurzer Einleitung, darunter die Stimmungen Spiegelstille, Brise, Aare, Abendlicht, Regen und Sturm sowie ein Play-Knopf, rechts unten der Knopf „Eintauchen und erkunden“."></p>
@@ -12,7 +12,7 @@ Ein interaktives 3D-Wasserlabor. Du erkundest die **Wasseroberfläche**, tauchst
 ## So startest du
 
 1. **Direkt im Browser:** oben auf *Im Browser spielen* klicken. Fertig.
-2. **Offline:** *HTML herunterladen*, dann die Datei mit Chrome, Edge, Firefox oder Safari öffnen. Es ist keine Installation nötig, nur JavaScript muss aktiv sein.
+2. **Offline:** *HTML herunterladen* führt zur Startseite. Dort auf *Herunterladen* klicken, dann die Datei mit Chrome, Edge, Firefox oder Safari öffnen. Es ist keine Installation nötig, nur JavaScript muss aktiv sein.
    - Auf iPhone und iPad zeigt die Vorschau der Dateien-App kein JavaScript. Die Datei dort über *Teilen* in einem Browser öffnen.
 
 ## Bedienung
@@ -70,13 +70,23 @@ Das Gamepad wirkt unter Wasser, wenn der Browser es mit der Standardbelegung mel
 
 ## Prüfsumme
 
-Die Dateien in diesem Repository und im Release sind byte-gleich. SHA-256 (auch in `SHA256SUMS.txt`):
+SHA-256 der aktuellen Fassung. `SHA256SUMS.txt` führt auch die frühere Fassung 4.27.1. Sie bleibt unverändert im Repository, damit alte Links weiter funktionieren.
 
 ```
-7c2849d4e94d5e2b7e39aa1fa61ebd2c0c66de9c6b427a35dd4a7053507c45e0  NIGIN_Wasserwelt_v4_27_1.html
+e47f8eb096826bfafb4a5d2acd01900de27328acfddf761b1465b7e42cf2b8f1  NIGIN_Wasserwelt_v4_27_2.html
 ```
 
 Was sich je Version geändert hat, steht in [CHANGELOG.md](CHANGELOG.md).
+
+## Prüfungen
+
+Bei jeder Änderung prüft GitHub Actions Prüfsummen, Versionsangaben, Links und die Sicherheitsrichtlinie (CSP) der Seiten. Dazu kommen Browser-Tests in Chromium. Sie laufen auch gegen die frühere Fassung 4.27.1 und müssen dort die behobenen Fehler finden. Selbst ausführen:
+
+```
+python3 tests/check.py
+cd tests && npm ci --ignore-scripts && npx playwright install chromium
+node regression.mjs ../NIGIN_Wasserwelt_v4_27_2.html
+```
 
 ## Lizenz
 
