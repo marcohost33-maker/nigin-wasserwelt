@@ -15,7 +15,7 @@ Alle nennenswerten Änderungen an diesem Repository stehen hier. Die Form folgt 
 
 ## [5.4.0]
 
-Noch ohne Release-Tag. Neue Datei `NIGIN_Wasserwelt_v5_4_0.html`; 4.27.1, 5.2.1 und 5.3.0 bleiben unverändert liegen. Alle bisherigen Spielstände laden weiterhin.
+Ohne Release-Tag, seit dem 28. Dezember 2026 auf der Webseite. Neue Datei `NIGIN_Wasserwelt_v5_4_0.html`; 4.27.1, 5.2.1 und 5.3.0 bleiben unverändert liegen. Alle bisherigen Spielstände laden weiterhin.
 
 ### Hinzugefügt
 
@@ -125,7 +125,7 @@ Zwischenstand ohne Release, die Datei liegt nur im Verlauf (Commit e391ff6). Ebe
 - Erste Fassung in diesem Repository.
 
 [Unreleased]: https://github.com/marcohost33-maker/nigin-wasserwelt/compare/v4.27.1...HEAD
-[5.4.0]: https://github.com/marcohost33-maker/nigin-wasserwelt/compare/a039805...HEAD
+[5.4.0]: https://github.com/marcohost33-maker/nigin-wasserwelt/compare/a039805...9823aea
 [5.3.0]: https://github.com/marcohost33-maker/nigin-wasserwelt/compare/3f25c17...a039805
 [5.2.1]: https://github.com/marcohost33-maker/nigin-wasserwelt/compare/v4.27.1...3f25c17
 [5.0.1]: https://github.com/marcohost33-maker/nigin-wasserwelt/commit/e391ff6

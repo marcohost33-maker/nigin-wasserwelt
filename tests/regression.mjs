@@ -766,17 +766,28 @@ async function device() {
   if (!slow || slow.gl && (["flüssig", "gut spielbar"].includes(slow.rating) || !(slow.real > 35))) bad.push(`Rueckstand der Grafik nicht erkannt: ${slow && `${slow.rating}, ${slow.real?.toFixed(0)} ms je Bild`}`);
   else log.push(slow.gl ? `Rueckstand erkannt: Takt ${slow.median.toFixed(0)} ms, wirklich ${slow.real.toFixed(0)} ms je Bild, ${slow.rating}` : "kein WebGL2, Rueckstand nicht geprueft");
   await browser.close();
-  // Nachgebildete Grafik, deren Tempo feststeht: 60 ms je Bild. Einmal meldet sie jeden Zaun sofort, einmal erst, wenn nichts mehr ansteht. Beide Male muss der Test 60 ms finden.
-  if (slow?.gl) for (const late of [false, true]) {
+  // Nachgebildete Grafik, deren Tempo feststeht: 60 ms je Bild. Sie meldet jeden Zaun sofort oder erst, wenn nichts mehr ansteht; im dritten Fall stockt dazu der Rechner bei einzelnen Bildern.
+  // Sollwert ist die wirklich vergangene Zeit vom freien Beginn bis zum letzten fertigen Bild. Feste 60 ms waeren falsch, sobald der Rechner stockt: Dann ist die Grafik zwischendurch arbeitslos.
+  // Zaeune und Bilder der Grafikvorbereitung laufen zur gleichen Zeit. Der Aufrufer unterscheidet sie, nicht der Zeitpunkt.
+  if (slow?.gl) for (const [late, stalls] of [[false, []], [true, []], [true, [20, 20, 180, 20, 20, 20, 200]]]) {
     const { browser, page, errors } = await open({ width: 480, height: 320 });
-    const x = await page.evaluate(async late => {
-      const G = WebGL2RenderingContext.prototype, cost = 60; let busy = 0, drawn = false; await window.NiginWaterStudio.deviceTest({ settle: 50, measure: 50, context: false, scenes: 1 });
-      for (const f of ["drawArrays", "drawElements", "drawArraysInstanced", "drawElementsInstanced"]) G[f] = () => { if (drawn) return; drawn = true; Promise.resolve().then(() => { drawn = false; }); busy = Math.max(busy, performance.now()) + cost; };
-      const signal = G.SIGNALED, wait = G.UNSIGNALED; G.fenceSync = () => ({ at: busy }); G.deleteSync = () => {}; G.getSyncParameter = f => performance.now() >= (late ? busy : f.at) ? signal : wait;
-      const q = await window.NiginWaterStudio.deviceTest({ settle: 400, measure: 400, context: false, scenes: 1 }); return q && { ...q.runs[0], cost };
-    }, late);
-    const want = x && Math.max(x.cost, x.median); if (!x || !(Math.abs(x.real / want - 1) < .25)) bad.push(`Grafik mit 60 ms je Bild${late ? ", spaet gemeldet" : ""}: gemessen ${x?.real?.toFixed(0)} ms (${x?.count} Bilder)`); else log.push(`nachgebildete Grafik ${x.cost} ms, gemessen ${x.real.toFixed(0)} ms`);
-    if (errors.length) bad.push(errors[0]); await browser.close();
+    const x = await page.evaluate(async ([late, stalls]) => {
+      const G = WebGL2RenderingContext.prototype, cost = 60, now = () => performance.now(), from = name => new Error().stack.includes(name), frames = [], fences = []; let busy = 0, drawn = false; await window.NiginWaterStudio.deviceTest({ settle: 50, measure: 50, context: false, scenes: 1 });
+      for (const f of ["drawArrays", "drawElements", "drawArraysInstanced", "drawElementsInstanced"]) G[f] = () => {
+        if (drawn) return; drawn = true; Promise.resolve().then(() => { drawn = false; });
+        const t = now(), rest = stalls[frames.length % stalls.length] ?? 0; busy = Math.max(busy, t) + cost; frames.push({ t, warm: from("warmPaint") }); while (now() - t < rest);
+      };
+      const signal = G.SIGNALED, wait = G.UNSIGNALED; G.fenceSync = () => { const f = { at: busy, made: now() }; if (from("gpuLag")) fences.push(f); return f; }; G.deleteSync = () => {};
+      G.getSyncParameter = f => { const t = now(); if (t < (late ? busy : f.at)) return wait; f.free ??= t; f.left ??= Math.max(0, busy - t); return signal; };
+      const q = await window.NiginWaterStudio.deviceTest({ settle: 400, measure: 400, context: false, scenes: 1 }); if (!q) return null;
+      const r = q.runs[0], [begin, end] = fences; if (fences.length !== 2) return { ...r, bad: `${fences.length} statt 2 Zaeune` };
+      if (!(Math.max(begin.left, end.left) <= cost)) return { ...r, bad: "Grafik war vor oder nach der Messung nicht fertig" };
+      const inside = frames.filter(f => f.t > begin.free && f.t < end.made), shown = inside.filter(f => !f.warm).length, n = r.count + 1, want = (end.free - begin.free) / n;
+      return { ...r, want, bad: Math.abs(shown - n) > 1 ? `${shown} Bilder gezeichnet` : r.real * n < inside.length * cost * .95 ? "schneller als die Grafik" : Math.abs(r.real / want - 1) > .1 ? "falsche Dauer" : "" };
+    }, [late, stalls]);
+    const name = `Grafik mit 60 ms je Bild${late ? ", spaet gemeldet" : ""}${stalls.length ? ", Rechner stockt" : ""}`, seen = x && `gemessen ${x.real.toFixed(0)} ms${x.want ? `, wirklich ${x.want.toFixed(0)} ms` : ""} (${x.count} Bilder)`;
+    if (!x || x.bad) bad.push(`${name}: ${x ? `${x.bad}, ${seen}` : "kein Ergebnis"}`); else log.push(`${name}: ${seen}`);
+    if (errors.length) bad.push(errors[0]); await browser.close(); if (!x || x.bad) break;   // die weiteren Faelle bauen darauf auf und koennten je 40 s warten
   }
   // Der Ausfall meldet sich erst nach der Frist des Geraetetests. Die Grafik muss trotzdem zurueckkommen.
   if (slow?.gl) {
