@@ -47,7 +47,7 @@ jobs:
         working-directory: tests
         run: |
           npm ci --ignore-scripts
-          npx playwright install --with-deps ${{ matrix.engine }}
+          bash browser.sh ${{ matrix.engine }}
       - name: Regression
         working-directory: tests
         # Firefox liefert WebGL2 ohne Grafikkarte nur mit Fenster, daher mit virtuellem Bildschirm
@@ -73,7 +73,7 @@ jobs:
         working-directory: tests
         run: |
           npm ci --ignore-scripts
-          npx playwright install --with-deps chromium
+          bash browser.sh chromium
       - name: Gegenprobe
         working-directory: tests
         run: node mutation.mjs ../NIGIN_Wasserwelt_v5_4_0.html --teil ${{ matrix.teil }}/2

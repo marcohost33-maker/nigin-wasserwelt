@@ -41,7 +41,7 @@ jobs:
         working-directory: tests
         run: |
           npm ci --ignore-scripts
-          npx playwright install --with-deps ${{ matrix.engine }}
+          bash browser.sh ${{ matrix.engine }}
       # Der Zwischenspeicher von Pages darf die Startseite zehn Minuten alt ausliefern, daher wartet die Probe auf den neuen Stand
       - name: Startseite, Spielen, Eintauchen, Herunterladen
         working-directory: tests
