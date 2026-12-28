@@ -1,13 +1,13 @@
 <h1 align="center">NIGIN · Wasserwelt</h1>
 
-<p align="center"><b><a href="https://marcohost33-maker.github.io/nigin-wasserwelt/NIGIN_Wasserwelt_v5_0_1.html">▶ Im Browser spielen</a></b> &nbsp;·&nbsp; <b><a href="https://marcohost33-maker.github.io/nigin-wasserwelt/">⬇ HTML herunterladen</a></b> &nbsp;·&nbsp; Version 5.0.1</p>
+<p align="center"><b><a href="https://marcohost33-maker.github.io/nigin-wasserwelt/NIGIN_Wasserwelt_v5_1_0.html">▶ Im Browser spielen</a></b> &nbsp;·&nbsp; <b><a href="https://marcohost33-maker.github.io/nigin-wasserwelt/">⬇ HTML herunterladen</a></b> &nbsp;·&nbsp; Version 5.1.0</p>
 <p align="center"><sub>Eine Datei · läuft offline · ohne Konto · die Welt sendet keine Daten</sub></p>
 
 <p align="center"><img src="docs/screenshot.jpg" width="720" alt="Bildschirmfoto aus der Wasserwelt beim Start: ein klarer, türkisblauer Bergsee mit feinen Wellen und Sonnenglitzer, dahinter bewaldete Ufer und verschneite Gipfel. Links der Titel „Wasser. Erleben.“ mit kurzer Einleitung, darunter die Stimmungen Spiegelstille, Brise, Aare, Abendlicht, Regen und Sturm sowie ein Play-Knopf, rechts unten der Knopf „Eintauchen und erkunden“."></p>
 
-Ein interaktives 3D-Wasserlabor. Du erkundest die **Wasseroberfläche**, tauchst in eine **Unterwasserwelt** ab, schwimmst frei und suchst verborgene Lichtkerne. Himmel, Wolken, Berge und Licht unter Wasser berechnet dein Gerät selbst, ohne ein einziges Foto. Sechs Stimmungen von Spiegelstille bis Sturm, Wellenhöhe, Wind und Regen lassen sich selbst einstellen. Ein Fingertipp setzt Wasserringe.
+Ein interaktives 3D-Wasserlabor. Du erkundest die **Wasseroberfläche**, tauchst in eine **Unterwasserwelt** ab, schwimmst frei und suchst verborgene Lichtkerne. Himmel, Wolken, Berge und Licht unter Wasser berechnet dein Gerät selbst, ohne ein einziges Foto. Sechs Stimmungen von Spiegelstille bis Sturm, Wellenhöhe, Wind und Regen lassen sich selbst einstellen. Ein Fingertipp setzt Wasserringe. Auf Wunsch kommen Wellen, Wind, Regen und Tauchgeräusche als Klang dazu, ebenfalls berechnet und ohne Aufnahmen.
 
-*English summary:* An interactive 3D water lab: explore the water surface, dive into an underwater world, swim freely and look for hidden light cores. Sky, clouds, mountains and underwater light are computed on your device, without a single photo. Six moods from mirror-calm to storm, wave height, wind and rain are yours to set. A single HTML file that runs offline, needs no account and sends no data; the texts are in German.
+*English summary:* An interactive 3D water lab: explore the water surface, dive into an underwater world, swim freely and look for hidden light cores. Sky, clouds, mountains and underwater light are computed on your device, without a single photo. Six moods from mirror-calm to storm, wave height, wind and rain are yours to set, with optional sound that is synthesised on the device. A single HTML file that runs offline, needs no account and sends no data; the texts are in German.
 
 ## So startest du
 
@@ -31,7 +31,8 @@ Stimmungen und Kräfte stellst du im **Wasserstudio** ein.
 | Fenster-Menü | **V**, schließen mit **Esc** | Knopf *Fenster* |
 | Fokusansicht verlassen | **Esc** | Knopf *Fokus* |
 | Abtauchen | **F** | Knopf *Eintauchen & erkunden* |
-| Vollbild | – | Knopf *Vollbild* (über 640 px Fensterbreite) |
+| Ton ein/aus | **T** | Knopf *Ton* |
+| Vollbild | – | Knopf *Vollbild* (über 640 px Fensterbreite, nur wo der Browser es erlaubt) |
 
 **Unter Wasser**
 
@@ -48,7 +49,7 @@ Stimmungen und Kräfte stellst du im **Wasserstudio** ein.
 
 Das Gamepad wirkt unter Wasser, wenn der Browser es mit der Standardbelegung meldet. Der Joystick auf dem Bildschirm erscheint bei Touch-Bedienung von selbst; mit Maus und Tastatur zeigen die Knöpfe stattdessen ihre Taste.
 
-Unter *Einstellungen → Steuerung* lassen sich Blick-Empfindlichkeit und Achsen, die Größe der Bildschirmtasten und die Seitenverteilung anpassen. Das gilt, bis die Seite geschlossen wird.
+Unter *Einstellungen → Steuerung* lassen sich Blick-Empfindlichkeit und Achsen, die Ruhezone von Joystick und Gamepad, die Größe der Bildschirmtasten und die Seitenverteilung anpassen. Das gilt, bis die Seite geschlossen wird.
 
 ## Bildqualität
 
@@ -60,14 +61,18 @@ Unter *Einstellungen → Steuerung* lassen sich Blick-Empfindlichkeit und Achsen
 | **Hoch**, **Ultra** | Mehr gerechnete Bildpunkte und feineres Wellennetz, für kräftige Grafikkarten. |
 | **Eco** | Weniger Bildpunkte, keine Kantenglättung und keine Lichtstrahlen. Schont Akku und schwache Geräte. |
 
+**Läuft es auf deinem Gerät flüssig?** *Einstellungen → Grafik → Gerät prüfen* spielt in rund 45 Sekunden vier Szenen ab und zeigt einen kurzen Text mit Messwerten. Er wird nicht gesendet; du kannst ihn kopieren und einer Rückmeldung beilegen. Gerätenamen stehen nicht darin.
+
 ## Barrierefreiheit
 
 - **Reduzierte Bewegung:** Meldet das System „Bewegung reduzieren“, schaltet die Oberfläche Übergänge ab, blendet die Wetterüberlagerung aus und hält einzelne bewegte Bildeffekte an.
 - **Sichtbarer Fokus:** Knöpfe zeigen beim Bedienen mit der Tastatur einen deutlichen Fokusrahmen; im Fenster-Menü bleibt der Tastaturfokus im Menü.
-- **Steuerung anpassen:** Empfindlichkeit getrennt für beide Achsen, Achsen umkehren, Joystick und Tasten vergrößern oder Seiten tauschen, *Auf* und *Ab* durch Antippen einrasten statt halten.
+- **Steuerung anpassen:** Empfindlichkeit getrennt für beide Achsen, Achsen umkehren, Joystick und Tasten vergrößern oder Seiten tauschen, *Auf* und *Ab* durch Antippen einrasten statt halten. Eine größere Ruhezone fängt Zittern ab.
+- **Größere Schrift:** *Einstellungen → Grafik → Größere Schrift* vergrößert Menüs um die Hälfte (in sehr schmalen Fenstern um ein Drittel) und Meldungen um ein Viertel.
+- **Ton nur auf Wunsch:** Er startet nie von selbst und hat eine eigene Lautstärke.
 - **Zielgrößen:** Die meisten Knöpfe sind auf 44 px angelegt, Schließen-Kreuze und Knöpfe in sehr kleinen Fenstern auf mindestens 34 px; auf echten Geräten ist das noch nicht nachgemessen.
 - **Pause bei Tab-Wechsel:** Ist der Tab verborgen, zeichnet die Welt keine Bilder, und gedrückte Steuerknöpfe werden losgelassen.
-- **Noch nicht:** Tasten umbelegen, Textgröße einstellen, Gamepad an der Oberfläche.
+- **Noch nicht:** Tasten umbelegen, Gamepad an der Oberfläche.
 
 ## Was es ist und was (noch) nicht
 
@@ -87,7 +92,7 @@ Unter *Einstellungen → Steuerung* lassen sich Blick-Empfindlichkeit und Achsen
 SHA-256 der aktuellen Fassung. `SHA256SUMS.txt` führt auch die frühere Fassung 4.27.1. Sie bleibt unverändert im Repository, damit alte Links weiter funktionieren.
 
 ```
-5ea2879ca27ac402ddb7144748e2a75eb10be6bd3549b5beaf7716151945b567  NIGIN_Wasserwelt_v5_0_1.html
+0c75512e0ab59d6e59df781b702b986ecf73b388eabe1a24b2c0e212cd7fdecf  NIGIN_Wasserwelt_v5_1_0.html
 ```
 
 Was sich je Version geändert hat, steht in [CHANGELOG.md](CHANGELOG.md).
@@ -99,7 +104,7 @@ Bei jeder Änderung prüft GitHub Actions Prüfsummen, Versionsangaben, Links un
 ```
 python3 tests/check.py
 cd tests && npm ci --ignore-scripts && npx playwright install chromium
-node regression.mjs ../NIGIN_Wasserwelt_v5_0_1.html
+node regression.mjs ../NIGIN_Wasserwelt_v5_1_0.html
 ```
 
 ## Lizenz

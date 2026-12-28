@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#091d27"><title>NIGIN · Wasserwelt 5.0.1 – Wasser in 3D erleben</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; img-src 'none'; media-src 'none'; font-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'; script-src 'sha256-Ml05Hr8yZeSugrjZcBoPBfQNAsZO2WPgd0AkrTdjuJk='; script-src-attr 'none'; style-src 'sha256-U8vYewRcs3mCYV0Gex97j/xEkXR1forCk/gLlB1LW1k='; style-src-attr 'none'">
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#091d27"><title>NIGIN · Wasserwelt 5.1.0 – Wasser in 3D erleben</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; img-src 'none'; media-src 'none'; font-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'; script-src 'sha256-cxeLNqQNVNh0ze7nUGx4A9OEPP3jw5e+8qn+WchXvfc='; script-src-attr 'none'; style-src 'sha256-gvFMmhgoWr5sgTBzuq5ZFaO0MShYBPe2t4jLLNbBNlY='; style-src-attr 'none'">
 <style>
 :root{color-scheme:dark;--teal:#7ce1d4;--line:rgba(171,223,230,.24)}
 *{box-sizing:border-box}
@@ -12,6 +12,10 @@ button:disabled{opacity:.35;cursor:not-allowed}
 #gl,#fallbackCanvas,#weatherOverlay{position:absolute;inset:0;width:100%;height:100%;display:block}
 #gl,#fallbackCanvas{touch-action:none;cursor:crosshair}
 #fallbackCanvas{display:none}
+#gl{transition:opacity .6s ease-out}
+#gl.wait{opacity:0}
+/* Bis die Grafik bereit ist, steht hier ein Farbverlauf der Startszene statt einer dunklen Fläche. */
+#app{background:linear-gradient(#b6cce1 0,#bfd3e6 9%,#c9d8e7 17%,#afc6db 22%,#779dbf 26%,#628aa5 30%,#5f838f 35%,#6999b3 39%,#6fa1ba 52%,#5b9eb7 65%,#4e9bb0 78%,#4c97a4)}
 #gl.fallback-hidden{display:none}
 #fallbackCanvas.fallback-show{display:block}
 #weatherOverlay{pointer-events:none;z-index:1}
@@ -27,7 +31,8 @@ button:disabled{opacity:.35;cursor:not-allowed}
 .preset:last-child{grid-column:1/3;min-height:49px;display:flex;justify-content:space-between;align-items:center}
 .preset:last-child small{margin:0}
 .control{margin:14px 0 19px}
-.control label{font-size:13px;font-weight:550;display:flex;justify-content:space-between;gap:12px;color:#d6e8ec}
+.ctl-name{margin-bottom:9px}
+.control label,.ctl-name{font-size:13px;font-weight:550;display:flex;justify-content:space-between;gap:12px;color:#d6e8ec}
 .control output{color:#8fe9dc;font-variant-numeric:tabular-nums;font-size:12.5px}
 .control input[type=range]{width:100%;margin:12px 0 0;accent-color:#72e7db;cursor:pointer;appearance:none;height:4px;background:#42616d;border-radius:10px;outline-offset:7px}
 .control input[type=range]::-webkit-slider-thumb{appearance:none;width:15px;height:15px;background:#b5fff0;border:3px solid #226d76;border-radius:50%;box-shadow:0 0 0 3px #65d8d321}
@@ -77,7 +82,7 @@ button:disabled{opacity:.35;cursor:not-allowed}
 #error article{position:relative}
 #windowClose{min-height:44px;}
 #modalBackdrop{position:fixed;inset:0;z-index:85;background:rgba(0,10,19,.44);backdrop-filter:blur(2px);touch-action:none}
-#modalBackdrop[hidden]{display:none!important}
+#modalBackdrop[hidden],.top-action[hidden]{display:none!important}
 @media (scripting:none){html,body{overflow:auto!important;height:auto!important}body>*:not(noscript){display:none!important}}
 .nigin-nojs{box-sizing:border-box;width:calc(100% - 32px);max-width:34rem;margin:10vh auto;padding:20px 22px;border-radius:14px;background:#0b2633;color:#eef9fc;border:2px solid #70e5da;font:16px/1.55 system-ui,sans-serif}
 .nigin-nojs strong{display:block;font-size:20px;margin-bottom:8px}
@@ -153,7 +158,7 @@ button:disabled{opacity:.35;cursor:not-allowed}
 .preset strong{font-size:13px}
 .preset small{font-size:12px;color:#a5c2cb}
 .control{margin:13px 0 17px}
-.control label{font-size:13px}
+.control label,.ctl-name{font-size:13px}
 .lab-headline h3{font-size:27px}
 .lab-headline p{font-size:13px}
 .lab-notice{background:rgba(19,71,74,.43);border-color:rgba(119,224,202,.39)}
@@ -259,6 +264,7 @@ body{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,s
 #app>header,#app>section,#app>nav,#app>div:not(#grain):not(#underTint):not(#modalBackdrop),#app>button{z-index:9}
 .ico{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 #app .fill{fill:currentColor;stroke:none}
+#soundToggle .i-on,#soundToggle.on .i-off{display:none}#soundToggle.on .i-on{display:block}#soundToggle.on{color:var(--accent)}
 #grain{position:absolute;inset:0;pointer-events:none;z-index:2;background:linear-gradient(0deg,rgba(2,12,20,.30),transparent 24%),radial-gradient(90% 70% at 0 62%,rgba(3,18,30,.42),transparent 62%)}
 #app.exploring #grain,#app.focus-view #grain,#hero.hidden~#grain,#app.running #grain{background:linear-gradient(0deg,rgba(2,12,20,.18),transparent 20%)}
 #app.underwater #fallbackCanvas.fallback-show~#underTint{display:block}
@@ -389,14 +395,15 @@ kbd{display:inline-block;min-width:20px;padding:1px 6px;border-radius:6px;border
 @media(min-width:821px){#app.side-open{--side:420px}}
 @media(min-width:821px) and (max-width:1420px){#app.exploring.side-open :is(#swimCompass,#swimHint){display:none}}
 @media(min-width:821px) and (max-width:1000px){#app.side-open{--side:372px}#app>.side{width:360px}}
-@media(max-width:1180px){#hydroQuick span,#focusToggle span,#windowToggle span,#fullscreen span{display:none}.top-action:not(#togglePanel){padding:0}}
+@media(max-width:1180px){#hydroQuick span,#focusToggle span,#windowToggle span,#fullscreen span,#soundToggle span{display:none}.top-action:not(#togglePanel){padding:0}}
 @media(min-width:821px) and (max-width:1000px) and (min-height:481px){
  #app.exploring{grid-template:"top top" auto "hud ctrl" auto "comp comp" auto "mid mid" minmax(0,1fr) "joy act" auto / minmax(0,1fr) auto}
  #app.exploring.swap{grid-template:"top top" auto "hud ctrl" auto "comp comp" auto "mid mid" minmax(0,1fr) "act joy" auto / auto minmax(0,1fr)}
  #swimHint,#app.side-open.exploring .simclock,#statusWater,.currentInfo{display:none}
 }
 @media(max-width:1080px){.now{display:none}#app.exploring .play{min-width:0;padding:0 14px}#app.exploring .simclock{padding:0 4px;min-width:0}}
-@media(min-width:821px) and (max-width:1180px){#app.side-open .transport span,#app.side-open .now{display:none}}
+@media(min-width:821px) and (max-width:1180px){#app.side-open .now{display:none}}
+@media(min-width:821px) and (max-width:1360px){#app.side-open .transport span{display:none}}
 @media(min-width:821px) and (max-width:1180px) and (min-height:481px){#app.side-open:not(.exploring){grid-template:"top" auto "mid" minmax(0,1fr) "quick" auto "dive" auto "ctrl" auto / minmax(0,1fr)}}
 @media(max-width:820px){
  #app{--pad:10px;--gap:8px;grid-template:"top" auto "mid" minmax(0,1fr) "dive" auto "quick" auto "ctrl" auto / minmax(0,1fr)}
@@ -418,10 +425,18 @@ kbd{display:inline-block;min-width:20px;padding:1px 6px;border-radius:6px;border
 @media(max-width:640px){#fullscreen{display:none}}
 @media(max-width:460px){#togglePanel span{display:none}#togglePanel{padding:0}.logo small{display:none}.logo strong{letter-spacing:.08em;font-size:13px}.transport[data-less],.vertical,#mission,.wide{display:none}.simclock{padding:0 2px}
  #swimActions{grid-template-columns:repeat(2,minmax(calc(84px*var(--ctl,1)),auto));gap:6px}#joy{width:calc(118px*var(--ctl,1));height:calc(118px*var(--ctl,1))}.tabs{gap:2px;padding:0 8px 8px}.tab{padding:0 5px;font-size:12px}}
+@media(min-width:461px) and (max-width:620px){.logo>div:last-child{display:none}}
 @media(max-width:405px){.logo>div:last-child,#reset span{display:none}}
 @media(max-width:380px){#diveHUD>.window-x{display:none}.hud-main{padding-right:0}}
-@media(max-width:350px){.hud-main{flex-wrap:wrap;gap:0 9px;padding-right:0}.window-x{width:34px}#app.exploring .play span,#diveHUD>.window-x,.transport span,.oxygen span:first-child{display:none}}
-@media(max-height:640px){.hero p{display:none}}
+@media(max-width:350px){#app>.top{gap:6px}.status-row{gap:5px}.hud-main{flex-wrap:wrap;gap:0 9px;padding-right:0}.window-x{width:34px}#app.exploring .play span,#diveHUD>.window-x,.transport span,.oxygen span:first-child{display:none}}
+@media(max-height:640px){.hero p{display:none}.hero h1{padding-right:52px}}
+@media(min-width:461px) and (max-width:540px){.transport span{display:none}}
+/* Niedriges Desktopfenster: Der Kompass steht unten zwischen den Tasten, sonst läge er unter dem Fadenkreuz in der Bildmitte. */
+@media(min-width:821px) and (max-width:1180px) and (min-height:481px) and (max-height:640px){
+ #app.exploring{grid-template:"top top top" auto "hud hud ctrl" auto "mid mid mid" minmax(0,1fr) "joy comp act" auto / auto minmax(0,1fr) auto}
+ #app.exploring.swap{grid-template:"top top top" auto "hud hud ctrl" auto "mid mid mid" minmax(0,1fr) "act comp joy" auto / auto minmax(0,1fr) auto}
+ #swimCompass{align-self:end}#swimHint{display:none}
+}
 /* Querformat und sehr niedrige Fenster */
 @media(max-height:480px){
  #app{--pad:8px;--gap:6px;grid-template:"top top" auto "mid mid" minmax(0,1fr) "quick quick" auto "ctrl dive" auto / minmax(0,1fr) auto}
@@ -451,6 +466,21 @@ kbd{display:inline-block;min-width:20px;padding:1px 6px;border-radius:6px;border
 @media(hover:none){.top-action:hover,.transport:hover,.quick-scenes button:not(.active):hover{background:var(--glass)}.transport:hover,.quick-scenes button:not(.active):hover{background:transparent}}
 @media(prefers-contrast:more){:root{--glass:rgba(2,16,25,.95);--edge:#aaf7ef}}
 @media(prefers-reduced-transparency:reduce){:root{--glass:#08222f;--glass2:#08222f}}
+/* Größere Schrift: Menüs, Meldungen und Tauchhinweise wachsen um die Hälfte, das Feld wird breiter und scrollt. */
+#app.big :is(.side-head,.tabs,.tabpanes,#windowMenu>*){zoom:1.5}#app.big :is(#toast,#swimHint,.now,.quick-scenes){zoom:1.25}
+#app.big .tabs{flex-wrap:wrap}#app.big .tab{flex:1 1 auto}
+@media(max-width:640px){#app.big .side-head p{display:none}#app.big :is(.preset-grid,.view-grid){grid-template-columns:minmax(0,1fr)}}
+@media(max-width:380px){#app.big :is(.side-head,.tabs,.tabpanes,#windowMenu>*){zoom:1.35}}
+@media(min-width:1001px){#app.big.side-open{--side:572px}#app.big>.side{width:560px}}
+@media(max-width:1560px){#app.big.side-open :is(.transport span,.simclock){display:none}}
+@media(max-width:1180px){#app.big #swimHint{zoom:1}}
+#joy.rest #stick{opacity:.72}
+#deviceShield{position:absolute;inset:0;z-index:20!important}
+#deviceCard{position:absolute;z-index:21!important;left:50%;top:max(76px,18%);transform:translateX(-50%);width:min(320px,calc(100% - 32px));display:grid;gap:12px;padding:16px;border-radius:18px;background:var(--glass2);border:1px solid var(--edge);text-align:center}
+#deviceCard[hidden],#deviceShield[hidden],#deviceResult[hidden]{display:none}
+.device-track{height:6px;border-radius:3px;background:rgba(196,236,242,.18);overflow:hidden}.device-track i{display:block;height:100%;width:0;background:var(--accent)}
+#deviceCancel{min-height:var(--hit);border-radius:12px;border:1px solid var(--edge);background:transparent;color:var(--ink);font-weight:620}
+#deviceText{width:100%;font-size:13px;line-height:1.55;font-family:inherit;white-space:pre-wrap;overflow:auto;background:#04141d;color:var(--ink);border:1px solid var(--edge);border-radius:12px;padding:12px;margin-bottom:10px;user-select:text}
 @media(prefers-reduced-motion:reduce){#app *{transition:none!important;animation:none!important}}
 </style></head><body><noscript><div class="nigin-nojs" role="alert"><strong>Die NIGIN Wasserwelt braucht JavaScript, um zu starten.</strong><p>Diese Ansicht führt keine Scripts aus – zum Beispiel die Vorschau der Dateien-App auf iPhone und iPad.</p><p>So geht es: die Datei über „Teilen“ in einem Browser oder einer HTML-Viewer-App öffnen, die JavaScript ausführt; am Computer die Datei direkt im Browser öffnen.</p><p>Die Welt läuft vollständig offline, es werden keine Daten gesendet.</p></div></noscript>
 <svg width="0" height="0" aria-hidden="true" focusable="false" class="sprite"><defs>
@@ -461,7 +491,7 @@ kbd{display:inline-block;min-width:20px;padding:1px 6px;border-radius:6px;border
 <symbol id="i-lab" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5.4 9.2A1.9 1.9 0 0 0 6.2 21h11.6a1.9 1.9 0 0 0 1.6-2.8L14 9V3M7.6 15h8.8"/></symbol>
 <symbol id="i-focus" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.8"/></symbol>
 <symbol id="i-win" viewBox="0 0 24 24"><rect x="3.5" y="4.500" width="17" height="15" rx="2.500"/><path d="M3.500 9.500h17M10 9.500v10"/></symbol>
-<symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol>
+<symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5"/></symbol><symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.3a8 8 0 0 1 0 11.4"/></symbol><symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol>
 <symbol id="i-set" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.200"/><circle cx="9" cy="17" r="2.200"/></symbol>
 <symbol id="i-dive" viewBox="0 0 24 24"><path d="M3 5c3-2.500 6-2.500 9 0s6 2.500 9 0M12 9.500V20M7.500 15.500 12 20l4.500-4.500"/></symbol>
 <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
@@ -472,39 +502,44 @@ kbd{display:inline-block;min-width:20px;padding:1px 6px;border-radius:6px;border
 <symbol id="i-exit" viewBox="0 0 24 24"><path d="M10 5H5v14h5M20 12H10M16 8l4 4-4 4"/></symbol>
 </defs></svg>
 <main id="app" aria-label="NIGIN Wasserstudio"><canvas id="fallbackCanvas" aria-label="2D-Wasseroberfläche"></canvas><canvas id="gl" aria-label="Animierte Wasseroberfläche. Tippen für Wellen, ziehen zum Drehen, Mausrad oder Pinch zum Zoomen"></canvas><canvas id="weatherOverlay" aria-hidden="true"></canvas><div id="grain"></div>
-<header class="top"><div class="logo"><div class="logo-square" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M3 21c5-8 8-8 13 0s8 8 13 0" stroke="#8DF7E6" stroke-width="2.1" stroke-linecap="round"/><path d="M3 13c5-8 8-8 13 0s8 8 13 0" stroke="#8DF7E6" opacity=".5" stroke-width="2.1" stroke-linecap="round"/></svg></div><div><strong>NIGIN / WELTEN</strong><small>Wasserwelt 5.0.1</small></div></div><div class="status-row"><div class="status"><span class="dot"></span><b id="runStatus">Pausiert</b></div><div class="status" id="gpuStatus">GPU · INITIALISIERUNG</div><button id="hydroQuick" class="top-action hydro-quick" type="button" aria-label="Hydro-Lab öffnen" title="Hydro-Lab: Strömungsmodell und Messungen"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-lab"/></svg><span>Hydro-Lab</span></button><button id="focusToggle" class="top-action" type="button" aria-pressed="false" aria-label="Fokus: nur das Wasser zeigen" title="Nur das Wasser zeigen (Esc zurück)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-focus"/></svg><span>Fokus</span></button><button id="windowToggle" class="top-action" type="button" aria-expanded="false" aria-controls="windowMenu" aria-haspopup="true" aria-label="Fenster ein- oder ausblenden" title="Fenster ein- oder ausblenden (V)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-win"/></svg><span>Fenster</span></button><button id="fullscreen" class="top-action" type="button" aria-label="Vollbild umschalten" title="Vollbild umschalten"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-full"/></svg><span>Vollbild</span></button><button id="togglePanel" class="top-action" type="button" aria-controls="sidebar" aria-expanded="true" aria-label="Einstellungen" title="Einstellungen (H)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-set"/></svg><span>Einstellungen</span></button></div></header>
+<header class="top"><div class="logo"><div class="logo-square" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M3 21c5-8 8-8 13 0s8 8 13 0" stroke="#8DF7E6" stroke-width="2.1" stroke-linecap="round"/><path d="M3 13c5-8 8-8 13 0s8 8 13 0" stroke="#8DF7E6" opacity=".5" stroke-width="2.1" stroke-linecap="round"/></svg></div><div><strong>NIGIN / WELTEN</strong><small>Wasserwelt 5.1.0</small></div></div><div class="status-row"><div class="status"><span class="dot"></span><b id="runStatus">Pausiert</b></div><div class="status" id="gpuStatus">GPU · INITIALISIERUNG</div><button id="hydroQuick" class="top-action hydro-quick" type="button" aria-label="Hydro-Lab öffnen" title="Hydro-Lab: Strömungsmodell und Messungen"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-lab"/></svg><span>Hydro-Lab</span></button><button id="focusToggle" class="top-action" type="button" aria-pressed="false" aria-label="Fokus: nur das Wasser zeigen" title="Nur das Wasser zeigen (Esc zurück)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-focus"/></svg><span>Fokus</span></button><button id="windowToggle" class="top-action" type="button" aria-expanded="false" aria-controls="windowMenu" aria-haspopup="true" aria-label="Fenster ein- oder ausblenden" title="Fenster ein- oder ausblenden (V)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-win"/></svg><span>Fenster</span></button><button id="soundToggle" class="top-action" type="button" aria-pressed="false" aria-label="Ton" title="Ton ein- oder ausschalten (T)"><svg class="ico i-off" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mute"/></svg><svg class="ico i-on" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sound"/></svg><span>Ton</span></button><button id="fullscreen" class="top-action" type="button" aria-label="Vollbild umschalten" title="Vollbild umschalten"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-full"/></svg><span>Vollbild</span></button><button id="togglePanel" class="top-action" type="button" aria-controls="sidebar" aria-expanded="true" aria-label="Einstellungen" title="Einstellungen (H)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-set"/></svg><span>Einstellungen</span></button></div></header>
 <section class="hero" id="hero"><div class="eyebrow">NIGIN · Interaktive Wasserwelt</div><h1>Wasser. <br>Erleben.</h1><p>Erkunde die Wasseroberfläche. Tauche ab in eine lebendige Unterwasserwelt, schwimme frei und finde verborgene Lichtkerne – ganz ohne Internet.</p></section>
 <div id="visualStudioLabel" aria-live="off"><b id="visualScene">LEICHTE BRISE</b><small>PROZEDURALE WASSERWELT · OFFLINE</small></div><div class="now" aria-label="Live-Parameter"><div class="stat"><b id="statWave">28 %</b><span>Wellen</span></div><div class="stat"><b id="statWind">32 %</b><span>Wind</span></div><div class="stat"><b id="statRain">0 %</b><span>Regen</span></div><div class="stat"><b id="statFPS">– FPS</b><span>Bildrate</span></div></div>
 <div class="quick-scenes" role="group" aria-label="Schnelle Szenenauswahl"><button type="button" data-quick="calm">Spiegelstille</button><button type="button" data-quick="breeze">Brise</button><button type="button" data-quick="river">Aare</button><button type="button" data-quick="sunset">Abendlicht</button><button type="button" data-quick="rain">Regen</button><button type="button" data-quick="storm">Sturm</button></div>
 <nav class="controls" aria-label="Simulation"><button id="play" class="play" type="button" aria-label="Play – Simulation starten"><svg class="ico fill i-play" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-play"/></svg><svg class="ico fill i-pause" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pause"/></svg><span id="playText">Play</span></button><button id="reset" class="transport" type="button" aria-label="Reset – Simulation zurücksetzen" title="Simulation zurücksetzen"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-reset"/></svg><span>Reset</span></button><div class="vertical"></div><button class="transport" data-less="true" type="button" data-view="surface" aria-label="Wasserlinie – Kamera an die Wasserlinie setzen" title="Kamera an die Wasserlinie setzen"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-line"/></svg><span>Wasserlinie</span></button><div class="vertical"></div><div class="simclock"><strong id="time">00:00</strong><span>Sim.-Zeit</span></div></nav><div class="bottom-caption">ZIEHEN = KAMERA · TIPPEN = WASSERRING · SCROLL / PINCH = ZOOM</div>
-<aside class="side" id="sidebar" aria-label="Steuerzentrale"><div class="side-head"><div><div class="kicker">NIGIN Wasserwelt 5.0.1</div><h2>Wasserstudio</h2><p>Simulation, Atmosphäre und Perspektive</p></div><button id="hidePanel" class="close" type="button" aria-label="Einstellungen ausblenden">×</button></div><div class="tabs" role="tablist" aria-label="Einstellungsbereiche der Wasserwelt"><button class="tab active" type="button" data-tab="scene" role="tab" aria-selected="true">Szene</button><button class="tab" type="button" data-tab="camera" role="tab" aria-selected="false">Steuerung</button><button class="tab" type="button" data-tab="quality" role="tab" aria-selected="false">Grafik</button><button class="tab" type="button" data-tab="info" role="tab" aria-selected="false">Info</button><button class="tab" type="button" data-tab="hydro" role="tab" aria-selected="false">Hydro-Lab</button></div>
+<aside class="side" id="sidebar" aria-label="Steuerzentrale"><div class="side-head"><div><div class="kicker">NIGIN Wasserwelt 5.1.0</div><h2>Wasserstudio</h2><p>Simulation, Atmosphäre und Perspektive</p></div><button id="hidePanel" class="close" type="button" aria-label="Einstellungen ausblenden">×</button></div><div class="tabs" role="tablist" aria-label="Einstellungsbereiche der Wasserwelt"><button class="tab active" type="button" data-tab="scene" role="tab" aria-selected="true">Szene</button><button class="tab" type="button" data-tab="camera" role="tab" aria-selected="false">Steuerung</button><button class="tab" type="button" data-tab="quality" role="tab" aria-selected="false">Grafik</button><button class="tab" type="button" data-tab="info" role="tab" aria-selected="false">Info</button><button class="tab" type="button" data-tab="hydro" role="tab" aria-selected="false">Hydro-Lab</button></div>
 <div class="tabpanes"><div id="pane-scene" class="tabpane active" role="tabpanel"><div class="sect">Atmosphäre</div><div class="preset-grid" aria-label="Szenen-Presets"><button class="preset" type="button" data-preset="calm"><strong>Spiegelstille</strong><small>Feine Wasseradern</small></button><button class="preset" type="button" data-preset="breeze"><strong>Leichte Brise</strong><small>Natürlicher Wellengang</small></button><button class="preset active" type="button" data-preset="sunset"><strong>Goldene Stunde</strong><small>Warm &amp; reflektierend</small></button><button class="preset" type="button" data-preset="rain"><strong>Regenfront</strong><small>Tropfen &amp; Ringwellen</small></button><button class="preset" type="button" data-preset="storm"><strong>Sturm über Wasser</strong><small>Starke Dünung &amp; Schaum</small></button><button class="preset" type="button" data-preset="river"><strong>Aare · Flussoberfläche</strong><small>Drift, Sonnenlicht &amp; feinere Wellen</small></button></div><hr class="section-gap"><div class="sect">Wasser und Wetter</div>
-<div class="control"><label for="wave">Wellenhöhe <output id="waveVal" for="wave">22 %</output></label><input id="wave" type="range" min="0" max="100" value="28"></div><div class="control"><label for="wind">Wind / Oberflächenstruktur <output id="windVal" for="wind">20 %</output></label><input id="wind" type="range" min="0" max="100" value="32"></div><div class="control"><label for="rain">Regenintensität <output id="rainVal" for="rain">0 %</output></label><input id="rain" type="range" min="0" max="100" value="0"></div><div class="control"><label for="sun">Sonnenhöhe <output id="sunVal" for="sun">17 %</output></label><input id="sun" type="range" min="0" max="100" value="58"></div><hr class="section-gap"><div class="sect">Feineinstellung</div><div class="control"><label for="clarity">Wasserfarbe / Klarheit <output id="clarityVal" for="clarity">68 %</output></label><input id="clarity" type="range" min="0" max="100" value="64"></div><div class="control"><label for="foam">Schaumbildung <output id="foamVal" for="foam">10 %</output></label><input id="foam" type="range" min="0" max="100" value="18"></div><div class="control"><label for="flow">Strömung (Spielmodell) <output id="flowVal" for="flow">2 %</output></label><input id="flow" type="range" min="0" max="100" value="5"></div></div>
+<div class="control"><label for="wave">Wellenhöhe <output id="waveVal" for="wave">22 %</output></label><input autocomplete="off" id="wave" type="range" min="0" max="100" value="28"></div><div class="control"><label for="wind">Wind / Oberflächenstruktur <output id="windVal" for="wind">20 %</output></label><input autocomplete="off" id="wind" type="range" min="0" max="100" value="32"></div><div class="control"><label for="rain">Regenintensität <output id="rainVal" for="rain">0 %</output></label><input autocomplete="off" id="rain" type="range" min="0" max="100" value="0"></div><div class="control"><label for="sun">Sonnenhöhe <output id="sunVal" for="sun">17 %</output></label><input autocomplete="off" id="sun" type="range" min="0" max="100" value="58"></div><hr class="section-gap"><div class="sect">Feineinstellung</div><div class="control"><label for="clarity">Wasserfarbe / Klarheit <output id="clarityVal" for="clarity">68 %</output></label><input autocomplete="off" id="clarity" type="range" min="0" max="100" value="64"></div><div class="control"><label for="foam">Schaumbildung <output id="foamVal" for="foam">10 %</output></label><input autocomplete="off" id="foam" type="range" min="0" max="100" value="18"></div><div class="control"><label for="flow">Strömung (Spielmodell) <output id="flowVal" for="flow">2 %</output></label><input autocomplete="off" id="flow" type="range" min="0" max="100" value="5"></div><hr class="section-gap"><div class="sect">Ton</div><label class="switchrow" for="soundOn">Wellen, Wind, Regen und Tauchgeräusche <input autocomplete="off" type="checkbox" id="soundOn"></label><div class="control"><label for="soundVol">Lautstärke <output id="soundVolVal" for="soundVol">60 %</output></label><input autocomplete="off" id="soundVol" type="range" min="0" max="100" step="5" value="60"></div><p class="hint">Der Ton wird auf deinem Gerät berechnet und folgt Wellen und Wetter. Er bleibt aus, bis du ihn einschaltest, auch mit der Taste T. Kein Ton? Dann den Stummschalter am Gerät prüfen.</p></div>
 <div id="pane-camera" class="tabpane" role="tabpanel"><div class="sect">Blickwinkel über Wasser</div><div class="view-grid"><button type="button" class="view active" data-view="cinema"><span>◈</span>Kinoperspektive</button><button type="button" class="view" data-view="surface"><span>≋</span>Wasserlinie</button><button type="button" class="view" data-view="bird"><span>⌁</span>Schräg von oben</button><button type="button" class="view" data-view="top"><span>◎</span>Senkrecht</button></div><hr class="section-gap"><div class="sect">Umsehen</div>
-<div class="control"><label for="lookX">Empfindlichkeit waagerecht <output id="lookXVal" for="lookX">100 %</output></label><input id="lookX" type="range" min="25" max="250" step="5" value="100"></div>
-<div class="control"><label for="lookY">Empfindlichkeit senkrecht <output id="lookYVal" for="lookY">100 %</output></label><input id="lookY" type="range" min="25" max="250" step="5" value="100"></div>
-<label class="switchrow" for="invertY">Oben und unten vertauschen <input type="checkbox" id="invertY"></label>
-<label class="switchrow" for="invertX">Links und rechts vertauschen <input type="checkbox" id="invertX"></label>
+<div class="control"><label for="lookX">Empfindlichkeit waagerecht <output id="lookXVal" for="lookX">100 %</output></label><input autocomplete="off" id="lookX" type="range" min="25" max="250" step="5" value="100"></div>
+<div class="control"><label for="lookY">Empfindlichkeit senkrecht <output id="lookYVal" for="lookY">100 %</output></label><input autocomplete="off" id="lookY" type="range" min="25" max="250" step="5" value="100"></div>
+<label class="switchrow" for="invertY">Oben und unten vertauschen <input autocomplete="off" type="checkbox" id="invertY"></label>
+<label class="switchrow" for="invertX">Links und rechts vertauschen <input autocomplete="off" type="checkbox" id="invertX"></label>
 <button id="mouseLook" class="wide-btn" type="button" aria-pressed="false">Maus zum Umsehen einfangen (M)</button>
 <p class="hint">Gilt im Tauchgang: Der Blick folgt der Maus, ohne zu ziehen. Esc oder M gibt die Maus wieder frei.</p>
 <hr class="section-gap"><div class="sect">Tasten auf dem Bildschirm</div>
-<div class="control"><label for="ctlSize">Größe von Joystick und Tasten <output id="ctlSizeVal" for="ctlSize">100 %</output></label><input id="ctlSize" type="range" min="85" max="130" step="5" value="100"></div>
-<label class="switchrow" for="latchKeys">Auf und Ab einrasten: antippen statt halten <input type="checkbox" id="latchKeys"></label>
-<label class="switchrow" for="swapSides">Seiten tauschen: Joystick rechts, Tasten links <input type="checkbox" id="swapSides"></label>
+<div class="control"><label for="ctlSize">Größe von Joystick und Tasten <output id="ctlSizeVal" for="ctlSize">100 %</output></label><input autocomplete="off" id="ctlSize" type="range" min="85" max="130" step="5" value="100"></div>
+<div class="control" role="group" aria-labelledby="deadLabel"><div class="ctl-name" id="deadLabel">Ruhezone von Joystick und Gamepad</div><div class="choice"><button type="button" data-dead="fine">Fein</button><button type="button" data-dead="normal">Standard</button><button type="button" data-dead="calm">Ruhig</button></div></div>
+<p class="hint">Ruhig hilft, wenn der Taucher schon bei leichtem Zittern oder ohne Berührung losschwimmt.</p>
+<label class="switchrow" for="latchKeys">Auf und Ab einrasten: antippen statt halten <input autocomplete="off" type="checkbox" id="latchKeys"></label>
+<label class="switchrow" for="swapSides">Seiten tauschen: Joystick rechts, Tasten links <input autocomplete="off" type="checkbox" id="swapSides"></label>
 <p class="hint">Diese Einstellungen gelten, bis die Seite geschlossen wird. Sie werden weder im Browser noch im Spielstand gespeichert.</p>
 <hr class="section-gap"><div class="sect">Tastatur</div>
-<dl class="keylist"><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>schwimmen</dd><dt><kbd>Leertaste</kbd></dt><dd>aufwärts; über Wasser: Play und Pause</dd><dt><kbd>Shift</kbd></dt><dd>abwärts</dd><dt><kbd>E</kbd></dt><dd>Lichtkern aufsammeln</dd><dt><kbd>R</kbd></dt><dd>automatisch auftauchen</dd><dt><kbd>C</kbd></dt><dd>Ich- oder Verfolgerkamera</dd><dt><kbd>F</kbd></dt><dd>eintauchen oder zurück ins Studio</dd><dt><kbd>M</kbd></dt><dd>Maus einfangen</dd><dt><kbd>1</kbd>–<kbd>4</kbd></dt><dd>Blickwinkel über Wasser</dd><dt><kbd>H</kbd> <kbd>V</kbd></dt><dd>Einstellungen, Fenster</dd></dl>
+<dl class="keylist"><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>schwimmen</dd><dt><kbd>Leertaste</kbd></dt><dd>aufwärts; über Wasser: Play und Pause</dd><dt><kbd>Shift</kbd></dt><dd>abwärts</dd><dt><kbd>E</kbd></dt><dd>Lichtkern aufsammeln</dd><dt><kbd>R</kbd></dt><dd>automatisch auftauchen</dd><dt><kbd>C</kbd></dt><dd>Ich- oder Verfolgerkamera</dd><dt><kbd>F</kbd></dt><dd>eintauchen oder zurück ins Studio</dd><dt><kbd>M</kbd></dt><dd>Maus einfangen</dd><dt><kbd>1</kbd>–<kbd>4</kbd></dt><dd>Blickwinkel über Wasser</dd><dt><kbd>H</kbd> <kbd>V</kbd> <kbd>T</kbd></dt><dd>Einstellungen, Fenster, Ton</dd></dl>
 <hr class="section-gap"><div class="sect">Maus, Touch und Gamepad</div>
 <p class="hint">Ziehen dreht den Blick. Mausrad oder zwei Finger zoomen über Wasser. Ein Tipp auf die Oberfläche löst Ringwellen aus.</p><p class="hint">Gamepad (Standardbelegung): linker Stick schwimmen, rechter Stick umsehen, A aufwärts, B abwärts, X sammeln, Y Kamera, LB schneller.</p></div>
 <div id="pane-quality" class="tabpane" role="tabpanel"><div class="sect">Bildqualität</div><div class="choice" role="group" aria-label="Grafikqualität"><button class="active" type="button" data-quality="auto">Auto</button><button type="button" data-quality="high">Hoch</button><button type="button" data-quality="ultra">Ultra</button><button type="button" data-quality="eco">Eco</button></div><div class="techrow"><span>Auflösung</span><strong id="renderSize">–</strong></div><div class="techrow"><span>Bildrate</span><strong id="fpsNow">–</strong></div><p class="hint"><b>Auto</b> zeigt das Bild in Displayauflösung und senkt nur die gerechnete Auflösung, wenn die Bildrate unter etwa 45 fällt. <b>Hoch</b> und <b>Ultra</b> rechnen mehr Bildpunkte und ein feineres Wellennetz, brauchen dafür aber eine kräftige Grafikkarte. <b>Eco</b> spart Akku.</p>
-<label class="switchrow" for="hydroOptics">Lichtbrechung und Wasserfarbe <input type="checkbox" id="hydroOptics" checked></label>
-<label class="switchrow" for="hydroCaustics">Lichtnetze und Lichtstrahlen <input type="checkbox" id="hydroCaustics" checked></label>
-<p class="hint">Beides lässt sich abschalten, ohne Spielmechanik oder Spielstand zu verändern.</p><hr class="section-gap"><div class="sect">Darstellung</div><label class="switchrow" for="landscape">Bergpanorama <input type="checkbox" id="landscape" checked></label><label class="switchrow" for="streaks">Sichtbare Regenstreifen <input type="checkbox" id="streaks" checked></label><label class="switchrow" for="safe2D">Einfache 2D-Darstellung <input type="checkbox" id="safe2D"></label><p class="hint">Die 2D-Darstellung hilft, wenn die Grafikkarte Bildfehler zeigt. Die Simulation bleibt gleich.</p><div class="visual-option"><label for="motionReduced">Ruhigere Atmosphäre <input type="checkbox" id="motionReduced"></label><small>Reduziert rein dekorative Animationen im 2D-Ersatzmodus. Die Simulationszeit und der numerische Solver laufen unverändert weiter.</small></div><details class="expert"><summary>Diagnose und Messungen</summary>
+<hr class="section-gap"><div class="sect">Gerätetest</div><button id="deviceRun" class="wide-btn" type="button">Gerät prüfen (rund 45 Sekunden)</button>
+<p class="hint">Spielt vier Szenen ab und misst, wie flüssig sie laufen. Du bekommst einen kurzen Text zum Weitergeben, mit Messwerten und Bildschirmmaßen, ohne Gerätenamen. Es wird nichts gesendet, deine Szene bleibt erhalten.</p>
+<div id="deviceResult" hidden><label for="deviceText" class="ctl-name">Ergebnis</label><textarea id="deviceText" readonly rows="16" spellcheck="false" autocomplete="off"></textarea><button id="deviceCopy" class="wide-btn" type="button">Text kopieren</button></div><hr class="section-gap">
+<label class="switchrow" for="hydroOptics">Lichtbrechung und Wasserfarbe <input autocomplete="off" type="checkbox" id="hydroOptics" checked></label>
+<label class="switchrow" for="hydroCaustics">Lichtnetze und Lichtstrahlen <input autocomplete="off" type="checkbox" id="hydroCaustics" checked></label>
+<p class="hint">Beides lässt sich abschalten, ohne Spielmechanik oder Spielstand zu verändern.</p><hr class="section-gap"><div class="sect">Darstellung</div><label class="switchrow" for="bigText">Größere Schrift in Menüs und Meldungen <input autocomplete="off" type="checkbox" id="bigText"></label><label class="switchrow" for="landscape">Bergpanorama <input autocomplete="off" type="checkbox" id="landscape" checked></label><label class="switchrow" for="streaks">Sichtbare Regenstreifen <input autocomplete="off" type="checkbox" id="streaks" checked></label><label class="switchrow" for="safe2D">Einfache 2D-Darstellung <input autocomplete="off" type="checkbox" id="safe2D"></label><p class="hint">Die 2D-Darstellung hilft, wenn die Grafikkarte Bildfehler zeigt. Die Simulation bleibt gleich.</p><div class="visual-option"><label for="motionReduced">Ruhigere Atmosphäre <input autocomplete="off" type="checkbox" id="motionReduced"></label><small>Reduziert rein dekorative Animationen im 2D-Ersatzmodus. Die Simulationszeit und der numerische Solver laufen unverändert weiter.</small></div><details class="expert"><summary>Diagnose und Messungen</summary>
 <section class="diag417" id="diag417" aria-label="Lokales Grafik- und Leistungsdiagnostik-Labor">
  <div class="diag417-head"><h3>Grafik &amp; Performance prüfen</h3><span class="diag417-kicker">LOCAL · R4.27</span></div>
  <p>Misst tatsächlich gerenderte Frameintervalle, P95 und die JavaScript-Zeichenzeit. Ab 4.18 mit 1-ms-Histogramm für begrenzten Speicher auch über 30 Minuten. Belegt keine GPU-Hardwareleistung und sendet keine Daten.</p>
  <label for="diagDuration417">Messdauer</label>
- <select id="diagDuration417"><option value="5">5 Sekunden · Schnelltest</option><option value="15" selected>15 Sekunden · Standard</option><option value="30">30 Sekunden · Langtest</option><option value="60">60 Sekunden · Ausdauertest</option><option value="1800">30 Minuten · Langzeitprofil (lokal)</option></select>
+ <select autocomplete="off" id="diagDuration417"><option value="5">5 Sekunden · Schnelltest</option><option value="15" selected>15 Sekunden · Standard</option><option value="30">30 Sekunden · Langtest</option><option value="60">60 Sekunden · Ausdauertest</option><option value="1800">30 Minuten · Langzeitprofil (lokal)</option></select>
  <div class="diag417-actions">
   <button id="diagStart417" type="button" class="diag-primary">▶ Profil starten</button><button id="diagStop417" type="button" disabled>■ Stoppen</button>
   <button id="diagCapabilities417" type="button">System prüfen</button><button id="diagPixels417" type="button">Pixelprobe</button>
@@ -517,7 +552,7 @@ kbd{display:inline-block;min-width:20px;padding:1px 6px;border-radius:6px;border
    <button id="horizonExport423" type="button" disabled>↓ Ergebnis-JSON</button>
   </div>
   <div class="horizon425-ab"><label for="horizonProbe425">GPU-Horizont: Ursache isolieren</label>
- <select id="horizonProbe425" aria-describedby="horizonPairHelp425">
+ <select autocomplete="off" id="horizonProbe425" aria-describedby="horizonPairHelp425">
   <option value="0">0 · Unverändertes Wasser (Referenz)</option>
   <option value="1">1 · Wasser zeigt nur Himmelsstrahl</option>
   <option value="2">2 · Glitzer, Schaum und Ringlicht aus</option>
@@ -530,7 +565,7 @@ kbd{display:inline-block;min-width:20px;padding:1px 6px;border-radius:6px;border
  <small id="horizonPairHelp425">Nur WebGL2: pausieren, A Referenz 0 → B Variante 1–4 → C Referenz 0, je 8 Sekunden und gleiche Kamera. Der optionale A–B–A-Export zeigt Baseline-Drift. Jeder Abbruch verwirft den Dreiervergleich. Keine automatische Fehlerfreigabe.</small>
  <output id="horizonPairStatus425" role="status" aria-live="polite">NOT_TESTED · Keine GPU-Vergleichsmessung.</output>
 </div>
-  <div class="horizon424-range"><label for="horizonCenter424">Zielhöhe am Horizont</label><input id="horizonCenter424" type="range" min="23" max="65" value="42" step="1" aria-describedby="horizonCenterReadout424"><output id="horizonCenterReadout424" for="horizonCenter424">42 % ± 8 %</output></div>
+  <div class="horizon424-range"><label for="horizonCenter424">Zielhöhe am Horizont</label><input autocomplete="off" id="horizonCenter424" type="range" min="23" max="65" value="42" step="1" aria-describedby="horizonCenterReadout424"><output id="horizonCenterReadout424" for="horizonCenter424">42 % ± 8 %</output></div>
   <output id="horizonStatus423" role="status" aria-live="polite">Horizontscan: nicht durchgeführt. Regen wählen, Kamera ruhig halten und Scan starten.</output>
   <small>Drei wechselnde Bildstreifen, zeitliche Abdeckung und kohärente Kanten. Keine Bilddatei oder Gerätekennungen. Naturkanten können ähnliche Werte erzeugen; kein automatischer Grafik-PASS. JSON nur auf Knopfdruck.</small>
   <output id="diagStatus417" role="status" aria-live="polite" aria-atomic="true">Bereit · kein GPU- oder Performance-Test durchgeführt.</output>
@@ -546,11 +581,11 @@ kbd{display:inline-block;min-width:20px;padding:1px 6px;border-radius:6px;border
 <div id="pane-info" class="tabpane" role="tabpanel"><div class="sect">Spielstand</div>
 <p class="hint">Der Spielstand wird als Datei auf deinem Gerät gesichert und von dort wieder geladen. Es gibt keine automatische Speicherung im Browser oder in der Cloud. Das Hydro-Lab gehört nicht zum Spielstand.</p>
 <div class="save-actions"><button id="saveExport" type="button">Spielstand sichern</button><button id="saveImport" type="button">Spielstand laden</button></div>
-<input id="saveFile" type="file" accept=".json,application/json" hidden>
+<input autocomplete="off" id="saveFile" type="file" accept=".json,application/json" hidden>
 <div id="saveFeedback" role="status" aria-live="polite" class="save-feedback">Noch kein Spielstand geladen.</div><hr class="section-gap"><div class="sect">Wie es funktioniert</div><ul class="info-list"><li><b>Wellen</b>Sieben gerichtete Gerstner-nahe Wellen mit tiefenabhängiger Gravitations-Kapillar-Dispersion formen die Oberfläche, 24 kurze Wellen geben die feine Struktur. Das ist eine Echtzeitnäherung, keine Strömungsberechnung.</li><li><b>Licht auf dem Wasser</b>Fresnel-Reflexion von Himmel und Bergen, Sonnenglitzer nach der gemessenen Neigungsstatistik windbewegter Wasserflächen (Cox und Munk) und Lichtbrechung bis zum Seeboden.</li><li><b>Himmel und Berge</b>Beides wird beim Start auf deinem Gerät berechnet: Lichtstreuung in der Luft, Wolken und ein Bergpanorama aus einem Höhenmodell. Es gibt keine Fotos und keine echten Geodaten.</li><li><b>Unter Wasser</b>Rot wird schneller verschluckt als Blau, Schwebstoffe streuen das Licht, und die Lichtnetze am Boden entstehen aus der Brechung an den kurzen Wellen. Von unten siehst du den Himmel nur in einem hellen Kreis, außerhalb spiegelt die Oberfläche.</li><li><b>Regen und Berührung</b>Ein gedämpftes Wellenfeld löst lokale Störungen zeitlich auf. Tropfenringe sind reine Optik.</li><li><b>Grenzen</b>Keine Volumensimulation, kein Raytracing und keine gemessenen Wasserwerte. Kaustik und Trübung sind nicht kalibriert. Die Aare-Szene ist ein visueller Vorschlag, die Unterwasserwelt eine erfundene Spielwelt.</li><li><b>Datenschutz</b>Alles wird auf deinem Gerät berechnet. Keine Telemetrie, keine Netzwerkanfragen, keine fremden Bibliotheken oder Bilder.</li></ul><div class="sect save-title">Physikalische Referenzwerte</div>
 <div class="hydro-metrics" aria-live="off"><div><span>Phasengeschwindigkeit (λ 15,4 m)</span><strong id="hydroPhase">–</strong></div><div><span>Normal-Reflexion (Fresnel)</span><strong id="hydroFresnel">2,04 %</strong></div><div><span>Wassertiefen-Profil</span><strong id="hydroDomain">–</strong></div><div><span>Lokale Wellenenergie (RMS)</span><strong id="hydroRippleEnergy">0,000 m</strong></div></div>
 <p class="hint">Rechenannahmen: g = 9,81 m/s², ρ = 997 kg/m³, σ = 0,072 N/m, n = 1,333. Farb-Absorptionskoeffizienten sind nicht als lokale Gewässermessungen validiert.</p>
-<div class="sect save-title">Numerische Nachweise</div><p class="hint">Das Hydro-Lab enthält zwölf isolierte Regressionen und separat aufrufbare analytische Thacker-2D-Validierung mit JSON-Evidenzexport. Die Prüfungen testen numerische Verträge; externe Ground-Truth und Hardwarefreigabe bleiben offen.</p><div class="techrow"><span>Version</span><strong>5.0.1</strong></div><div class="techrow"><span>Projektstand</span><strong>LOCAL_ENGINEERING · RELEASE_HOLD</strong></div></div>
+<div class="sect save-title">Numerische Nachweise</div><p class="hint">Das Hydro-Lab enthält zwölf isolierte Regressionen und separat aufrufbare analytische Thacker-2D-Validierung mit JSON-Evidenzexport. Die Prüfungen testen numerische Verträge; externe Ground-Truth und Hardwarefreigabe bleiben offen.</p><div class="techrow"><span>Version</span><strong>5.1.0</strong></div><div class="techrow"><span>Projektstand</span><strong>LOCAL_ENGINEERING · RELEASE_HOLD</strong></div></div>
 <div id="pane-hydro" class="tabpane" role="tabpanel"><div class="lab-headline"><div class="kicker">NIGIN / HYDRO-LAB · 4.16</div><h3>Strömung erleben</h3><p>Miss Froude-Zahl, setze passive Tracer, erzeuge reine Wellen oder führe bewusst Wasser zu.</p></div>
 <div class="lab-notice">EXPERIMENT · synthetische Bathymetrie · geschlossene oder kontrollierte offene Randbedingungen · keine echte Pegelprognose</div>
 <div class="sect">Versuchsaufbau</div><div class="lab-presets" role="group" aria-label="Hydraulische Versuche"><button data-lab-experiment="lake" type="button">Ruhender See</button><button data-lab-experiment="river" type="button">Kanaldrift</button><button data-lab-experiment="dam" type="button">Dammbruch</button><button data-lab-experiment="wetdry" type="button">Uferzone</button><button data-lab-experiment="open" type="button">⇥ Offener Fluss · Durchströmung</button></div>
@@ -558,13 +593,13 @@ kbd{display:inline-block;min-width:20px;padding:1px 6px;border-radius:6px;border
 <div id="labToolStatus" class="lab-tool-label">MESSEN</div>
 <div class="sect save-title">Tiefengemittelte Strömung</div>
 <p class="hint">Tiefengemittelter Saint-Venant-Solver: 32 × 32 Zellen, Gelände, Hindernisse und Massenflussbuchung. Der bisherige Kanal-Preset bleibt geschlossen. Nur „Offener Fluss“ schaltet einen charakteristischen Oberwasserstand im Westen und Ausfluss im Osten frei.</p>
-<label class="switchrow" for="shallowEnabled">Hydrodynamisches Strömungsfeld <input type="checkbox" id="shallowEnabled" checked></label>
+<label class="switchrow" for="shallowEnabled">Hydrodynamisches Strömungsfeld <input autocomplete="off" type="checkbox" id="shallowEnabled" checked></label>
 <div class="hydro-metrics" aria-live="off"><div><span>Maximale lokale Geschwindigkeit</span><strong id="shallowSpeed">0,00 m/s</strong></div><div><span>Massebilanzabweichung</span><strong id="shallowMass">0,000 ppm</strong></div><div><span>Wassergefüllte Gitterzellen</span><strong id="shallowWet">–</strong></div></div>
 <section class="boundary-panel" aria-label="Offener Fluss und Wasserbilanz">
 <h3>HYDRO RÄNDER · STAND UND ABFLUSS</h3>
 <p>Testexperiment mit stationärem Oberwasserstand und Ausflussrand. Nur für subkritische Strömung; bei ungültigen Zuständen wird das Modell sicher angehalten.</p>
 <strong id="boundaryMode">Alle Außenränder geschlossen</strong>
-<div class="control"><label for="boundaryStage">Oberwasserstand über Bezugshöhe <output id="boundaryStageValue" for="boundaryStage">0.35 m</output></label><input id="boundaryStage" type="range" min="-0.2" max="0.8" step="0.01" value="0.35"></div>
+<div class="control"><label for="boundaryStage">Oberwasserstand über Bezugshöhe <output id="boundaryStageValue" for="boundaryStage">0.35 m</output></label><input autocomplete="off" id="boundaryStage" type="range" min="-0.2" max="0.8" step="0.01" value="0.35"></div>
 <div class="boundary-metrics" aria-live="off"><div><small>Zufluss über Rand</small><strong id="boundaryIn">0.00 m³</strong></div><div><small>Abfluss über Rand</small><strong id="boundaryOut">0.00 m³</strong></div><div><small>Bilanz netto</small><strong id="boundaryNet">0.00 m³</strong></div></div>
 <span id="boundaryEvidence">Geschlossenes Experiment</span>
 <p>Werte sind Modellvolumina, keine Messungen an einem echten Fluss. Einlasswerkzeug und Regen werden separat bilanziert.</p>
@@ -598,7 +633,7 @@ kbd{display:inline-block;min-width:20px;padding:1px 6px;border-radius:6px;border
 <div class="lab-reading" id="labReading" role="status" aria-live="polite">Karte antippen: Messwert</div>
 <div class="lab-mission" id="labMission">LAB-MISSION · 0/3 Gewässersektoren vermessen</div><div class="lab-sectors" role="group" aria-label="Messstellen ohne Karteninteraktion"><button type="button" data-lab-sector="0">NW</button><button type="button" data-lab-sector="1">NO</button><button type="button" data-lab-sector="2">SW</button><button type="button" data-lab-sector="3">SO</button></div>
 <div class="lab-stat-grid"><div><small>MAX. FROUDE</small><strong id="labFroude">0.00</strong></div><div><small>REIBUNGSVERLUST</small><strong id="labDissipation">0.00 kJ</strong></div><div><small>TRACER</small><strong id="labTracerCount">0</strong></div></div>
-<div class="control"><label for="manning">Manning-Rauheit n <output id="manningValue" for="manning">0.027</output></label><input id="manning" type="range" min="0" max="0.1" step="0.001" value="0.027"></div>
+<div class="control"><label for="manning">Manning-Rauheit n <output id="manningValue" for="manning">0.027</output></label><input autocomplete="off" id="manning" type="range" min="0" max="0.1" step="0.001" value="0.027"></div>
 <p class="hint">Tracer zeigen passive horizontale Advektion. Manning ist ein vereinfachter, semi-impliziter Bodenreibungsterm; reale Rauheit erfordert Messkalibrierung.</p>
 </div></div></div></aside>
 
@@ -616,6 +651,7 @@ kbd{display:inline-block;min-width:20px;padding:1px 6px;border-radius:6px;border
  <div class="window-actions"><button id="windowHideAll" type="button">Alle ausblenden</button><button id="windowShowAll" type="button">Alle anzeigen</button></div>
  <p class="window-note">Fensterverwaltung bleibt erreichbar. Tastatur: V = Fenster · Esc = Schließen · H = Einstellungen. Bewegungssteuerung funktioniert auch bei ausgeblendeten Instrumenten.</p>
 </section>
+<div id="deviceShield" hidden></div><div id="deviceCard" role="group" aria-label="Gerätetest" hidden><strong id="deviceStep" role="status">Gerätetest</strong><div class="device-track"><i id="deviceBar"></i></div><button id="deviceCancel" type="button">Abbrechen</button></div>
 <div id="toast" role="status" aria-live="polite"></div><div id="error" role="alert"><article><h2>Darstellung nicht verfügbar</h2><p id="errorMsg">Auf diesem Browser konnte weder die GPU- noch die 2D-Darstellung gestartet werden.</p><button type="button" id="uiErrorClose" aria-label="Fehlerfenster schließen">×</button><button type="button" id="reload">Neu laden</button></article></div>
 </main><script>(()=>{'use strict';
 /* NIGIN HydroCore 1.0 | self-contained / offline | bounded, visual-science model.
@@ -1013,7 +1049,8 @@ const Hydro=NiginHydroCore;
 const $=id=>document.getElementById(id);
 const canvas=$('gl'),fallbackCanvas=$('fallbackCanvas'),overlay=$('weatherOverlay'),cx=overlay.getContext('2d',{alpha:true});
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), mix=(a,b,t)=>a+(b-a)*t;
-const s={playing:false,t:0,autoSurface:false,wave:.31,wind:.34,rain:0,sun:.61,clarity:.72,foam:.12,flow:.035,yaw:.80,pitch:.115,radius:15,quality:'auto',landscape:1,showStreaks:true,scene:'breeze',camera:'cinema',qualityScale:1,explore:false,swimCam:'first',player:[0,-1.7,0],velocity:[0,0,0],oxygen:100,collected:0,hydroOptics:true,hydroCaustics:true};
+const APP_VERSION='5.1.0';
+const s={playing:false,t:0,lastPinchDist:0,autoSurface:false,wave:.31,wind:.34,rain:0,sun:.61,clarity:.72,foam:.12,flow:.035,yaw:.80,pitch:.115,radius:15,quality:'auto',landscape:1,showStreaks:true,scene:'breeze',camera:'cinema',qualityScale:1,explore:false,swimCam:'first',player:[0,-1.7,0],velocity:[0,0,0],oxygen:100,collected:0,hydroOptics:true,hydroCaustics:true};
 const presets={calm:{wave:.07,wind:.10,rain:0,sun:.69,clarity:.85,foam:.02,flow:.01},breeze:{wave:.31,wind:.34,rain:0,sun:.61,clarity:.72,foam:.12,flow:.035},sunset:{wave:.20,wind:.17,rain:0,sun:.16,clarity:.70,foam:.05,flow:.02},rain:{wave:.32,wind:.42,rain:.78,sun:.31,clarity:.48,foam:.17,flow:.06},storm:{wave:.89,wind:.92,rain:.95,sun:.10,clarity:.27,foam:.82,flow:.19},river:{wave:.24,wind:.30,rain:0,sun:.66,clarity:.57,foam:.13,flow:.62}};
 const cameras={cinema:{yaw:.80,pitch:.115,radius:15},surface:{yaw:-.16,pitch:.028,radius:12},bird:{yaw:-.50,pitch:.64,radius:24},top:{yaw:-.23,pitch:1.42,radius:25}};
 const localRipples=new NiginRippleField();let lastRippleUpload=-1;
@@ -1151,7 +1188,11 @@ const windowDefs=[
 ];
 const windowVisibility=Object.fromEntries(windowDefs.map(d=>[d.key,true]));
 /* Bedienung nur für diese Sitzung; bewusst nicht im Spielstand und nicht im Browserspeicher. */
-const ctl={x:1,y:1,invX:false,invY:false,latch:false,mouse:false};
+/* Ruhezone der Steuerflächen: innerhalb steht die Bewegung still, ab ihrem Rand beginnt sie bei null und läuft bis zum
+   vollen Ausschlag. Kreisförmig gerechnet, damit Schrägen nicht einrasten. */
+const DEAD={fine:[.05,.10],normal:[.12,.18],calm:[.22,.28]};
+function radialDead(x,y,d){const m=Math.hypot(x,y);if(!(m>d))return[0,0];const k=Math.min(1,(m-d)/(1-d))/m;return[x*k,y*k]}
+const ctl={dead:'normal',x:1,y:1,invX:false,invY:false,latch:false,mouse:false};
 const lookBy=(dx,dy)=>{s.yaw-=dx*ctl.x*(ctl.invX?-1:1);s.pitch=clamp(s.pitch+dy*ctl.y*(ctl.invY?-1:1),s.explore?-1.24:.012,s.explore?1.24:1.54)};
 let joystickChosen=false;
 const touchResetHooks={joystick:null,up:null,down:null};
@@ -1197,7 +1238,7 @@ function setMenu(open){
   if(returnFocus)toggle.focus();
  }
 }
-function syncWindowManager(){for(const d of windowDefs){const row=$('win-row-'+d.key);if(!row)continue;row.hidden=(d.mode!=='both'&&d.mode!==(s.explore?'dive':'studio'))||(d.key==='help'&&window.innerWidth<=820)||(d.key==='stats'&&window.innerWidth<=1080)||(['run','gpu'].includes(d.key)&&window.innerWidth<=720)||(d.key==='fullscreen'&&window.innerWidth<=380)||((d.key==='compass'||d.key==='help')&&window.innerHeight<=320);const box=$('win-check-'+d.key);if(box)box.checked=!!windowVisibility[d.key]}syncCovered()}
+function syncWindowManager(){for(const d of windowDefs){const row=$('win-row-'+d.key);if(!row)continue;row.hidden=(d.mode!=='both'&&d.mode!==(s.explore?'dive':'studio'))||(d.key==='help'&&window.innerWidth<=820)||(d.key==='stats'&&window.innerWidth<=1080)||(['run','gpu'].includes(d.key)&&window.innerWidth<=720)||(d.key==='fullscreen'&&(window.innerWidth<=640||!document.fullscreenEnabled))||((d.key==='compass'||d.key==='help')&&window.innerHeight<=320);const box=$('win-check-'+d.key);if(box)box.checked=!!windowVisibility[d.key]}syncCovered()}
 function coveredBySide(k){if(!windowVisibility.sidebar)return false;if(s.explore)return window.innerWidth<=820&&['hud','compass','joystick','actions','transport'].includes(k);return k==='stats'||['hero','quick','transport','entry'].includes(k)&&window.innerWidth<=900}
 function syncCovered(){if(menuVisible())return;for(const d of windowDefs){if(!['hero','quick','transport','stats','entry','hud','compass','joystick','actions'].includes(d.key))continue;const el=windowEl(d);if(el){const c=coveredBySide(d.key);if(c&&!el.inert){if(d.key==='joystick')touchResetHooks.joystick?.();if(d.key==='actions'){touchResetHooks.up?.();touchResetHooks.down?.()}}el.inert=!windowVisibility[d.key]||c;el.classList.toggle('side-covered',c)}}}
 function setWindow(key,visible){
@@ -1215,7 +1256,7 @@ function setupWindowManager(){
  const rows=$('windowRows');
  for(const d of windowDefs){
   const row=document.createElement('label');row.className='window-row';row.id='win-row-'+d.key;
-  const box=document.createElement('input');box.type='checkbox';box.checked=true;box.id='win-check-'+d.key;
+  const box=document.createElement('input');box.type='checkbox';box.autocomplete='off';box.checked=true;box.id='win-check-'+d.key;
   const caption=document.createElement('span');caption.textContent=d.label;
   row.append(box,caption);rows.appendChild(row);
   box.addEventListener('change',()=>setWindow(d.key,box.checked));
@@ -2213,14 +2254,19 @@ function destroy(){if(!gl||!r)return;const z=r;for(const k of ['water','bake','b
  for(const m of [z.sea,z.mesh,z.shoal]){if(!m)continue;gl.deleteVertexArray(m.vao);for(const b of [m.vb,m.ib,m.nb])if(b)gl.deleteBuffer(b)}
  gl.deleteVertexArray(z.empty);dropSky(z.sky);for(const k of ['noise','waveTile','causticTile','scene','glowA','glowB'])dropTarget(z[k]);
  for(const t of [z.rippleTex,z.shallowTex,z.depthTex,...(z.pano||[])])gl.deleteTexture(t);r=null}
-function initGL(){lastRippleUpload=-1;lastShallowUpload=-1;
- const ctx=canvas.getContext('webgl2',{alpha:false,antialias:false,depth:false,powerPreference:'high-performance',preserveDrawingBuffer:false});if(!ctx)return false;gl=ctx;
+/* Start in Schritten: Kontext öffnen und alle Shader anstoßen (openGL), dann Vorräte anlegen (buildGL). Beim Laden der
+   Seite liegt dazwischen eine Pause, in der die Oberfläche erscheint und der Treiber nebenher übersetzt. Nach einem
+   Kontextverlust läuft beides am Stück. */
+function initGL(){const started=openGL();return started?buildGL(started):false}
+function openGL(){lastRippleUpload=-1;lastShallowUpload=-1;
+ const ctx=canvas.getContext('webgl2',{alpha:false,antialias:false,depth:false,powerPreference:'high-performance',preserveDrawingBuffer:false});if(!ctx)return null;gl=ctx;
  softGPU=isSoftware(gl);softProbe.left=4;softProbe.slow=0;glHDR=gl.getExtension('EXT_color_buffer_float')?1:0;glAniso=gl.getExtension('EXT_texture_filter_anisotropic');glMaxTex=gl.getParameter(gl.MAX_TEXTURE_SIZE);
  const fmt=gl.getInternalformatParameter(gl.RENDERBUFFER,gl.RGBA8,gl.SAMPLES);glSamples=fmt&&fmt.length?Math.max(...fmt):0;
  const jobs={water:[WATER_VS,WATER_FS],bake:[SKY_BAKE_VS,SKY_BAKE_FS],bg:[BG_VS,BG_FS],env:[ENV_VS,ENV_FS],fish:[FISH_VS,ENV_FS],part:[PART_VS,PART_FS],wave:[SKY_BAKE_VS,WAVE_FS],caustic:[CAUSTIC_VS,CAUSTIC_FS],glow:[SKY_BAKE_VS,GLOW_FS],blur:[SKY_BAKE_VS,BLUR_FS],post:[SKY_BAKE_VS,POST_FS],noise:[SKY_BAKE_VS,NOISE_FS]};
- const started=Object.entries(jobs).map(([k,j])=>[k,startProgram(...j)]),P={};for(const [k,j] of started)P[k]=finishProgram(j);
- const noise=makeNoise(P.noise);gl.deleteProgram(P.noise.p);delete P.noise;
- r={...P,noise,mesh:mesh(),sky:makeSkyTarget(),sea:makeEnvironment(),shoal:makeFish(),empty:gl.createVertexArray(),waveTile:makeTarget(...waveSize(),{hdr:'rgba',mips:true,repeat:true,aniso:4}),causticTile:makeTarget(lowEnd()?256:512,lowEnd()?256:512,{hdr:'rgba',mips:true,repeat:true,aniso:4}),rippleTex:makeRippleTexture(),shallowTex:makeShallowTexture(),depthTex:makeDepthTexture()};
+ return Object.entries(jobs).map(([k,j])=>[k,startProgram(...j)])}
+function buildGL(started){const P={};for(const [k,j] of started)P[k]=finishProgram(j);
+ r={...P,mesh:mesh(),sky:makeSkyTarget(),sea:makeEnvironment(),shoal:makeFish(),empty:gl.createVertexArray(),waveTile:makeTarget(...waveSize(),{hdr:'rgba',mips:true,repeat:true,aniso:4}),causticTile:makeTarget(lowEnd()?256:512,lowEnd()?256:512,{hdr:'rgba',mips:true,repeat:true,aniso:4}),rippleTex:makeRippleTexture(),shallowTex:makeShallowTexture(),depthTex:makeDepthTexture()};
+ r.noise=makeNoise(P.noise);gl.deleteProgram(P.noise.p);
  gl.depthFunc(gl.LEQUAL);gl.disable(gl.CULL_FACE);gl.disable(gl.BLEND);skyDirty=true;resize();pumpPano();gpuSession425=(gpuSession425||0)+1;return true}
 /* Auflösung: Die Leinwand folgt der Anzeige, gerechnet wird im Szenenpuffer mit renderScale. Der Automatikmodus
    regelt nur diesen Faktor, die Leinwand selbst wird dabei nicht neu angelegt (kein Aufblitzen). */
@@ -2425,16 +2471,48 @@ function renderSky(sun,L){const k=r.sky;
   if(y1>=k.height){const f={tex:k.tex,fb:k.fb};k.tex=k.back.tex;k.fb=k.back.fb;k.back.tex=f.tex;k.back.fb=f.fb;k.row=-1}}
 }
 let swimLean=.48,swimKick=0;
-function paintGL(dt){
+/* Der erste Einsatz eines Shaders kostet den Treiber viel mehr als das Zeichnen selbst (ohne Grafikkarte 0,3 bis 0,7 s).
+   Darum läuft jeder vorab einmal auf 16 × 16 Punkten, jeder in einem eigenen Schritt: 1 Himmel und Wellenkacheln,
+   2 Hintergrund, 3 Wasser, 4 Nachbearbeitung, 5 Seeboden, 6 Fische, 7 Wasser, Teilchen und Lichtschächte im Tauchgang.
+   Der nächste Schritt beginnt erst, wenn die Grafik den vorigen abgeschlossen meldet. Der Hauptthread bleibt frei. */
+function warmPaint(step){
+ if(step<5){paintGL(0,step);return}
+ const keep=[s.explore,s.player];s.explore=true;s.player=[0,-3.2,0];
+ try{paintGL(0,step)}finally{[s.explore,s.player]=keep}
+}
+function warmUp(step,last,then){
+ const own=r,next=()=>{if(r!==own||!own||gl.isContextLost())return;if(step>last){then?.();return}
+  if(step>4&&s.explore)return;
+  try{warmPaint(step++)}catch(e){console.error(e);lastError=String(e);then?.();return}
+  const fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();const t0=performance.now();
+  const wait=()=>{if(r!==own||gl.isContextLost())return;
+   if(fence&&gl.getSyncParameter(fence,gl.SYNC_STATUS)!==gl.SIGNALED&&performance.now()-t0<8000){setTimeout(wait,8);return}
+   if(fence)gl.deleteSync(fence);next()};
+  setTimeout(wait,4)};
+ next();
+}
+function bootRenderer(){
+ const fail=e=>{if(e){console.error(e);lastError=String(e)}canvas.classList.remove('wait');startFallback()};
+ let started=null;try{started=openGL()}catch(e){fail(e);return}
+ if(!started){fail();return}
+ const own=gl,t0=performance.now();let par=null;try{par=gl.getExtension('KHR_parallel_shader_compile')}catch{}
+ const build=()=>{if(gl!==own||r||wasContextLost)return;
+  if(par&&!gl.isContextLost()&&performance.now()-t0<15000&&started.some(([,j])=>!gl.getProgramParameter(j.p,par.COMPLETION_STATUS_KHR))){setTimeout(build,16);return}
+  try{buildGL(started)}catch(e){fail(e);return}
+  r.cold=true;const own2=r;warmUp(1,4,()=>{r.cold=false;lastDraw=0;if(!forced2D){fallbackCanvas.classList.remove('fallback-show');canvas.classList.remove('fallback-hidden');ctx2d=null;$('gpuStatus').textContent='WEBGL2 · BEREIT'}
+   setTimeout(()=>{if(r===own2&&!s.explore&&!horizon423.active&&!diag417.active)warmUp(5,7)},700)})};
+ setTimeout(build,0);
+}
+function paintGL(dt,warm=0){
  const z=r,cam=camera(),sun=sunDir(),L=lightModel(sun),depth=Math.max(0,waterHeight(cam.eye[0],cam.eye[2],s.t)-cam.eye[1]),under=s.explore&&depth>.15,eco=lowEnd();
  if(!z.scene)resize();
- if(!z.pano||horizon423.active)stepPano(horizon423.active?1e9:0);renderSky(sun,L);updateWaveTiles();
- const W=z.scene.width,H=z.scene.height,scene=z.scene.ms||z.scene.fb;
+ if(!z.pano||horizon423.active)stepPano(horizon423.active?1e9:0);renderSky(sun,L);updateWaveTiles();if(warm===1)return;
+ const W=warm?16:z.scene.width,H=warm?16:z.scene.height,scene=z.scene.ms||z.scene.fb;
  gl.bindFramebuffer(gl.FRAMEBUFFER,scene);gl.viewport(0,0,W,H);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);
  // Hintergrund
  gl.useProgram(z.bg.p);gl.bindVertexArray(z.empty);let u=z.bg.u;setBackdrop(z.bg,L,sun,cam);setUnderwater(z.bg,L,depth);
  gl.uniform3fv(u.uForward,cam.fwd);gl.uniform3fv(u.uRight,cam.right);gl.uniform3fv(u.uUp,cam.up);gl.uniform1f(u.uAspect,cam.aspect);gl.uniform1f(u.uTanHalf,cam.tanHalf);gl.uniform1f(u.uUnderwater,under?1:0);
- gl.drawArrays(gl.TRIANGLES,0,3);
+ gl.drawArrays(gl.TRIANGLES,0,3);if(warm===2)return;
  gl.enable(gl.DEPTH_TEST);
  const cores=new Float32Array(16);relics.forEach((q,i)=>cores.set([q[0],q[1]+.17*Math.sin(s.t*1.7+i),q[2],s.collected&(1<<i)?0:1],i*4));
  if(s.explore&&cam.eye[1]<1.5){
@@ -2443,8 +2521,8 @@ function paintGL(dt){
   swimLean+=(want-swimLean)*k;swimKick+=(clamp(Math.hypot(vh,vy)/2.4,0,1)-swimKick)*k;
   const common=p=>{const q=p.u;gl.useProgram(p.p);setUnderwater(p,L,depth);bindTex(6,z.noise.tex,q.uNoise);gl.uniformMatrix4fv(q.uVP,false,cam.vp);gl.uniform1f(q.uTime,s.t);gl.uniform3fv(q.uEye,cam.eye);gl.uniform1f(q.uCaustics,s.hydroCaustics?1:0);gl.uniform1f(q.uStorm,L.storm);gl.uniform1f(q.uFlow,s.flow);gl.uniform4fv(q['uCores[0]'],cores)};
   common(z.env);u=z.env.u;gl.bindVertexArray(z.sea.vao);gl.uniform3fv(u.uPlayer,s.player);gl.uniform1f(u.uYaw,s.yaw);gl.uniform1f(u.uShowDiver,s.swimCam==='third'?1:0);gl.uniform1f(u.uLean,swimLean);gl.uniform1f(u.uKick,swimKick);gl.uniform1i(u.uCollected,s.collected);
-  gl.drawElements(gl.TRIANGLES,z.sea.count,gl.UNSIGNED_INT,0);
-  common(z.fish);gl.bindVertexArray(z.shoal.vao);gl.drawElementsInstanced(gl.TRIANGLES,z.shoal.count,gl.UNSIGNED_SHORT,0,z.shoal.instances);
+  gl.drawElements(gl.TRIANGLES,z.sea.count,gl.UNSIGNED_INT,0);if(warm===5)return;
+  common(z.fish);gl.bindVertexArray(z.shoal.vao);gl.drawElementsInstanced(gl.TRIANGLES,z.shoal.count,gl.UNSIGNED_SHORT,0,z.shoal.instances);if(warm===6)return;
  }
  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,z.rippleTex);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
  if(lastRippleUpload!==localRipples.revision){gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,64,64,gl.RED,gl.UNSIGNED_BYTE,localRipples.packR8());lastRippleUpload=localRipples.revision;}
@@ -2455,7 +2533,7 @@ function paintGL(dt){
  bindTex(1,z.rippleTex,u.uRipple);bindTex(2,z.shallowTex,u.uHydro);bindTex(3,z.depthTex,u.uHydroDepth);bindTex(8,z.waveTile.tex,u.uWaveTile);
  gl.uniformMatrix4fv(u.uVP,false,cam.vp);for(const [k,v] of [['uHydroEnabled',shallowActive?1:0],['uWave',s.wave],['uWind',s.wind],['uFlow',s.flow],['uMeshResolution',z.mesh.gridN],['uHorizonProbe',horizonProbe425],['uRain',s.rain],['uSun',s.sun],['uFoam',s.foam],['uUnderwater',under?1:0],['uOptical',s.hydroOptics?1:0],['uCaustics',s.hydroCaustics?1:0]])gl.uniform1f(u[k],v);
  for(let h=0;h<8;h++)for(let k=0;k<4;k++)impactBuffer[h*4+k]=impacts[h][k];gl.uniform4fv(u['uHits[0]'],impactBuffer);
- gl.drawElements(gl.TRIANGLES,z.mesh.count,gl.UNSIGNED_INT,0);
+ gl.drawElements(gl.TRIANGLES,z.mesh.count,gl.UNSIGNED_INT,0);if(warm===3)return;
  // Schwebeteilchen, Blasen und Lichtkern-Schein additiv; Alpha (Sichtweite) bleibt unberührt.
  if(under){gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.ONE,gl.ONE,gl.ZERO,gl.ONE);gl.depthMask(false);gl.useProgram(z.part.p);u=z.part.u;gl.bindVertexArray(z.empty);
   gl.uniformMatrix4fv(u.uVP,false,cam.vp);gl.uniform3fv(u.uEye,cam.eye);gl.uniform3fv(u.uPlayer,s.player);gl.uniform1f(u.uTime,s.t);gl.uniform1f(u.uPix,H/cam.tanHalf);gl.uniform1f(u.uShowDiver,s.swimCam==='third'?1:0);gl.uniform4fv(u['uCores[0]'],cores);gl.uniform3f(u.uTint,.62,.92,.90);
@@ -2466,10 +2544,11 @@ function paintGL(dt){
   gl.uniform3fv(u.uEye,cam.eye);gl.uniform3fv(u.uForward,cam.fwd);gl.uniform3fv(u.uRight,cam.right);gl.uniform3fv(u.uUp,cam.up);drawFull(z.glow,g.fb,g.width,g.height);
   gl.useProgram(z.blur.p);u=z.blur.u;bindTex(0,g.tex,u.uScene);gl.uniform2f(u.uTexel,1/g.width,0);drawFull(z.blur,b.fb,g.width,g.height);bindTex(0,b.tex,u.uScene);gl.uniform2f(u.uTexel,0,1/g.height);drawFull(z.blur,g.fb,g.width,g.height);
   bindTex(0,g.tex);gl.generateMipmap(gl.TEXTURE_2D);}
+ if(warm>4)return;
  gl.useProgram(z.post.p);u=z.post.u;bindTex(0,z.scene.tex,u.uScene);bindTex(9,z.glowA.tex,u.uGlow);gl.uniform2f(u.uTexel,1/W,1/H);
  // Schärfung steigt, wenn weniger Punkte gerechnet als gezeigt werden.
- gl.uniform1f(u.uSharp,W<canvas.width?.150:.055);gl.uniform1f(u.uGlowGain,eco?0:1);gl.uniform1f(u.uVignette,under?.26:.10);drawFull(z.post,null,canvas.width,canvas.height);
- gl.bindVertexArray(null);gl.activeTexture(gl.TEXTURE0);paintRain(dt)}
+ gl.uniform1f(u.uSharp,W<canvas.width?.150:.055);gl.uniform1f(u.uGlowGain,eco?0:1);gl.uniform1f(u.uVignette,under?.26:.10);drawFull(z.post,null,warm?16:canvas.width,warm?16:canvas.height);
+ gl.bindVertexArray(null);gl.activeTexture(gl.TEXTURE0);if(!warm){canvas.classList.remove('wait');paintRain(dt)}}
 /* Regler für die gerechnete Auflösung im Automatikmodus: misst in Fenstern von rund 0,9 s, senkt zügig, hebt vorsichtig
    und merkt sich eine Obergrenze. Bringt das Senken nichts (Anzeige oder Prozessor begrenzt, etwa 30 Hz im Stromsparmodus),
    wird es zurückgenommen, statt die Auflösung nutzlos zu opfern. */
@@ -2496,8 +2575,8 @@ if(shallowActive){
   let seed=shallowFlow.steps;shallowFlow.addWater(Math.sin(seed*13.13)*12,Math.cos(seed*7.19)*12,.012*s.rain);
  }
 }advanceTracers(1/60);if(s.rain>.05&&localRipples.steps%Math.max(5,Math.floor(28/(.22+s.rain)))===0){let n=localRipples.steps;localRipples.inject(Math.sin(n*12.9898)*18,Math.cos(n*78.233)*18,.11+s.rain*.18);}swimStep(1/60);swimAccumulator-=1/60;simDt+=1/60;n++;}
-}updateSwimHUD();const diagDrawStart417=performance.now();try{
- if(gl&&r&&!forced2D){softProbe.run(()=>paintGL(s.playing?simDt:0));if(diag417.pixelPending)diagPixels417();horizonCapture423(now)}
+}updateSwimHUD();if(soundOn&&now-soundAt>=50){soundAt=now;sound.sync(now,soundScene(now))}const diagDrawStart417=performance.now();try{
+ if(gl&&r&&!forced2D){if(r.cold)return;softProbe.run(()=>paintGL(s.playing?simDt:0));if(diag417.pixelPending)diagPixels417();horizonCapture423(now)}
  else if(ctx2d){fallback(s.playing?simDt:0);if(diag417.pixelPending)diagPixels417();horizonCapture423(now)}
  }catch(e){lastError=String(e);$('gpuStatus').textContent='RENDERFEHLER';console.error(e);resetActiveControls();startFallback();return}frame++;diagObserve417(performance.now()-diagDrawStart417,now);$('time').textContent=timeText(s.t);if(s.playing&&!gameInputBlocked()){avgFrame=avgFrame*.92+(rawDt*1000)*.08;fpsSamples++;if(s.quality==='auto'&&gl&&r&&!forced2D&&!horizon423.active)qualityGov.tick(rawDt*1000);if(fpsSamples%45===0){$('hydroRippleEnergy').textContent=localRipples.energy().toFixed(4)+' m';updateShallowMetrics();let fps=Math.round(1000/Math.max(1,avgFrame));$('gpuStatus').textContent=(gl&&r&&!forced2D?'WEBGL2':'CANVAS2D')+' · '+fps+' FPS';$('statFPS').textContent=String(fps)+' FPS';$('fpsNow').textContent=fps+' Bilder/s'+(s.qualityScale<.99?' · Rechenauflösung '+Math.round(s.qualityScale*100)+' %':'');}}}
 function setQuality(q,quiet){if(!['auto','high','ultra','eco'].includes(q))return false;const oldQ=s.quality,oldScale=s.qualityScale;s.quality=q;s.qualityScale=1;if(gl&&r){const neu={};const drop=m=>{gl.deleteVertexArray(m.vao);for(const b of [m.vb,m.ib,m.nb])if(b)gl.deleteBuffer(b)};
@@ -2600,7 +2679,7 @@ function ascend(e){if(!s.explore)return false;s.autoSurface=true;if(ctl.latch){t
 function switchSwimCamera(){if(!s.explore)return;s.swimCam=s.swimCam==='first'?'third':'first';say('Kamera: '+(s.swimCam==='first'?'Ich-Perspektive':'Verfolgerperspektive'));}
 function tryCollect(){if(!s.explore)return false;const r=nearestRelic();if(!r){say('Alle vier Lichtkerne gefunden!');return true}
  if(r.distance>2.7){say(targetNames[r.i]+': noch '+Math.ceil(r.distance)+' m entfernt');return false}
- s.collected|=1<<r.i;say('✦ '+targetNames[r.i]+' geborgen!');updateSwimHUD();if(s.collected===15)say('Mission abgeschlossen: 4 Lichtkerne!');return true;
+ s.collected|=1<<r.i;sound.play('chime',s.collected===15?[523.25,659.26,783.99,1046.5]:[523.25,783.99]);say('✦ '+targetNames[r.i]+' geborgen!');updateSwimHUD();if(s.collected===15)say('Mission abgeschlossen: 4 Lichtkerne!');return true;
 }
 
 // Standard Gamepad mapping only. Inactive if no device, hidden tab, or a modal/error blocks gameplay.
@@ -2617,7 +2696,7 @@ function readGamepad(dt){
  gamepadConnected=true;
  const axis=i=>{const q=gp.axes[i];return typeof q==='number'&&Number.isFinite(q)?clamp(q,-1,1):0};
  const pressed=i=>gp.buttons[i]?.pressed===true;
- const deadzone=(x,y)=>{const mag=Math.hypot(x,y);if(mag<=.18)return [0,0];let v=Math.min(1,(mag-.18)/.82);return [x/mag*v,y/mag*v]};
+ const deadzone=(x,y)=>radialDead(x,y,DEAD[ctl.dead][1]);
  const [mx,my]=deadzone(axis(0),axis(1));
  const [lx,ly]=deadzone(axis(2),axis(3));
  // View rotations are in radians per second, independent of actual frame time.
@@ -2759,7 +2838,7 @@ function initSwimmingUI(){
  }
  const joy=$('joy'),knob=$('stick');let joyPointer=null;
  touchResetHooks.joystick=()=>{const p=joyPointer;joyPointer=null;if(p!==null){try{if(joy.hasPointerCapture(p))joy.releasePointerCapture(p)}catch{}}swimTouch.x=swimTouch.y=0;knob.style.transform='translate(0,0)'};
- const moveJoy=e=>{if(joyPointer!==e.pointerId)return;let box=joy.getBoundingClientRect(),radius=box.width*.35;let dx=e.clientX-(box.left+box.width/2),dy=e.clientY-(box.top+box.height/2),r=Math.max(1,Math.hypot(dx,dy));let scale0=Math.min(1,r/radius);swimInput.mark(e);swimTouch.x=dx/r*scale0;swimTouch.y=-dy/r*scale0;knob.style.transform='translate('+Math.round(swimTouch.x*radius)+'px,'+Math.round(-swimTouch.y*radius)+'px)';};
+ const moveJoy=e=>{if(joyPointer!==e.pointerId)return;let box=joy.getBoundingClientRect(),radius=box.width*.35;let dx=e.clientX-(box.left+box.width/2),dy=e.clientY-(box.top+box.height/2),r=Math.max(1,Math.hypot(dx,dy));let scale0=Math.min(1,r/radius);const kx=dx/r*scale0,ky=dy/r*scale0;swimInput.mark(e);[swimTouch.x,swimTouch.y]=radialDead(kx,-ky,DEAD[ctl.dead][0]);knob.style.transform='translate('+Math.round(kx*radius)+'px,'+Math.round(ky*radius)+'px)';joy.classList.toggle('rest',!swimTouch.x&&!swimTouch.y);};
  joy.addEventListener('pointerdown',e=>{if(joyPointer!==null||gameInputBlocked())return;e.preventDefault();joyPointer=e.pointerId;joy.setPointerCapture(e.pointerId);moveJoy(e)});
  joy.addEventListener('pointermove',moveJoy);
  const resetJoy=e=>{if(e.pointerId!==joyPointer)return;joyPointer=null;swimInput.mark(e);swimTouch.x=swimTouch.y=0;knob.style.transform='translate(0,0)';};
@@ -2779,6 +2858,8 @@ function initSwimmingUI(){
  document.addEventListener('keyup',e=>{if(swimKeys.has(e.code)){swimInput.mark(e);swimKeys.delete(e.code)}},true);
 }
 
+/* Safari auf dem iPhone kennt Vollbild nur für Videos: ein Knopf ohne Wirkung verwirrt, also weglassen. */
+const canFullscreen=!!(document.fullscreenEnabled&&document.documentElement.requestFullscreen);
 function setup(){document.querySelectorAll('[data-preset]').forEach(b=>b.addEventListener('click',()=>makePreset(b.dataset.preset)));document.querySelectorAll('[data-quick]').forEach(b=>b.addEventListener('click',()=>makePreset(b.dataset.quick)));document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>setCamera(b.dataset.view)));document.querySelectorAll('[data-quality]').forEach(b=>b.addEventListener('click',()=>setQuality(b.dataset.quality)));
 for(const id of ids)$(id).addEventListener('input',()=>{s[id]=Number($(id).value)/100;$(id+'Val').textContent=Math.round(s[id]*100)+' %';s.scene='';markActive('preset','');markActive('quick','');if(id==='sun'||id==='rain')skyDirty=true;$('statWind').textContent=Math.round(s.wind*100)+' %';$('statWave').textContent=Math.round(s.wave*100)+' %';$('statRain').textContent=Math.round(s.rain*100)+' %';});
 $('play').addEventListener('click',()=>setPlaying(!s.playing));$('reset').addEventListener('click',reset);$('hidePanel').addEventListener('click',()=>panel(false));$('togglePanel').addEventListener('click',()=>panel($('sidebar').classList.contains('closed')));$('streaks').addEventListener('change',e=>s.showStreaks=e.target.checked);$('safe2D').addEventListener('change',e=>setSafe2D(e.target.checked));$('landscape').addEventListener('change',e=>{s.landscape=e.target.checked?1:0;skyDirty=true});
@@ -2786,7 +2867,7 @@ $('shallowEnabled').addEventListener('change',e=>{shallowActive=e.target.checked
 $('shallowPulse').addEventListener('click',()=>{if(!shallowActive)return;say(shallowFlow.addWater(0,0,.3)?'Wasserzugabe · +0,30 m³':'Wasserimpuls nicht möglich');updateShallowMetrics();});
 $('shallowReset').addEventListener('click',()=>{resetShallow();say('Strömungsfeld zurückgesetzt');});
 for(const opt of ['hydroOptics','hydroCaustics']){$(opt).addEventListener('change',()=>{s[opt]=$(opt).checked;say((opt==='hydroOptics'?'Hydro-Optik':'Kaustiken')+(s[opt]?' aktiviert':' deaktiviert'));});}
-$('reload').addEventListener('click',()=>location.reload());$('fullscreen').addEventListener('click',()=>{if(!document.fullscreenElement){document.documentElement.requestFullscreen?.().catch(()=>say('Vollbild auf diesem Gerät nicht verfügbar'))}else document.exitFullscreen?.()});
+$('reload').addEventListener('click',()=>location.reload());$('fullscreen').hidden=!canFullscreen;$('fullscreen').addEventListener('click',()=>{if(!document.fullscreenElement){document.documentElement.requestFullscreen?.().catch(()=>say('Vollbild auf diesem Gerät nicht verfügbar'))}else document.exitFullscreen?.()});
 // WAI-ARIA APG horizontal tabs: one tab stop, arrow/home/end navigation, owned tabpanels.
 const settingTabs=[...document.querySelectorAll('[data-tab]')];
 const activateSettingsTab=(selected)=>{
@@ -2806,7 +2887,7 @@ for(const tab of settingTabs){
  });
 }
 activateSettingsTab(settingTabs.find(x=>x.classList.contains('active'))||settingTabs[0]);
-for(const surface of [canvas,fallbackCanvas]){surface.addEventListener('pointerdown',e=>{if(menuVisible())return;surface.setPointerCapture(e.pointerId);drag.set(e.pointerId,{x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,move:0,surface});wasDrag=false;});surface.addEventListener('pointermove',e=>{const p=drag.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;p.move+=Math.abs(dx)+Math.abs(dy);if(drag.size>=2){const others=Array.from(drag.values());let a=others[0],b=others[1];const nd=Math.hypot(a.x-b.x,a.y-b.y);if(s.lastPinchDist&&!s.explore){s.radius=clamp(s.radius*s.lastPinchDist/Math.max(8,nd),2.9,70)}s.lastPinchDist=nd;wasDrag=true;return}if(p.move>5){lookBy(dx*.0053,dy*.0045);s.camera='';markActive('view','');wasDrag=true;}});surface.addEventListener('pointerup',e=>{const p=drag.get(e.pointerId);if(p&&!s.explore&&!wasDrag&&p.move<8&&drag.size===1){rippleScreen(e.clientX,e.clientY)}drag.delete(e.pointerId);if(drag.size<2)s.lastPinchDist=0;});surface.addEventListener('pointercancel',e=>{drag.delete(e.pointerId);s.lastPinchDist=0});surface.addEventListener('lostpointercapture',e=>{drag.delete(e.pointerId);if(drag.size<2)s.lastPinchDist=0});surface.addEventListener('wheel',e=>{e.preventDefault();if(!s.explore)s.radius=clamp(s.radius*Math.exp(e.deltaY*.00075),2.9,70);s.camera='';markActive('view','');},{passive:false});}
+for(const surface of [canvas,fallbackCanvas]){surface.addEventListener('pointerdown',e=>{if(menuVisible())return;surface.setPointerCapture(e.pointerId);drag.set(e.pointerId,{x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,move:0,surface});wasDrag=false;});surface.addEventListener('pointermove',e=>{const p=drag.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;p.move+=Math.abs(dx)+Math.abs(dy);if(drag.size>=2){const others=Array.from(drag.values());let a=others[0],b=others[1];const nd=Math.hypot(a.x-b.x,a.y-b.y);if(s.lastPinchDist&&!s.explore){s.radius=clamp(s.radius*s.lastPinchDist/Math.max(8,nd),2.9,70)}s.lastPinchDist=nd;wasDrag=true;return}if(p.move>5){lookBy(dx*.0053,dy*.0045);s.camera='';markActive('view','');wasDrag=true;}});surface.addEventListener('pointerup',e=>{const p=drag.get(e.pointerId);if(p&&!s.explore&&!wasDrag&&p.move<8&&drag.size===1){if(rippleScreen(e.clientX,e.clientY)&&soundOn)sound.play('drop',.9,.85+.4*Math.random())}drag.delete(e.pointerId);if(drag.size<2)s.lastPinchDist=0;});surface.addEventListener('pointercancel',e=>{drag.delete(e.pointerId);s.lastPinchDist=0});surface.addEventListener('lostpointercapture',e=>{drag.delete(e.pointerId);if(drag.size<2)s.lastPinchDist=0});surface.addEventListener('wheel',e=>{e.preventDefault();if(!s.explore)s.radius=clamp(s.radius*Math.exp(e.deltaY*.00075),2.9,70);s.camera='';markActive('view','');},{passive:false});}
 document.addEventListener('keydown',e=>{const tag=e.target&&e.target.tagName;if(gameInputBlocked()||['INPUT','TEXTAREA','SELECT'].includes(tag)||e.target?.isContentEditable||(tag==='BUTTON'&&e.code==='Space'))return;if(e.code==='Space'&&!s.explore){e.preventDefault();setPlaying(!s.playing)}if(!s.explore){if(e.key==='1')setCamera('cinema');if(e.key==='2')setCamera('surface');if(e.key==='3')setCamera('bird');if(e.key==='4')setCamera('top');}if(e.key.toLowerCase()==='h')panel($('sidebar').classList.contains('closed'));});window.addEventListener('resize',resize);document.addEventListener('visibilitychange',()=>{lastFrame=0;swimAccumulator=0;if(document.hidden){resetActiveControls();diagStop417('hidden')}});
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(horizon423.active)horizonFinish423('GPU_CONTEXT_LOST');horizonTripletReset427('GPU-Kontext verloren');horizonProbe425=0;horizonPairBaseline425=null;horizonPairLast425=null;if($('horizonProbe425'))$('horizonProbe425').value='0';diagOnContextLost417();wasContextLost=true;r=null;resetActiveControls();ctx2d=fallbackCanvas.getContext('2d');fallbackCanvas.classList.add('fallback-show');canvas.classList.add('fallback-hidden');$('gpuStatus').textContent='2D · GPU-KONTEXT VERLOREN';say('2D-Ersatzmodus aktiv – GPU wird wiederhergestellt')});canvas.addEventListener('webglcontextrestored',()=>{wasContextLost=false;gl=null;r=null;try{if(!initGL())throw Error('WebGL2 nicht verfügbar');if(!forced2D){fallbackCanvas.classList.remove('fallback-show');canvas.classList.remove('fallback-hidden');ctx2d=null;$('gpuStatus').textContent='WEBGL2 · WIEDERHERGESTELLT';}else{$('gpuStatus').textContent='CANVAS2D · SICHERER MODUS';}diagOnContextRestored417(true)}catch(e){console.error(e);startFallback();diagOnContextRestored417(false)}});
 updateNumbers();updateShallowMetrics();panel(false);}
@@ -2836,6 +2917,149 @@ function mouseLook(on){
  if(!el.requestPointerLock){say('Dieser Browser kann die Maus nicht einfangen');return}
  panel(false);try{el.requestPointerLock()?.catch?.(()=>say('Maus konnte nicht eingefangen werden'))}catch{say('Maus konnte nicht eingefangen werden')}
 }
+/* Klang, vollständig gerechnet: gefiltertes Rauschen für Dünung, Brandung, Wind und Regen, dazu Luftblasen als gedämpfte
+   Sinustöne. Die Tonhöhe einer Blase folgt der Minnaert-Resonanz f = 3,26 / r (r in Metern, nahe der Oberfläche), beim
+   Aufsteigen zieht der Ton leicht an. Dämpfung und Mischung sind Näherungen nach Gehör und Rechnung, keine Messung.
+   Aus, bis jemand den Ton einschaltet. Keine Aufnahmen, kein Mikrofon, kein Netz. */
+const bubbleHz=r=>3.26/r;
+function soundMix(o){
+ const u=clamp(o.under,0,1),wave=clamp(o.wave,0,1),wind=clamp(o.wind,0,1),rain=clamp(o.rain,0,1),flow=clamp(o.flow,0,1),foam=clamp(o.foam,0,1),lap=clamp(o.lap,0,1),gust=clamp(o.gust,0,1),on=o.playing?1:0;
+ return{
+  swell:on*(.10+.55*wave)*(.55+.45*lap),wash:on*(.035+.36*wave**1.3+.05*wind)*(.25+.95*lap*lap),hiss:on*(.012+.20*foam*wave+.10*wave*wave)*lap*lap,
+  wind:on*(.015+.46*wind**1.5)*(.45+.75*gust),windHz:260+430*wind*(.5+gust),rain:on*.34*rain**.8,drops:on*.42*Math.sqrt(rain)*(1-.25*rain),brook:on*(.05+.50*Math.sqrt(flow)),
+  // Unter Wasser: oben Gehörtes dumpf und leiser, dazu tiefes Grollen, eigenes Schwimmgeräusch und das helle Blasenrauschen des Regens
+  airHz:18000*(320/18000)**u,air:1-.62*u,deep:on*u*(.32+.30*wave),swim:on*u*.42*clamp(o.speed/2.6,0,1),sizzle:on*u*.055*rain}
+}
+function createWaterSound(Context,Offline){
+ const LAYERS={swell:['lowpass',360,.6,.45,1],wash:['bandpass',1300,.5,1,1],hiss:['highpass',4200,.5,1.15,1],wind:['bandpass',420,1.1,.8,1],rain:['bandpass',5200,.4,1.3,1],deep:['lowpass',150,.8,.4,0],swim:['lowpass',520,.7,.7,0],sizzle:['bandpass',14000,2,1,0]};
+ let g=null,wanted=false,volume=.6,fault=typeof Context==='function'?'':'AUDIO_UNSUPPORTED',breath=3,wasUnder=null,lastSync=0,muted=0;
+ const random=seed=>()=>(seed=seed*16807%2147483647)/2147483647;
+ // Blasen werden ringförmig eingetragen, die Schleife hat deshalb keine Naht.
+ function bubbles(out,rate,rnd,count,r0,r1,at){const n=out.length;
+  for(let k=0;k<count;k++){const r=r0*(r1/r0)**rnd(),f=bubbleHz(r),d=.13/r+.0072*r**-1.5,len=Math.min(n,Math.ceil(6.5/d*rate)),a=(.3+.7*rnd())*Math.sqrt(r/r1),rise=.10*rnd()*d,s0=Math.floor((at?at(rnd):rnd())*n),end=Math.min(len,rise>0?Math.max(0,Math.floor((.45*rate/f-1)/rise*rate)):len);
+   // Gedämpfter, leicht steigender Sinus als fortlaufende Drehung: je Abtastwert nur Multiplikationen statt sin und exp
+   const w=2*Math.PI*f/rate,g=w*rise/rate,k=Math.exp(-d/rate),cg=Math.cos(g),sg=Math.sin(g);let x=a,y=0,c=k*Math.cos(w),q=k*Math.sin(w);
+   for(let i=0,j=s0%n;i<end;i++){const nx=x*c-y*q;y=x*q+y*c;x=nx;const nc=c*cg-q*sg;q=c*sg+q*cg;c=nc;out[j]+=y*Math.min(1,i/rate*2500);if(++j===n)j=0}}}
+ function level(x,rms){let e=0;for(const v of x)e+=v*v;const k=rms/Math.max(1e-9,Math.sqrt(e/x.length));for(let i=0;i<x.length;i++){const v=x[i]*k;x[i]=v/(1+Math.abs(v)*.35)}return x}
+ function buffers(rate){const mk=s=>new Float32Array(Math.floor(rate*s)),rnd=random(20261228);
+  const noise=mk(5.3);for(let i=0;i<noise.length;i++)noise[i]=rnd()*2-1;level(noise,.30);
+  const drops=mk(3.7);bubbles(drops,rate,rnd,900,.0002,.0013);level(drops,.16);
+  const brook=mk(4.9);bubbles(brook,rate,rnd,420,.0011,.0062);level(brook,.14);
+  const exhale=mk(1.7);bubbles(exhale,rate,rnd,46,.0024,.0085,q=>.02+.72*q()**1.6);level(exhale,.10);
+  const drop=mk(.28);bubbles(drop,rate,rnd,3,.0016,.0034,q=>.02+.18*q());level(drop,.16);
+  const splash=mk(1.1);bubbles(splash,rate,rnd,150,.0009,.0065,q=>.02+.70*q()**2);level(splash,.10);let lp=0;for(let i=0;i<splash.length;i++){const t=i/rate;lp+=.22*((rnd()*2-1)-lp);splash[i]+=lp*.62*Math.min(1,t*120)*Math.exp(-t*7.5)}
+  return{noise,drops,brook,exhale,drop,splash}}
+ function build(ctx){const data=buffers(ctx.sampleRate),buf={},x={ctx,buf,gain:{},filter:{},voices:0};
+  for(const [k,v] of Object.entries(data)){buf[k]=ctx.createBuffer(1,v.length,ctx.sampleRate);buf[k].getChannelData(0).set(v)}
+  const gain=(v,to)=>{const n=ctx.createGain();n.gain.value=v;n.connect(to);return n};
+  const limit=ctx.createDynamicsCompressor();limit.threshold.value=-9;limit.knee.value=8;limit.ratio.value=12;limit.attack.value=.004;limit.release.value=.18;limit.connect(ctx.destination);
+  x.master=gain(0,limit);x.air=gain(1,x.master);x.cover=ctx.createBiquadFilter();x.cover.type='lowpass';x.cover.frequency.value=18000;x.cover.Q.value=.3;x.cover.connect(x.air);
+  const loop=(b,rate,offset,to)=>{const n=ctx.createBufferSource();n.buffer=b;n.loop=true;n.playbackRate.value=rate;n.connect(to);n.start(0,offset%b.duration)};
+  Object.entries(LAYERS).forEach(([k,[type,hz,q,rate,above]],i)=>{const f=ctx.createBiquadFilter();f.type=type;f.frequency.value=Math.min(hz,ctx.sampleRate*.42);f.Q.value=q;x.filter[k]=f;x.gain[k]=gain(0,above?x.cover:x.master);f.connect(x.gain[k]);loop(buf.noise,rate,i*.61,f)});
+  for(const k of ['drops','brook']){x.gain[k]=gain(0,x.cover);loop(buf[k],1,0,x.gain[k])}
+  return x}
+ function apply(x,m,glide){const t=x.ctx.currentTime,go=(p,v)=>glide?p.setTargetAtTime(v,t,glide):p.setValueAtTime(v,t);
+  for(const k in x.gain)go(x.gain[k].gain,m[k]);go(x.filter.wind.frequency,m.windHz);go(x.cover.frequency,Math.min(m.airHz,x.ctx.sampleRate*.45));go(x.air.gain,m.air)}
+ function shot(x,name,strength=1,rate=1){if(x.voices>=8||!x.buf[name])return false;const n=x.ctx.createBufferSource(),v=x.ctx.createGain();n.buffer=x.buf[name];n.playbackRate.value=rate;v.gain.value=strength;n.connect(v);v.connect(x.master);x.voices++;n.onended=()=>{x.voices--;n.disconnect();v.disconnect()};n.start();return true}
+ function chime(x,notes){const t=x.ctx.currentTime;notes.forEach((f,i)=>{const o=x.ctx.createOscillator(),v=x.ctx.createGain(),a=t+i*.11;o.frequency.value=f;v.gain.setValueAtTime(0,a);v.gain.linearRampToValueAtTime(.16,a+.012);v.gain.exponentialRampToValueAtTime(.0001,a+.85);o.connect(v);v.connect(x.master);x.voices++;o.onended=()=>{x.voices--;o.disconnect();v.disconnect()};o.start(a);o.stop(a+.9)});return true}
+ const audible=()=>!!g&&wanted&&g.ctx.state==='running'&&volume>0&&!document.hidden;
+ const raise=()=>{if(g)g.master.gain.setTargetAtTime(volume*volume*1.15,g.ctx.currentTime,.12)};
+ // iOS meldet nach Anruf oder App-Wechsel „interrupted": still weiterlaufen, bei der nächsten Berührung erneut versuchen.
+ const wake=()=>{if(!g||!wanted||document.hidden||g.ctx.state==='running')return;try{g.ctx.resume()?.catch?.(()=>{})}catch{}};
+ function enable(){if(fault)return false;try{if(!g){g=build(new Context({latencyHint:'balanced'}))}wanted=true;clearTimeout(muted);wake();raise();lastSync=0;wasUnder=null;return true}catch(e){fault='AUDIO_INIT';wanted=false;lastError=String(e);return false}}
+ function disable(){wanted=false;if(!g)return;g.master.gain.cancelScheduledValues(g.ctx.currentTime);g.master.gain.setTargetAtTime(0,g.ctx.currentTime,.03);clearTimeout(muted);muted=setTimeout(()=>{if(!wanted&&g)g.ctx.suspend?.()?.catch?.(()=>{})},220)}
+ function setVolume(v){if(!(v>=0&&v<=1))return false;volume=v;if(wanted)raise();return true}
+ function sync(now,o){if(!g||!wanted||now-lastSync<50)return;const dt=Math.min(.5,(now-lastSync)/1000);lastSync=now;if(g.ctx.state!=='running')return;apply(g,soundMix(o),.09);
+  if(!o.playing)return;const u=o.under>.5;if(wasUnder!==null&&u!==wasUnder)shot(g,'splash',.9,u?.86:1.12);wasUnder=u;
+  if(u){breath-=dt*(1+.6*clamp(o.speed/2.6,0,1));if(breath<=0){shot(g,'exhale',.55,.9+.25*Math.random());breath=4.4+1.2*Math.random()}}else breath=1.6}
+ const play=(name,...a)=>audible()?name==='chime'?chime(g,...a):shot(g,name,...a):false;
+ document.addEventListener('visibilitychange',()=>{if(!g||!wanted)return;if(document.hidden)g.ctx.suspend?.()?.catch?.(()=>{});else wake()});
+ for(const e of ['pointerup','keydown','touchend'])document.addEventListener(e,wake,true);
+ // Dieselbe Klangkette ohne Lautsprecher rechnen: so lässt sich der Ton prüfen, auch in Browsern ohne Tonausgabe.
+ async function render(seconds,o,event){if(typeof Offline!=='function')return null;const ctx=new Offline(1,Math.floor(44100*clamp(seconds,.1,6)),44100),x=build(ctx);x.master.gain.value=1;apply(x,soundMix({wave:0,wind:0,rain:0,flow:0,foam:0,lap:.7,gust:.5,under:0,speed:0,playing:true,...o}),0);if(event)event==='chime'?chime(x,[523.25,783.99]):shot(x,event);return(await ctx.startRendering()).getChannelData(0)}
+ return Object.freeze({enable,disable,setVolume,sync,play,render,state:()=>({wanted,fault,volume,context:g?g.ctx.state:'none',voices:g?g.voices:0,audible:audible()})});
+}
+const sound=createWaterSound(window.AudioContext||window.webkitAudioContext,window.OfflineAudioContext||window.webkitOfflineAudioContext);
+function soundScene(now){
+ const eye=camera().eye,h=waterHeight(eye[0],eye[2],s.t),v=(h-waterHeight(eye[0],eye[2],Math.max(0,s.t-.05)))/.05,T=now*.001;
+ return{playing:s.playing&&!gameInputBlocked(),wave:s.wave,wind:s.wind,rain:s.rain,flow:s.flow,foam:s.foam,under:s.explore?clamp((h-eye[1])/.3,0,1):0,speed:Math.hypot(...s.velocity),lap:clamp(.5+.5*v/(.10+.9*s.wave),0,1),gust:clamp(.5+.3*Math.sin(T*.23)+.2*Math.sin(T*.61+1.3),0,1)}
+}
+/* Gerätetest: ein Knopf, vier Szenen, ein kurzer Text zum Weitergeben. Gemessen werden die Abstände der wirklich gezeigten
+   Bilder, dazu Shader, Puffer, Bildinhalt und die Rückkehr nach einem Verlust der Grafik. Der Text enthält Messwerte und
+   Bildschirmmaße, aber weder Gerätenamen noch Kennungen. Danach steht alles wieder wie vorher. */
+const DEVICE_RUNS=[['Brise','breeze','cinema'],['Regen','rain','surface'],['Sturm','storm','bird'],['Tauchgang','breeze',null]];
+// Rang des Quantils in ganzen Zahlen: ceil(0,95 · n) läge durch Rundung manchmal einen Rang zu hoch.
+const quantile=(sorted,percent)=>sorted[Math.max(0,Math.ceil(percent*sorted.length/100)-1)];
+function rateRun(q){if(q.count>4&&q.median>50)return'zu langsam';if(q.count<30)return'zu wenige Bilder';if(q.p95<=20&&q.over50*100<=q.count)return'flüssig';if(q.p95<=35&&q.over50*50<=q.count)return'gut spielbar';return'ruckelt'}
+const deviceTest={running:false,cancelled:false,last:null};
+const keepState=o=>{const m=Object.keys(o).map(k=>[k,ArrayBuffer.isView(o[k])?o[k].slice():o[k]]);return()=>{for(const [k,v] of m){if(ArrayBuffer.isView(v)&&o[k]?.length===v.length)o[k].set(v);else o[k]=v}}};
+function distinctColours(){const c=document.createElement('canvas');c.width=48;c.height=32;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(gl&&r&&!forced2D?canvas:fallbackCanvas,0,0,48,32);const d=x.getImageData(0,0,48,32).data,set=new Set();for(let i=0;i<d.length;i+=4)set.add((d[i]>>3)<<10|(d[i+1]>>3)<<5|d[i+2]>>3);return set.size}
+const booting=()=>!!r?.cold||!r&&!ctx2d&&!wasContextLost;
+async function runDeviceTest({settle=1500,measure=8000,context=true}={}){
+ if(deviceTest.running)return null;
+ if(s.explore){say('Gerätetest: erst zurück ins Studio');return null}
+ if(diag417.recording||horizon423.active){say('Es läuft schon eine Messung');return null}
+ const T=deviceTest;T.running=true;T.cancelled=false;
+ if(booting()){say('Die Grafik startet noch: der Test beginnt gleich');for(let i=0;booting()&&i<600;i++)await new Promise(ok=>setTimeout(ok,50))}
+ if(s.explore||booting()){T.running=false;say('Gerätetest gerade nicht möglich');return null}
+ const was=structuredClone(s),restore=[keepState(shallowFlow),keepState(localRipples)],hits=structuredClone(impacts),tracers=structuredClone(lab.tracers);
+ const stop=()=>T.cancelled||document.hidden,pause=ms=>new Promise(ok=>{const t0=performance.now(),f=()=>stop()||performance.now()-t0>=ms?ok():setTimeout(f,30);f()});
+ const step=(t,i)=>{$('deviceStep').textContent=t;$('deviceBar').style.width=Math.round(100*i/(DEVICE_RUNS.length+(context?1:0)))+'%'};
+ const keys=e=>{if(e.key==='Escape'){T.cancelled=true}else if(e.key==='Tab'||$('deviceCard').contains(e.target)&&['Enter',' '].includes(e.key))return;e.preventDefault();e.stopImmediatePropagation()};
+ window.addEventListener('keydown',keys,true);panel(false);$('deviceCard').hidden=$('deviceShield').hidden=false;$('deviceCancel').focus();
+ const runs=[];let lostMs=null,contextNote='',caps={};
+ try{
+  for(const [i,[name,scene,view]] of DEVICE_RUNS.entries()){
+   if(stop())break;step((i+1)+' von '+DEVICE_RUNS.length+' · '+name,i);
+   Object.assign(s,presets[scene]);s.scene=scene;skyDirty=true;if(view){Object.assign(s,cameras[view]);s.camera=view}else enterWater();
+   qualityGov.reset();if(!s.playing)setPlaying(true);updateNumbers();await pause(settle);if(stop())break;
+   const gaps=[];let colours=0;
+   await new Promise(ok=>{let last=0;const t0=performance.now(),f=now=>{if(last)gaps.push(now-last);last=now;if(stop()||performance.now()-t0>=measure&&gaps.length>2){colours=distinctColours();ok();return}requestAnimationFrame(f)};requestAnimationFrame(f)});
+   if(stop())break;const q=[...gaps].sort((a,b)=>a-b),t=gl&&r&&!forced2D?r.scene:fallbackCanvas;
+   const run={name,count:q.length,median:quantile(q,50),p95:quantile(q,95),max:q[q.length-1],over50:q.filter(v=>v>50).length,size:[t.width,t.height],scale:s.qualityScale,colours};run.rating=rateRun(run);runs.push(run);
+  }
+  if(!stop())caps=diagCaps417();
+  const ext=context&&!stop()&&gl&&r&&!forced2D?gl.getExtension('WEBGL_lose_context'):null;
+  if(ext){step('Grafik neu starten',DEVICE_RUNS.length);if(s.explore)leaveWater();const heard=(e,ms)=>new Promise(ok=>{const t=setTimeout(()=>ok(false),ms);canvas.addEventListener(e,()=>{clearTimeout(t);setTimeout(()=>ok(true),0)},{once:true})});
+   const t0=performance.now(),lost=heard('webglcontextlost',3000);ext.loseContext();
+   if(await lost){await new Promise(ok=>setTimeout(ok,300));const back=heard('webglcontextrestored',8000);ext.restoreContext();if(await back&&gl&&r){lastDraw=0;await new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok)));lostMs=performance.now()-t0-300}else contextNote='nein, bitte die Seite neu laden'}else contextNote='nicht prüfbar'}
+  else if(context)contextNote=forced2D||!gl?'entfällt in 2D':'nicht prüfbar';
+ }catch(e){lastError=String(e);console.error(e);contextNote=contextNote||'Abbruch durch Fehler'}
+ finally{
+  if(s.explore)leaveWater();window.removeEventListener('keydown',keys,true);$('deviceCard').hidden=$('deviceShield').hidden=true;
+  for(const k of Object.keys(s))if(!(k in was))delete s[k];Object.assign(s,was);for(const f of restore)f();impacts.forEach((v,i)=>v.splice(0,v.length,...hits[i]));lab.tracers=tracers;lastRippleUpload=lastShallowUpload=-1;skyDirty=true;lastDraw=0;
+  setPlaying(was.playing);qualityGov.reset();resize();updateNumbers();updateShallowMetrics();$('time').textContent=timeText(s.t);T.running=false;
+ }
+ if(runs.length<DEVICE_RUNS.length){say(document.hidden?'Gerätetest abgebrochen: Fenster war verdeckt':'Gerätetest abgebrochen');panel(true);return null}
+ const report={version:APP_VERSION,runs,caps:{linked:caps.programsLinked,framebuffer:caps.framebufferComplete,glError:caps.glError},contextMs:lostMs,contextNote,renderer:caps.renderer,software:softGPU};
+ report.text=deviceReportText(report);T.last=report;$('deviceText').value=report.text;$('deviceResult').hidden=false;panel(true);$('settings-tab-quality').click();$('deviceResult').scrollIntoView({block:'nearest'});say('Gerätetest fertig');return report;
+}
+function deviceReportText(o){
+ const n=(v,k=1)=>v.toFixed(k).replace('.',','),worst=o.runs.map(q=>q.rating),slow=worst.some(v=>v==='ruckelt'||v==='zu langsam'),all=worst.every(v=>v==='flüssig');
+ const blank=o.runs.filter(q=>q.colours<12).map(q=>q.name),errors=[];if(o.renderer==='webgl2'){if(!o.caps.linked)errors.push('Shader');if(!o.caps.framebuffer)errors.push('Bildpuffer');if(o.caps.glError)errors.push('WebGL-Fehler '+o.caps.glError)}if(blank.length)errors.push('fast leeres Bild bei '+blank.join(', '));
+ return ['NIGIN Wasserwelt '+o.version+' · Gerätetest','Gerät und Browser: (bitte ergänzen)','Anzeige: '+innerWidth+' × '+innerHeight+' Punkte, Dichte '+n(devicePixelRatio||1)+', '+(coarsePointer()?'Touch':'Maus'),
+  'Grafik: '+(o.renderer==='webgl2'?'WebGL2':'2D-Ersatz')+(o.software?' ohne schnelle Grafikkarte':'')+', Stufe '+({auto:'Auto',high:'Hoch',ultra:'Ultra',eco:'Eco'}[s.quality]),'',
+  'Zeit je Bild, Mitte / 95 % / längstes:',
+  ...o.runs.map(q=>q.name+': '+q.rating+', '+n(q.median)+' / '+n(q.p95)+' / '+n(q.max,0)+' ms, '+q.over50+' von '+q.count+' über 50 ms, '+q.size.join(' × ')),'',
+  'Fehler: '+(errors.join('; ')||'keine'),'Grafik nach Unterbrechung zurück: '+(o.contextMs!==null?'ja, nach '+n(o.contextMs/1000)+' s':o.contextNote||'nicht geprüft'),
+  'Vorschlag: '+(errors.length?'bitte ein Bildschirmfoto mitschicken':slow?'Grafik auf Eco stellen':all?'läuft rund, Hoch ist einen Versuch wert':'Auto beibehalten')].join('\n');
+}
+function setupDeviceTest(){
+ $('deviceRun').addEventListener('click',()=>runDeviceTest());$('deviceCancel').addEventListener('click',()=>{deviceTest.cancelled=true});
+ $('deviceCopy').addEventListener('click',async()=>{const t=$('deviceText');let ok=false;try{await navigator.clipboard.writeText(t.value);ok=true}catch{t.focus();t.select();try{ok=document.execCommand('copy')}catch{}}say(ok?'Text kopiert':'Text ist markiert: bitte von Hand kopieren')});
+}
+let soundOn=false,soundAt=0;
+function setSound(on,quiet){
+ const ok=on?sound.enable():(sound.disable(),false);$('soundOn').checked=ok;$('soundToggle').setAttribute('aria-pressed',String(ok));$('soundToggle').classList.toggle('on',ok);
+ soundOn=ok;if(ok)setTimeout(()=>sound.play('drop',1),60);
+ if(!quiet)say(on&&!ok?'Dieser Browser kann hier keinen Ton ausgeben':ok?(s.playing?'Ton an':'Ton an: Wellen und Wind hörst du ab Play'):'Ton aus');return ok
+}
+function setupSound(){
+ if(sound.state().fault){$('soundToggle').hidden=true;$('soundOn').disabled=$('soundVol').disabled=true;return}
+ $('soundToggle').addEventListener('click',()=>setSound(!soundOn));$('soundOn').addEventListener('change',e=>setSound(e.target.checked));
+ $('soundVol').addEventListener('input',e=>{const v=Number(e.target.value);$('soundVolVal').textContent=v+' %';sound.setVolume(v/100)});$('soundVol').addEventListener('change',()=>sound.play('drop',1));
+ document.addEventListener('keydown',e=>{if(e.code!=='KeyT'||e.repeat||e.ctrlKey||e.metaKey||e.altKey||gameInputBlocked()||['INPUT','TEXTAREA','SELECT'].includes(e.target?.tagName))return;setSound(!soundOn)});
+}
 function setupControls(){
  const app=$('app'),strip=$('tapeStrip');
  for(let a=-180;a<=900;a+=45){const i=document.createElement('i'),k=((a/45)%8+8)%8;i.textContent=['N','NO','O','SO','S','SW','W','NW'][k];if(!k)i.className='n';i.style.left=((a+180)*1.4)+'px';strip.appendChild(i)}
@@ -2847,12 +3071,16 @@ function setupControls(){
  pct('lookX',v=>ctl.x=v);pct('lookY',v=>ctl.y=v);pct('ctlSize',v=>app.style.setProperty('--ctl',v));
  $('invertY').addEventListener('change',e=>ctl.invY=e.target.checked);$('invertX').addEventListener('change',e=>ctl.invX=e.target.checked);
  $('latchKeys').addEventListener('change',e=>{ctl.latch=e.target.checked;touchResetHooks.up?.();touchResetHooks.down?.()});
+ for(const b of document.querySelectorAll('[data-dead]'))b.addEventListener('click',()=>{ctl.dead=b.dataset.dead;markActive('dead',ctl.dead);resetActiveControls()});markActive('dead',ctl.dead);
+ $('bigText').addEventListener('change',e=>{app.classList.toggle('big',e.target.checked);syncWindowManager()});
  $('swapSides').addEventListener('change',e=>app.classList.toggle('swap',e.target.checked));
  $('mouseLook').addEventListener('click',()=>mouseLook(!ctl.mouse));
  document.addEventListener('pointerlockchange',()=>{ctl.mouse=!!document.pointerLockElement;$('mouseLook').setAttribute('aria-pressed',String(ctl.mouse));say(ctl.mouse?'Maus eingefangen: Esc oder M gibt sie frei':'Maus wieder frei')});
  document.addEventListener('mousemove',e=>{if(!ctl.mouse||!s.explore||gameInputBlocked())return;lookBy(e.movementX*.0026,e.movementY*.0022)});
 }
-setupWindowManager();setWindow('gpu',false);setup();initSwimmingUI();setupControls();setupSaveUI();setupLabUI();try{if(!initGL())startFallback();else $('gpuStatus').textContent='WEBGL2 · BEREIT'}catch(e){console.error(e);lastError=String(e);startFallback();}
+setupWindowManager();setWindow('gpu',false);setup();initSwimmingUI();setupControls();setupSound();setupDeviceTest();setupSaveUI();setupLabUI();/* Erst die Oberfläche zeichnen lassen, dann die Grafik starten: sonst wartet das erste sichtbare Bild auf die Shader. */
+$('gpuStatus').textContent='GRAFIK WIRD VORBEREITET';canvas.classList.add('wait');
+requestAnimationFrame(()=>setTimeout(bootRenderer,0));
 /* R4.17 independent numerical checks. Tested solely on fresh NiginShallowFlow instances. */
 let hydroQaLatest=null;
 const HYDRO_QA_SOURCE='7167db1780799a63e78e9392af2999ddb6d9578b9fbb6c0b24cb2ac428bac9e0';
@@ -3934,6 +4162,8 @@ $('horizonExport423').addEventListener('click',horizonExport423);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&horizon423.active)horizonFinish423('hidden')});
 
 window.NiginWaterStudio=Object.freeze({
+  sound:Object.freeze({set:on=>setSound(!!on,true),state:sound.state,setVolume:sound.setVolume,render:sound.render,mix:soundMix,bubbleHz}),
+  deviceTest:runDeviceTest,radialDead,quantile,
   compareHorizonABA427,compareHorizonPair427,validateHorizonObservation427,getHorizonTriplet427:()=>horizonTripletResult427?structuredClone(horizonTripletResult427):{status:'NOT_TESTED',reason:'NO_ABA'},exportHorizonTriplet427:horizonTripletExport427,
   setHorizonProbe425,getHorizonProbe425:()=>horizonProbe425,horizonPairCompare425,horizonPairCompare426:compareHorizonPair426,horizonValidate426:validateHorizonObservation426,exportHorizonPair425:horizonExportPair425,
   getHorizonPair425:horizonPairResult425,startHorizonScan425:horizonStart423,

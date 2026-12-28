@@ -15,7 +15,7 @@ PAGES = "https://marcohost33-maker.github.io/nigin-wasserwelt/"
 class Page(HTMLParser):
     def __init__(self, text):
         super().__init__(convert_charrefs=True)
-        self.csp, self.links, self.loads, self.blocks, self.open = [], [], [], [], None
+        self.csp, self.links, self.loads, self.blocks, self.code, self.open = [], [], [], [], [], None
         self.feed(text); self.close()
 
     def handle_starttag(self, tag, attrs):
@@ -26,6 +26,10 @@ class Page(HTMLParser):
             self.links.append(a["href"])
         if a.get("src") or (tag == "link" and a.get("href")):
             self.loads.append(a.get("src") or a["href"])
+        # Programmtext ausserhalb der gehashten Bloecke: on...-Attribute, javascript:-Ziele, eingebettete Seiten, Weiterleitungen
+        self.code += [f"{tag} {k}" for k, v in attrs if k.startswith("on") or k == "srcdoc" or (v or "").strip().lower().startswith("javascript:")]
+        if tag == "meta" and (a.get("http-equiv") or "").lower() == "refresh" or tag == "base":
+            self.code.append(tag)
         if tag in ("script", "style"):
             self.open = [tag, ""]
 
@@ -62,6 +66,14 @@ def check(root):
         rules = {p.split()[0]: p.split()[1:] for p in page.csp[0].split(";") if p.strip()}
         if rules.get("default-src") != ["'none'"] or rules.get("connect-src", ["'none'"]) != ["'none'"]:
             bad.append(f"{n}: CSP erlaubt Netzwerkzugriff")
+        loose = sorted({w for k, v in rules.items() for w in v if w != "'none'" and not (k in ("script-src", "style-src") and re.fullmatch(r"'sha256-[A-Za-z0-9+/]{43}='", w))})
+        if loose:
+            bad.append(f"{n}: CSP erlaubt mehr als eigene, gehashte Bloecke: {', '.join(loose)}")
+        if not {"base-uri", "form-action"} <= set(rules):
+            bad.append(f"{n}: CSP laesst base-uri oder form-action offen (default-src gilt dafuer nicht)")
+        if page.open:
+            bad.append(f"{n}: <{page.open[0]}> ist nicht geschlossen")
+        bad += [f"{n}: Programmtext ausserhalb der Bloecke: {c}" for c in page.code]
         for tag in ("script", "style"):
             want = ["'sha256-" + base64.b64encode(hashlib.sha256(b.replace("\r\n", "\n").encode()).digest()).decode() + "'" for k, b in page.blocks if k == tag]
             if sorted(want) != sorted(rules.get(tag + "-src", [])):
@@ -100,6 +112,11 @@ def selftest():
         "Alte Version im Info-Text": (new, lambda t: re.sub(r"(<span>Version</span><strong>)[\d.]+", r"\g<1>4.27.1", t), "zeigt im Spiel"),
         "Stil ohne neuen CSP-Hash": ("index.html", lambda t: t.replace("max-width:620px", "max-width:621px"), "CSP-Hash"),
         "Netzwerk erlaubt": ("index.html", lambda t: t.replace("default-src 'none'", "default-src *"), "Netzwerkzugriff"),
+        "Inline-Code erlaubt": ("index.html", lambda t: t.replace("style-src ", "style-src 'unsafe-inline' "), "mehr als eigene"),
+        "Bilder von ueberall erlaubt": (new, lambda t: t.replace("img-src 'none'", "img-src https:", 1), "mehr als eigene"),
+        "Formularziel offen": ("index.html", lambda t: t.replace("; form-action 'none'", ""), "form-action offen"),
+        "Code in einem Attribut": ("index.html", lambda t: t.replace("<main>", '<main onclick="x()">'), "Programmtext"),
+        "Eingebettete Seite": ("index.html", lambda t: t.replace("<main>", '<main><iframe srcdoc="x"></iframe>'), "Programmtext"),
         "Bild nachgeladen": ("index.html", lambda t: t.replace("<main>", '<main><img src="https://example.org/a.png">'), "laedt"),
         "Startseite auf alter Fassung": ("index.html", lambda t: t.replace(new, names[0], 1), "index.html: Spielen"),
         "README mit alter Version": ("README.md", lambda t: t.replace("Version ", "Version 0", 1), "README.md: Link"),

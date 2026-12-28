@@ -16,6 +16,13 @@
 //   O2  Die Schliessen-Knoepfe verdecken keinen Live-Messwert
 //   O3  Kein Bedienfeld verdeckt ein anderes oder dessen Text, keine Beschriftung laeuft aus ihrem Feld (Start, Tauchgang, Einstellungen)
 //   C1  Blick-Empfindlichkeit, vertauschte Achsen und einrastende Tasten wirken wie eingestellt und stehen nicht im Spielstand
+//   B1  Die Bedienoberflaeche steht, bevor die Grafik startet
+//   D1  Ruhezone: Kleines Zittern am Joystick bewegt nichts, voller Ausschlag bleibt voll, die Stufen wirken
+//   F1  Nach Neuladen und Zurueck zeigen alle Regler das, was das Spiel wirklich verwendet
+//   H1  Verliert das Fenster den Fokus, enden alle gehaltenen Eingaben
+//   K1  Klang: aus bis zum Klick, folgt Wetter und Tauchtiefe, bleibt ohne Uebersteuern, verstummt bei Pause
+//   T1  Der Geraetetest laeuft durch, nennt alle Messwerte und stellt danach alles wieder her, auch nach dem Verlust der Grafik
+//   V1  Der Vollbildknopf erscheint nur, wo Vollbild moeglich ist
 //   G1  Jede Qualitaetsstufe zeichnet ohne WebGL-Fehler, in Bildschirmaufloesung und mit fertigem Bergpanorama
 //
 // ALLE=1 als Umgebungsvariable zeigt bei O3 alle Befunde statt der ersten zwei.
@@ -123,8 +130,10 @@ async function inputs() {
     }
     let half = "";
     if (kind === "joy") for (const frameMs of [1000 / 60, 250]) {
+      // Seit 5.1.0 beginnt der Weg des Joysticks erst hinter der Ruhezone (Standard 12 %), davor zaehlte der rohe Ausschlag.
+      const share = await page.evaluate(() => window.NiginWaterStudio.radialDead?.(.5, 0, .12)[0] ?? .5);
       const full = await steps(kind, frameMs, [[300, "down"], [1300, "up"]], 1300 + settle(frameMs)), part = await steps(kind, frameMs, [[300, "down"], [1300, "up"]], 1300 + settle(frameMs), .5);
-      if (Math.abs(part / full - .5) > .03) bad++;
+      if (Math.abs(part / full - share) > .03) bad++;
       half += ` ${(part / full).toFixed(2)}`;
     }
     report(id, !bad, `${name}: ${n} Lagen, ${bad} daneben; groesste Abweichung ${worst.off.toFixed(1)} Schritte (${worst.held} ms, Bildabstand ${worst.frameMs.toFixed(0)} ms: ${worst.got.toFixed(1)} statt ${worst.want.toFixed(1)})${half && "; halber Ausschlag:" + half}`);
@@ -345,17 +354,20 @@ async function stats() {
 // ---------------------------------------------------------------- O: Ueberdeckungen
 async function layout() {
   const bad = []; let seen = 0;
-  const sizes = [[1280, 800], [1024, 768], [1100, 700], [860, 640], [820, 1180, 1], [390, 844, 1], [360, 740, 1], [320, 568, 1], [740, 360, 1], [640, 360, 1], [568, 320, 1], [360, 240, 1]];
+  const states = ["Start", "Start+Einstellungen", "Tauchgang", "Tauchgang+Einstellungen", "Start+Einstellungen+gross", "Tauchgang+gross"];
+  const sizes = [[1280, 800], [1024, 768], [1100, 700], [860, 640], [820, 1180, 1], [390, 844, 1], [360, 740, 1], [320, 568, 1], [740, 360, 1], [640, 360, 1], [568, 320, 1], [360, 240, 1],
+    [1280, 600], [1000, 520], [900, 560], [480, 560, 1]];   // niedrige Desktopfenster und schmale Hochformate dazwischen
   // Jede Groesse auch mit einer breiten Schrift: Die Systemschrift ist je Geraet verschieden (bypassCSP nur, um sie hier zu erzwingen).
   const one = async ([width, height, touch, font]) => {
     const { browser, page, errors } = await open({ width, height }, false, { flat: true, hasTouch: !!touch, bypassCSP: !!font });
     if (font) await page.addStyleTag({ content: `*{font-family:${font}!important}` });
-    for (const state of ["Start", "Start+Einstellungen", "Tauchgang", "Tauchgang+Einstellungen"]) {
+    for (const state of states) {
       const r = await page.evaluate(async ([state, touch]) => {
         const A = window.NiginWaterStudio, $ = id => document.getElementById(id);
         if (!$("sidebar").classList.contains("closed")) $("hidePanel").click();
+        const big = $("bigText"); if (big && big.checked !== state.endsWith("gross")) big.click();
         if (state.startsWith("Tauchgang")) { A.enterDive(); A.pause(); if (touch) A.toggleWindow("joystick", true); }
-        if (state.endsWith("Einstellungen")) $("togglePanel").click();
+        if (state.includes("Einstellungen")) $("togglePanel").click();
         // Laengste Texte, die das Spiel in diese Felder schreibt
         $("statFPS").textContent = "144 FPS"; $("time").textContent = "168:00:00"; $("depthNumber").textContent = "12,8"; $("oxygenValue").textContent = "100 %";
         $("heading").textContent = "NW 315°"; $("targetDistance").textContent = "AURORA · 48 m · 11 m tiefer";
@@ -388,7 +400,7 @@ async function layout() {
         const fields = [...document.querySelectorAll(".controls,#diveHUD,#swimCompass,#joy,#swimActions,#startDive,.quick-scenes,.now,.logo,#hero h1,#gameCrosshair")].filter(shown);
         for (const a of fields) for (const b of fields) if (fields.indexOf(a) < fields.indexOf(b) && !a.contains(b) && !b.contains(a) && hit(a.getBoundingClientRect(), b.getBoundingClientRect())) out.push(`${name(a)} ueberlappt ${name(b)}`);
         const n = texts.length + controls.length + fields.length;
-        if (state === "Tauchgang+Einstellungen") { $("hidePanel").click(); A.leaveDive(); A.pause(); }
+        if (state === "Tauchgang+Einstellungen" || state === "Tauchgang+gross") { if (!$("sidebar").classList.contains("closed")) $("hidePanel").click(); A.leaveDive(); A.pause(); }
         return { n, out: [...new Set(out)] };
       }, [state, touch]);
       seen += r.n;
@@ -399,7 +411,7 @@ async function layout() {
   };
   const runs = sizes.flatMap(([w, h, touch]) => [[w, h, touch], [w, h, touch, '"DejaVu Sans",Verdana']]);
   for (let i = 0; i < runs.length; i += 3) await Promise.all(runs.slice(i, i + 3).map(one));
-  report("O3", seen > 400 && !bad.length, `${seen} Texte und Bedienelemente in ${sizes.length} Fenstergroessen, 4 Zustaenden und 2 Schriften${bad.length ? `; ${bad.length} Befunde, z. B. ` + bad.slice(0, process.env.ALLE ? 99 : 2).join(" | ") : ", nichts verdeckt"}`);
+  report("O3", seen > 400 && !bad.length, `${seen} Texte und Bedienelemente in ${sizes.length} Fenstergroessen, ${states.length} Zustaenden und 2 Schriften${bad.length ? `; ${bad.length} Befunde, z. B. ` + bad.slice(0, process.env.ALLE ? 99 : 2).join(" | ") : ", nichts verdeckt"}`);
 }
 
 // ---------------------------------------------------------------- C: Einstellungen der Steuerung
@@ -462,9 +474,147 @@ async function renderer() {
   await browser.close();
 }
 
+// ---------------------------------------------------------------- B, F, V: Start, Formularwerte, Vollbild
+async function boot() {
+  const browser = await launch(), page = await (await browser.newContext({ viewport: { width: 480, height: 320 } })).newPage(), errors = [];
+  page.on("pageerror", e => errors.push(String(e)));
+  // Reihenfolge statt Stoppuhr: Was stand schon, als das Spiel zum ersten Mal WebGL2 verlangt?
+  await page.addInitScript(`(() => { const get = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (kind, ...rest) { if (kind === "webgl2") window.__first ??= { api: !!window.NiginWaterStudio, state: document.readyState }; return get.call(this, kind, ...rest); }; })();`);
+  await page.goto(pathToFileURL(resolve(file)).href);
+  await page.waitForFunction(() => !!window.NiginWaterStudio && !!window.__first, null, { polling: 50 });
+  const first = await page.evaluate(() => window.__first);
+  report("B1", first.api && !errors.length, `beim ersten Griff zur Grafik war die Oberflaeche ${first.api ? "fertig" : "noch nicht fertig"} (${first.state})${errors.length ? "; " + errors[0] : ""}`);
+  await browser.close();
+}
+
+async function fields() {
+  const { browser, page, errors } = await open({ width: 900, height: 600 }, false, { flat: true }), bad = [];
+  const unmarked = await page.evaluate(() => [...document.querySelectorAll("#app input, #app select, #app textarea")].filter(e => e.autocomplete !== "off").map(e => e.id));
+  if (unmarked.length) bad.push(`${unmarked.length} Felder merkt sich der Browser, z. B. ${unmarked.slice(0, 3).join(", ")}`);
+  const read = () => page.evaluate(() => { const x = JSON.parse(window.NiginWaterStudio.exportSave()).state; return ["wave", "wind", "rain", "clarity"].filter(k => Math.abs(document.getElementById(k).value / 100 - x[k]) > .011); });
+  const spoil = () => page.evaluate(() => { for (const [k, v] of [["wave", 88], ["wind", 77], ["rain", 66], ["clarity", 11]]) { const e = document.getElementById(k); e.value = v; e.dispatchEvent(new Event("input", { bubbles: true })); } });
+  const ready = () => page.waitForFunction(() => !!window.NiginWaterStudio, null, { polling: 50 });
+  await spoil(); await page.reload(); await ready(); await page.waitForTimeout(300); const a = await read(); if (a.length) bad.push("nach Neuladen falsch: " + a.join(", "));
+  await spoil(); await page.goto("about:blank"); await page.goBack(); await ready(); await page.waitForTimeout(300); const b = await read(); if (b.length) bad.push("nach Zurueck falsch: " + b.join(", "));
+  report("F1", !bad.length && !errors.length, bad.join("; ") || errors[0] || "Regler und Spiel stimmen nach Neuladen und Zurueck ueberein");
+  await browser.close();
+}
+
+async function fullscreen() {
+  const seen = [];
+  for (const able of [true, false]) {
+    const browser = await launch(true), page = await (await browser.newContext({ viewport: { width: 844, height: 390 } })).newPage();
+    await page.addInitScript(FLAT + `Object.defineProperty(Document.prototype, "fullscreenEnabled", { configurable: true, get: () => ${able} });` + (able ? "Element.prototype.requestFullscreen ??= async () => {};" : "Element.prototype.requestFullscreen = undefined;"));
+    await page.goto(pathToFileURL(resolve(file)).href); await page.waitForFunction(() => !!window.NiginWaterStudio, null, { polling: 50 });
+    await page.click("#windowToggle");
+    seen.push(await page.evaluate(() => { const on = e => !!e && getComputedStyle(e).display !== "none"; return [on(document.getElementById("fullscreen")), on(document.getElementById("win-row-fullscreen"))].join(); }));
+    await browser.close();
+  }
+  report("V1", seen.join("|") === "true,true|false,false", `Knopf und Menuezeile mit Vollbild: ${seen[0]}, ohne: ${seen[1]}`);
+}
+
+// ---------------------------------------------------------------- D, H: Ruhezone und Fensterwechsel
+async function rest() {
+  const { browser, page, errors } = await open({ width: 320, height: 240 }, true);
+  const r = await page.evaluate(() => {
+    const A = window.NiginWaterStudio, v = window.__v, joy = document.getElementById("joy"), out = {};
+    A.toggleWindow("joystick", true); joy.setPointerCapture = () => {};
+    // Weg nach rechts nach einer Sekunde Halten; blur: Nach 200 ms verliert das Fenster den Fokus.
+    const go = (tilt, blur, kind = "joy") => {
+      A.pause(); A.enterDive(); A.pause(); const save = JSON.parse(A.exportSave());
+      Object.assign(save.state, { explore: true, player: [0, -4.1, 0], yaw: 0, flow: 0, wave: 0, wind: 0, rain: 0, oxygen: 100, t: 10 }); A.importSave(save); document.activeElement?.blur();
+      const q = joy.getBoundingClientRect(), at = { pointerId: 7, button: 0, clientX: q.left + q.width / 2 + q.width * .35 * tilt, clientY: q.top + q.height / 2 }, start = v.now() + 1000;
+      v.to(start); A.play(); v.frame(start + 10);
+      if (tilt) kind === "joy" ? v.fire(joy, "pointerdown", at, start + 20) : v.fire(document.body, "keydown", { code: "KeyD" }, start + 20);
+      for (let t = 30; t <= 1000; t += 16) { if (blur && t > 220) { window.dispatchEvent(new Event("blur")); blur = false; } v.frame(start + t); }
+      const x = A.getSwim().position[0]; v.fire(joy, "pointerup", at, start + 1010); v.fire(document.body, "keyup", { code: "KeyD" }, start + 1010); A.pause(); return x;
+    };
+    const idle = go(0), full = go(1) - idle;
+    out.normal = [.05, .10, .2, 1].map(t => (go(t) - idle) / full);
+    const pick = k => { const b = document.querySelector(`[data-dead=${k}]`); if (!b) return false; b.click(); return true; };
+    if (pick("calm")) out.calm = [.2, 1].map(t => (go(t) - idle) / full);
+    if (pick("fine")) out.fine = [.1, 1].map(t => (go(t) - idle) / full);
+    pick("normal"); out.blur = ["joy", "key"].map(k => (go(1, true, k) - idle) / (go(1, false, k) - idle)); return out;
+  });
+  const f = a => a ? a.map(x => x.toFixed(2)).join(" / ") : "fehlt", zero = x => Math.abs(x) < .005, one = x => Math.abs(x - 1) < .01;
+  report("D1", !errors.length && zero(r.normal[0]) && zero(r.normal[1]) && r.normal[2] > .03 && r.normal[2] < .2 && one(r.normal[3]) && !!r.calm && zero(r.calm[0]) && one(r.calm[1]) && !!r.fine && r.fine[0] > .02 && one(r.fine[1]),
+    `Weg bei 5, 10, 20 und 100 % Ausschlag: ${f(r.normal)}; Ruhig bei 20 und 100 %: ${f(r.calm)}; Fein bei 10 und 100 %: ${f(r.fine)}${errors.length ? "; " + errors[0] : ""}`);
+  report("H1", !errors.length && r.blur.every(x => x > .05 && x < .6), `Weg mit Fokusverlust nach 0,2 von 1 s, Joystick und Taste: ${f(r.blur)} des vollen Weges`);
+  await browser.close();
+}
+
+// ---------------------------------------------------------------- K: Klang
+async function sound() {
+  const browser = await launch(true), page = await (await browser.newContext({ viewport: { width: 900, height: 600 } })).newPage(), errors = [], bad = [];
+  page.on("pageerror", e => errors.push(String(e)));
+  await page.addInitScript(FLAT + `window.__audio = 0; for (const k of ["AudioContext", "webkitAudioContext"]) if (window[k]) window[k] = new Proxy(window[k], { construct(C, a) { window.__audio++; return new C(...a); } });`);
+  await page.goto(pathToFileURL(resolve(file)).href); await page.waitForFunction(() => !!window.NiginWaterStudio, null, { polling: 50 });
+  if (!await page.evaluate(() => !!window.NiginWaterStudio.sound)) { report("K1", false, "kein Klang vorhanden"); return browser.close(); }
+  const offline = await page.evaluate(() => !!(window.OfflineAudioContext || window.webkitOfflineAudioContext)), log = [];
+  if (await page.evaluate(() => { window.NiginWaterStudio.play(); return window.__audio; })) bad.push("Tonausgabe ohne Klick geoeffnet");
+  if (offline) {
+    const cases = { pause: { playing: false, wave: 1, wind: 1, rain: 1, flow: 1, foam: 1, speed: 3, under: .5 }, brise: { wave: .3, wind: .3 }, regen: { wave: .3, wind: .3, rain: .8 }, sturm: { wave: 1, wind: 1, rain: 1, flow: 1, foam: 1, lap: 1, gust: 1 }, taucht: { wave: .3, wind: .3, under: 1 } }, m = {};
+    for (const [k, o] of Object.entries(cases)) m[k] = await page.evaluate(async o => {
+      const x = await window.NiginWaterStudio.sound.render(1, o); let e = 0, d = 0, peak = 0, nan = false;
+      // Helligkeit ohne Fourier: Energie der Differenz zweier Nachbarwerte gegen die Energie des Signals
+      for (let i = 1; i < x.length; i++) { const v = x[i]; nan ||= !Number.isFinite(v); e += v * v; d += (v - x[i - 1]) ** 2; peak = Math.max(peak, Math.abs(v)); }
+      return { rms: Math.sqrt(e / x.length), bright: e ? Math.sqrt(d / e) : 0, peak, nan };
+    }, o);
+    for (const [k, q] of Object.entries(m)) { if (q.nan) bad.push(`${k}: ungueltige Werte`); if (q.peak > 1) bad.push(`${k}: uebersteuert (${q.peak.toFixed(2)})`); if (k !== "pause" && !(q.rms > .008)) bad.push(`${k}: stumm`); log.push(`${k} ${q.rms.toFixed(3)}/${q.bright.toFixed(2)}`); }
+    if (m.pause.rms > 1e-6) bad.push("Pause ist nicht still");
+    if (!(m.regen.rms > m.brise.rms && m.regen.bright > m.brise.bright)) bad.push("Regen klingt nicht heller und lauter als Brise");
+    if (!(m.sturm.rms > 2 * m.brise.rms)) bad.push("Sturm klingt nicht lauter als Brise");
+    if (!(m.taucht.bright < .2 * m.brise.bright)) bad.push("unter Wasser nicht dumpfer");
+  } else log.push("dieser Browser kann Klang nicht ohne Ausgabe rechnen");
+  const usable = await page.evaluate(() => !window.NiginWaterStudio.sound.state().fault);
+  if (usable) {
+    const pressed = () => page.getAttribute("#soundToggle", "aria-pressed"), both = async () => `${await pressed()},${await page.evaluate(() => document.getElementById("soundOn").checked + "," + window.NiginWaterStudio.sound.state().wanted)}`;
+    const steps = [await both()]; await page.click("#soundToggle"); steps.push(await both()); await page.keyboard.press("t"); steps.push(await both()); await page.keyboard.press("t"); steps.push(await both());
+    if (steps.join("|") !== "false,false,false|true,true,true|false,false,false|true,true,true") bad.push("Schalter uneinig: " + steps.join(" | "));
+    if (await page.evaluate(() => window.__audio) !== 1) bad.push("mehr als eine Tonausgabe");
+  } else log.push("keine Tonausgabe, Knopf " + (await page.isVisible("#soundToggle") ? (bad.push("Tonknopf ohne Wirkung sichtbar"), "sichtbar") : "verborgen"));
+  report("K1", !bad.length && !errors.length, `Lautheit/Helligkeit ${log.join(", ")}${bad.length ? "; " + bad.join(" | ") : ""}${errors.length ? "; " + errors[0] : ""}`);
+  await browser.close();
+}
+
+// ---------------------------------------------------------------- T: Geraetetest
+async function device() {
+  const bad = [], log = [];
+  for (const flat of [true, false]) {
+    const { browser, page, errors } = await open({ width: 480, height: 320 }, false, { flat });
+    if (!await page.evaluate(() => !!window.NiginWaterStudio.deviceTest)) { report("T1", false, "kein Geraetetest vorhanden"); return browser.close(); }
+    const r = await page.evaluate(async flat => {
+      const A = window.NiginWaterStudio, set = (id, v) => { const e = document.getElementById(id); e.value = v; e.dispatchEvent(new Event("input", { bubbles: true })); };
+      set("wave", 73); set("rain", 9); const now = () => { const x = JSON.parse(A.exportSave()); delete x.savedAt; delete x.created; return JSON.stringify(x.state) + document.getElementById("wave").value + document.getElementById("playText").textContent; };
+      const before = now(), q = await A.deviceTest({ settle: 100, measure: flat ? 900 : 500 });
+      const early = await (async () => { const p = A.deviceTest({ settle: 100, measure: 9000 }); await new Promise(f => setTimeout(f, 250)); document.getElementById("deviceCancel").click(); return await p; })();
+      return { q, same: before === now(), early, closed: document.getElementById("deviceCard").hidden, shown: document.getElementById("deviceText").value };
+    }, flat);
+    const name = flat ? "2D" : "WebGL2", t = r.q?.text ?? "";
+    if (!r.q) bad.push(`${name}: kein Ergebnis`);
+    else {
+      if (r.q.runs.length !== 4 || !["Brise", "Regen", "Sturm", "Tauchgang"].every(k => t.includes(k + ": "))) bad.push(`${name}: Szenen fehlen`);
+      if (/NaN|undefined|null|Infinity/.test(t)) bad.push(`${name}: Luecke im Text`);
+      if (!r.q.runs.every(x => x.median > 0 && x.median <= x.p95 && x.p95 <= x.max)) bad.push(`${name}: Messwerte unstimmig`);
+      if (r.q.runs.some(x => x.colours < 12)) bad.push(`${name}: leeres Bild gemeldet`);
+      if (!flat && r.q.renderer === "webgl2" && !(r.q.contextMs > 0)) bad.push(`Grafik kam nicht zurueck (${r.q.contextNote})`);
+      if (r.shown !== t) bad.push(`${name}: Textfeld zeigt etwas anderes`);
+      log.push(`${name} ${r.q.runs.map(x => x.median.toFixed(0)).join("/")} ms${r.q.contextMs ? `, Grafik nach ${(r.q.contextMs / 1000).toFixed(1)} s zurueck` : ""}`);
+    }
+    if (!r.same) bad.push(`${name}: Zustand danach veraendert`);
+    if (r.early !== null || !r.closed) bad.push(`${name}: Abbrechen wirkt nicht`);
+    if (errors.length) bad.push(errors[0]);
+    await browser.close();
+  }
+  report("T1", !bad.length, `${log.join("; ")}${bad.length ? "; " + bad.join(" | ") : ", Zustand danach unveraendert, Abbrechen wirkt"}`);
+}
+
 if (want("E8")) await live();   // allein, damit die anderen Pruefungen die Bilder nicht zusaetzlich bremsen
 await Promise.all([want("E1", "E2", "E3", "E4", "E6", "E7") && inputs(), want("E5") && clock(), want("A1") && ascent(), want("S1") && saves(),
   want("O1") && covered(), want("O2") && stats(), want("C1") && controls()]);
+await Promise.all([want("B1") && boot(), want("F1") && fields(), want("V1") && fullscreen(), want("D1", "H1") && rest(), want("K1") && sound()]);
+if (want("T1")) await device();       // allein: misst Bildabstaende
 if (want("O3")) await layout();
 if (want("G1")) await renderer();     // allein: Ultra lastet einen Rechner ohne Grafikkarte aus
 const wrong = Object.entries(results).filter(([id, pass]) => pass === expected.includes(id)).map(([id]) => id);

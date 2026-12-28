@@ -13,9 +13,31 @@ Alle nennenswerten Änderungen an diesem Repository stehen hier. Die Form folgt 
 
 - *Herunterladen* auf der Startseite liefert die Datei direkt von der Seite, nicht mehr aus dem Release.
 
+## [5.1.0]
+
+Noch ohne Release-Tag. Neue Datei `NIGIN_Wasserwelt_v5_1_0.html`; die Fassung 4.27.1 bleibt unverändert liegen. Spielstände aus 4.27.1 und 5.0.1 laden weiterhin.
+
+### Hinzugefügt
+
+- Klang: Wellen, Brandung, Wind, Regen, Bachplätschern und Tauchgeräusche, vollständig auf dem Gerät berechnet. Der Ton folgt Wellen und Wetter, wird unter Wasser dumpf und ist aus, bis man ihn einschaltet: Knopf *Ton*, Taste **T** oder *Einstellungen → Szene*, dort auch die Lautstärke.
+- Gerätetest unter *Einstellungen → Grafik*: spielt in rund 45 Sekunden vier Szenen ab, misst die Zeit je Bild, prüft Grafikfehler und die Rückkehr nach einer Unterbrechung der Grafik. Das Ergebnis ist ein kurzer Text zum Kopieren. Es wird nichts gesendet, die eigene Szene bleibt erhalten.
+- Steuerung: Ruhezone für Joystick und Gamepad in drei Stufen (*Fein*, *Standard*, *Ruhig*). Kleines Zittern bewegt den Taucher nicht mehr.
+- Größere Schrift für Menüs und Meldungen, einschaltbar unter *Einstellungen → Grafik*.
+
+### Geändert
+
+- Start: Die Bedienoberfläche erscheint sofort, die Grafik wird danach in kleinen Schritten vorbereitet. Bis das 3D-Bild steht, zeigt der Hintergrund die Farben der Szene.
+- Joystick: Der Weg beginnt erst hinter der Ruhezone und läuft von dort gleichmäßig bis zum vollen Tempo.
+
+### Behoben
+
+- Einstellungen: Nach *Zurück* im Browser zeigten die Regler alte Werte, während das Spiel mit den Startwerten lief.
+- Vollbild: Der Knopf erscheint nur noch, wo der Browser Vollbild erlaubt. Auf dem iPhone tat er nichts.
+- Fenster: In niedrigen Desktopfenstern lag das Fadenkreuz auf dem Kompass, der Schließen-Knopf der Einführung ragte in den Titel, und in schmalen Fenstern lief Text aus zwei Knöpfen.
+
 ## [5.0.1]
 
-Noch ohne Release-Tag. Neue Datei `NIGIN_Wasserwelt_v5_0_1.html`; die Fassung 4.27.1 bleibt unverändert liegen. Die Fassungen 4.27.2 bis 4.27.4 und 5.0.0 waren Zwischenstände ohne Release. Spielstände aus 4.27.1 laden weiterhin.
+Zwischenstand ohne Release, die Datei liegt nur im Verlauf (Commit e391ff6). Ebenso waren 4.27.2 bis 4.27.4 und 5.0.0 Zwischenstände ohne Release.
 
 ### Hinzugefügt
 
@@ -48,5 +70,6 @@ Noch ohne Release-Tag. Neue Datei `NIGIN_Wasserwelt_v5_0_1.html`; die Fassung 4.
 - Erste Fassung in diesem Repository.
 
 [Unreleased]: https://github.com/marcohost33-maker/nigin-wasserwelt/compare/v4.27.1...HEAD
-[5.0.1]: https://github.com/marcohost33-maker/nigin-wasserwelt/compare/v4.27.1...HEAD
+[5.1.0]: https://github.com/marcohost33-maker/nigin-wasserwelt/compare/v4.27.1...HEAD
+[5.0.1]: https://github.com/marcohost33-maker/nigin-wasserwelt/commit/e391ff6
 [4.27.1]: https://github.com/marcohost33-maker/nigin-wasserwelt/releases/tag/v4.27.1
