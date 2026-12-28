@@ -35,10 +35,10 @@ jobs:
         engine: [chromium, firefox, webkit]
         fassung:
           - name: browser
-            aufruf: ../NIGIN_Wasserwelt_v5_3_0.html --need-gl
+            aufruf: ../NIGIN_Wasserwelt_v5_4_0.html --need-gl
           # 4.27.1 muss an genau den behobenen Fehlern scheitern
           - name: negativkontrolle
-            aufruf: ../NIGIN_Wasserwelt_v4_27_1.html --expect-fail E1,E2,E3,E6,E7,E8,A1,S1,O1,O2,O3,O4,C1,G1,B1,D1,F1,K1,T1,V1,N1,M1,L1,Y1,P2,U1,U2,S2,H2
+            aufruf: ../NIGIN_Wasserwelt_v4_27_1.html --expect-fail E1,E2,E3,E6,E7,E8,A1,S1,O1,O2,O3,O4,C1,G1,B1,D1,F1,K1,T1,V1,N1,M1,L1,Y1,P2,U1,U2,S2,H2,P3,H3
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -47,7 +47,7 @@ jobs:
         working-directory: tests
         run: |
           npm ci --ignore-scripts
-          npx playwright install --with-deps ${{ matrix.engine }}
+          bash browser.sh ${{ matrix.engine }}
       - name: Regression
         working-directory: tests
         # Firefox liefert WebGL2 ohne Grafikkarte nur mit Fenster, daher mit virtuellem Bildschirm
@@ -73,10 +73,10 @@ jobs:
         working-directory: tests
         run: |
           npm ci --ignore-scripts
-          npx playwright install --with-deps chromium
+          bash browser.sh chromium
       - name: Gegenprobe
         working-directory: tests
-        run: node mutation.mjs ../NIGIN_Wasserwelt_v5_3_0.html --teil ${{ matrix.teil }}/2
+        run: node mutation.mjs ../NIGIN_Wasserwelt_v5_4_0.html --teil ${{ matrix.teil }}/2
       - name: Selbsttest der Startprobe (jede kaputte Auslieferung muss auffallen)
         if: matrix.teil == 1
         working-directory: tests

@@ -1,6 +1,6 @@
 <h1 align="center">NIGIN · Wasserwelt</h1>
 
-<p align="center"><b><a href="https://marcohost33-maker.github.io/nigin-wasserwelt/NIGIN_Wasserwelt_v5_3_0.html">▶ Im Browser spielen</a></b> &nbsp;·&nbsp; <b><a href="https://marcohost33-maker.github.io/nigin-wasserwelt/">⬇ HTML herunterladen</a></b> &nbsp;·&nbsp; Version 5.3.0</p>
+<p align="center"><b><a href="https://marcohost33-maker.github.io/nigin-wasserwelt/NIGIN_Wasserwelt_v5_4_0.html">▶ Im Browser spielen</a></b> &nbsp;·&nbsp; <b><a href="https://marcohost33-maker.github.io/nigin-wasserwelt/">⬇ HTML herunterladen</a></b> &nbsp;·&nbsp; Version 5.4.0</p>
 <p align="center"><sub>Eine Datei · läuft offline · ohne Konto · die Welt sendet keine Daten</sub></p>
 
 <p align="center"><img src="docs/screenshot.jpg" width="720" alt="Bildschirmfoto aus der Wasserwelt beim Start: ein klarer, türkisblauer Bergsee mit feinen Wellen und Sonnenglitzer, dahinter bewaldete Ufer und verschneite Gipfel. Links der Titel „Wasser. Erleben.“ mit kurzer Einleitung, darunter die Stimmungen Spiegelstille, Brise, Aare, Abendlicht, Regen und Sturm sowie ein Play-Knopf, rechts unten der Knopf „Eintauchen und erkunden“."></p>
@@ -54,9 +54,11 @@ Stimmungen und Kräfte stellst du im **Wasserstudio** ein.
 
 **Eigene Tasten:** Unter *Einstellungen → Steuerung* lässt sich jede Aktion auf eine andere Taste legen, mit je zwei Plätzen. War die Taste schon vergeben, tauschen beide. Es zählt die Lage der Taste, angezeigt wird das Zeichen deiner Tastatur, und die Hinweise auf den Knöpfen ziehen mit.
 
+**Eigene Gamepad-Knöpfe:** Am selben Ort lässt sich jede Aktion auf einen anderen Knopf legen, und die Sticks lassen sich tauschen. Auch hier tauschen doppelt vergebene Knöpfe. Die Tabellen oben zeigen den Standard mit den Aufschriften von Xbox; bei Gamepads von PlayStation und Nintendo zeigt das Spiel deren Zeichen. In Menüs bleiben die Knöpfe fest, damit man mit jeder Belegung wieder herausfindet.
+
 Das Gamepad wirkt, wenn der Browser es mit der Standardbelegung meldet. In den Einstellungen wählt das Steuerkreuz aus und verstellt Regler, A bestätigt, B schließt, LB und RB wechseln den Reiter. Der Joystick auf dem Bildschirm erscheint bei Touch-Bedienung von selbst; mit Maus und Tastatur zeigen die Knöpfe stattdessen ihre Taste.
 
-Unter *Einstellungen → Steuerung* lassen sich Blick-Empfindlichkeit und Achsen, die Ruhezone von Joystick und Gamepad, die Größe der Bildschirmtasten und die Seitenverteilung anpassen. Das gilt, bis die Seite geschlossen wird. Mit *Info → Spielstand sichern* nimmst du es als Datei mit; ein Spielstand mit geänderter Steuerung lädt erst ab Version 5.3.0.
+Unter *Einstellungen → Steuerung* lassen sich Blick-Empfindlichkeit und Achsen, die Ruhezone von Joystick und Gamepad, die Größe der Bildschirmtasten und die Seitenverteilung anpassen. Das gilt, bis die Seite geschlossen wird. Mit *Info → Spielstand sichern* nimmst du es als Datei mit; ein Spielstand mit geänderter Steuerung lädt erst ab Version 5.3.0, mit geändertem Gamepad erst ab 5.4.0.
 
 ## Aufgaben im Hydro-Lab
 
@@ -68,6 +70,8 @@ Unter *Einstellungen → Steuerung* lassen sich Blick-Empfindlichkeit und Achsen
 | **Wo ist es am schnellsten?** | An einer Engstelle wird der Fluss schneller, hinter dem Fels ruhig. | Gegenrechnung auf feinerem Gitter |
 | **Triff die Boje** | Ein Rettungsring treibt mit der Strömung, nicht geradeaus. | Gegenrechnung auf feinerem Gitter |
 | **Wo wird es gefährlich?** | Tiefe mal Geschwindigkeit entscheidet, nicht die Tiefe allein. | Fließformel nach Manning, Grenzwerte aus [Versuchen mit Menschen in Strömung](https://arr.ga.gov.au/__data/assets/pdf_file/0006/40488/ARR_People_and_Vehicles_stability.pdf) (Cox u. a. 2010) |
+| **Wie viel fließt über das Wehr?** | Steigt das Wasser vor einem Wehr, wächst der Abfluss viel stärker als die Höhe. | Wehrformel nach Poleni (Abfluss wächst mit der Höhe hoch 1,5), Abweichung unter 4 % |
+| **Wie weit reicht der Stau?** | Ein geschlossenes Wehr hebt das Wasser auch weit bachaufwärts. | Formel für die Staulinie, unabhängig nachgerechnet, Abweichung unter 2 % |
 
 Das sind vereinfachte Modelle zum Verstehen, keine Entscheidungshilfe. In echtes Hochwasser gehört niemand.
 
@@ -88,7 +92,7 @@ Das sind vereinfachte Modelle zum Verstehen, keine Entscheidungshilfe. In echtes
 - **Reduzierte Bewegung:** Meldet das System „Bewegung reduzieren“, schaltet die Oberfläche Übergänge ab, blendet die Wetterüberlagerung aus und hält einzelne bewegte Bildeffekte an.
 - **Sichtbarer Fokus:** Knöpfe zeigen beim Bedienen mit der Tastatur einen deutlichen Fokusrahmen; im Fenster-Menü bleibt der Tastaturfokus im Menü.
 - **Nur Tastatur oder nur Gamepad:** Alles im Spiel ist ohne Maus erreichbar; mit dem Gamepad fehlen nur die Fokusansicht sowie Vollbild, der erste Ton und das Laden von Dateien, die der Browser erst nach Klick oder Tastendruck erlaubt.
-- **Tasten umbelegen, Buchstaben abschalten:** Jede Aktion lässt sich verlegen. Wer diktiert oder leicht danebentippt, schaltet Buchstaben, Ziffern und Zeichen als Kürzel ganz ab (WCAG 2.1.4).
+- **Tasten und Knöpfe umbelegen, Buchstaben abschalten:** Jede Aktion lässt sich auf der Tastatur und am Gamepad verlegen, die Sticks lassen sich tauschen. Wer diktiert oder leicht danebentippt, schaltet Buchstaben, Ziffern und Zeichen als Kürzel ganz ab (WCAG 2.1.4).
 - **Steuerung anpassen:** Empfindlichkeit getrennt für beide Achsen, Achsen umkehren, Joystick und Tasten vergrößern oder Seiten tauschen, *Auf* und *Ab* durch Antippen einrasten statt halten. Eine größere Ruhezone fängt Zittern ab.
 - **Eigene Schriften und Abstände:** Stellt der Browser andere Schriften oder weitere Abstände ein (bis zu den Werten aus WCAG 1.4.12), ordnet sich die Oberfläche neu, ohne dass sich etwas überdeckt.
 - **Größere Schrift:** *Einstellungen → Grafik → Größere Schrift* vergrößert Menüs um die Hälfte (in sehr schmalen Fenstern um ein Drittel) und Meldungen um ein Viertel.
@@ -96,7 +100,7 @@ Das sind vereinfachte Modelle zum Verstehen, keine Entscheidungshilfe. In echtes
 - **Hoher Kontrast:** In den Kontrastdesigns von Windows zeigt die Auswahlfarbe des Systems, welche Einstellung und welcher Reiter aktiv sind.
 - **Zielgrößen:** Die meisten Knöpfe sind auf 44 px angelegt, Schließen-Kreuze und Knöpfe in sehr kleinen Fenstern auf mindestens 34 px; auf echten Geräten ist das noch nicht nachgemessen.
 - **Pause bei Tab-Wechsel:** Ist der Tab verborgen, zeichnet die Welt keine Bilder, und gedrückte Steuerknöpfe werden losgelassen.
-- **Noch nicht:** Gamepad-Knöpfe umbelegen; Prüfung mit echtem Gamepad und echtem Vorleseprogramm.
+- **Noch nicht:** Prüfung mit echtem Gamepad und echtem Vorleseprogramm.
 
 ## Was es ist und was (noch) nicht
 
@@ -113,23 +117,23 @@ Das sind vereinfachte Modelle zum Verstehen, keine Entscheidungshilfe. In echtes
 
 ## Prüfsumme
 
-SHA-256 der aktuellen Fassung. `SHA256SUMS.txt` führt auch die früheren Fassungen 4.27.1 und 5.2.1. Sie bleiben unverändert im Repository, damit alte Links weiter funktionieren.
+SHA-256 der aktuellen Fassung. `SHA256SUMS.txt` führt auch die früheren Fassungen 4.27.1, 5.2.1 und 5.3.0. Sie bleiben unverändert im Repository, damit alte Links weiter funktionieren.
 
 ```
-02e982f1d21520df3c9e038e1b6782340b1868e642edbe1bf1a032625b416d54  NIGIN_Wasserwelt_v5_3_0.html
+96675b1dc38e9187ea7a718902c5b180046afbaea0ce81c1826b99319cb15f03  NIGIN_Wasserwelt_v5_4_0.html
 ```
 
 Was sich je Version geändert hat, steht in [CHANGELOG.md](CHANGELOG.md).
 
 ## Prüfungen
 
-Bei jeder Änderung prüft GitHub Actions Prüfsummen, Versionsangaben, Links und die Sicherheitsrichtlinie (CSP) der Seiten. Dazu kommen Browser-Tests in Chromium, Firefox und WebKit (der Technik hinter Safari). Eine davon stellt das Fenster nacheinander auf jede Umbruchgrenze der Gestaltung, einen Pixel darunter und darüber, mit zehn Varianten von Schrift, Abständen, Tastengröße und Aussparungen, und sucht nach verdeckten oder abgeschnittenen Bedienelementen. Alle Tests laufen auch gegen die frühere Fassung 4.27.1 und müssen dort die behobenen Fehler finden. Zusätzlich baut `mutation.mjs` 61 gezielte Fehler in die aktuelle Fassung ein, und die zuständige Prüfung muss jeden davon melden. Nach dem Veröffentlichen vergleicht ein weiterer Ablauf, ob die Webseite genau die geprüften Dateien ausliefert, und spielt sie dort im Browser kurz an. Selbst ausführen:
+Bei jeder Änderung prüft GitHub Actions Prüfsummen, Versionsangaben, Links und die Sicherheitsrichtlinie (CSP) der Seiten. Dazu kommen Browser-Tests in Chromium, Firefox und WebKit (der Technik hinter Safari). Eine davon stellt das Fenster nacheinander auf jede Umbruchgrenze der Gestaltung, einen Pixel darunter und darüber, mit zehn Varianten von Schrift, Abständen, Tastengröße und Aussparungen, und sucht nach verdeckten oder abgeschnittenen Bedienelementen. Alle Tests laufen auch gegen die frühere Fassung 4.27.1 und müssen dort die behobenen Fehler finden. Zusätzlich baut `mutation.mjs` 81 gezielte Fehler in die aktuelle Fassung ein, und die zuständige Prüfung muss jeden davon melden. Nach dem Veröffentlichen vergleicht ein weiterer Ablauf, ob die Webseite genau die geprüften Dateien ausliefert, und spielt sie dort im Browser kurz an. Selbst ausführen:
 
 ```
 python3 tests/check.py
 cd tests && npm ci --ignore-scripts && npx playwright install chromium
-node regression.mjs ../NIGIN_Wasserwelt_v5_3_0.html
-node mutation.mjs ../NIGIN_Wasserwelt_v5_3_0.html
+node regression.mjs ../NIGIN_Wasserwelt_v5_4_0.html
+node mutation.mjs ../NIGIN_Wasserwelt_v5_4_0.html
 node start.mjs lokal
 ```
 
