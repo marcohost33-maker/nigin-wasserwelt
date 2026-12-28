@@ -6,23 +6,25 @@ Alle nennenswerten Änderungen an diesem Repository stehen hier. Die Form folgt 
 
 ### Hinzugefügt
 
-- Automatische Prüfungen in `tests/` und GitHub Actions.
+- Automatische Prüfungen in `tests/` und GitHub Actions, mit Gegenprobe durch eingebaute Fehler und einem Vergleich der veröffentlichten Seite mit den geprüften Dateien.
 - README: Bildschirmfoto aus dem Spiel, englische Kurzfassung, Bedientabellen für Tastatur, Maus/Touch und Gamepad sowie ein Abschnitt Barrierefreiheit.
 
 ### Geändert
 
 - *Herunterladen* auf der Startseite liefert die Datei direkt von der Seite, nicht mehr aus dem Release.
 
-## [5.1.2]
+## [5.2.0]
 
-Noch ohne Release-Tag. Neue Datei `NIGIN_Wasserwelt_v5_1_2.html`; die Fassung 4.27.1 bleibt unverändert liegen. Spielstände aus 4.27.1 und 5.0.1 laden weiterhin.
+Noch ohne Release-Tag. Neue Datei `NIGIN_Wasserwelt_v5_2_0.html`; die Fassung 4.27.1 bleibt unverändert liegen. Spielstände aus 4.27.1 und 5.0.1 laden weiterhin.
 
 ### Hinzugefügt
 
-- Klang: Wellen, Brandung, Wind, Regen, Bachplätschern und Tauchgeräusche, vollständig auf dem Gerät berechnet. Der Ton folgt Wellen und Wetter, wird unter Wasser dumpf und ist aus, bis man ihn einschaltet: Knopf *Ton*, Taste **T** oder *Einstellungen → Szene*, dort auch die Lautstärke.
+- Klang: Wellen, Brandung, Wind, Regen, Bachplätschern und Tauchgeräusche, vollständig auf dem Gerät berechnet. Der Ton folgt Wellen und Wetter, wird unter Wasser dumpf und ist aus, bis man ihn einschaltet: Knopf *Ton*, Taste **T** oder *Einstellungen → Szene*, dort auch die Lautstärke. Er ist stereo, läuft nicht in Schleifen, übersteuert auch bei vielen Geräuschen zugleich nicht und ruht in der Pause.
 - Gerätetest unter *Einstellungen → Grafik*: spielt in rund 45 Sekunden vier Szenen ab, misst die Zeit je Bild und ob die Grafik nachkommt, prüft Grafikfehler und die Rückkehr nach einer Unterbrechung der Grafik. Das Ergebnis ist ein kurzer Text zum Kopieren. Es wird nichts gesendet, die eigene Szene bleibt erhalten.
 - Steuerung: Ruhezone für Joystick und Gamepad in drei Stufen (*Fein*, *Standard*, *Ruhig*). Kleines Zittern bewegt den Taucher nicht mehr.
+- Taste **Q** zum schnelleren Schwimmen. **Strg** (links) wirkt weiter.
 - Größere Schrift für Menüs und Meldungen, einschaltbar unter *Einstellungen → Grafik*.
+- Hoher Kontrast: In den Kontrastdesigns von Windows ist die gewählte Einstellung erkennbar.
 
 ### Geändert
 
@@ -31,13 +33,19 @@ Noch ohne Release-Tag. Neue Datei `NIGIN_Wasserwelt_v5_1_2.html`; die Fassung 4.
 
 ### Behoben
 
+- Strg+W schloss beim schnellen Schwimmen den Tab samt Fortschritt. Verhindern kann das keine Webseite. Wer im Tauchgang mit der Tastatur schwimmt, wird jetzt vor dem Schließen gefragt, und **Q** kommt ohne Strg aus.
+- Kürzel des Browsers wie Strg+F oder Cmd+R lösten im Spiel etwas aus oder wirkten im Browser nicht mehr.
+- Mac: War beim Loslassen einer Taste Cmd gedrückt, schwamm der Taucher weiter.
+- Grafik: Ein Wechsel der Qualität direkt nach einem Ausfall der Grafik schlug mit einem Fehler fehl.
+- Zoom mit dem Trackpad (zwei Finger spreizen) war kaum spürbar.
+- Lange Meldungen verschwanden, bevor man sie lesen konnte.
 - Einstellungen: Nach *Zurück* im Browser zeigten die Regler alte Werte, während das Spiel mit den Startwerten lief.
 - Vollbild: Der Knopf erscheint nur noch, wo der Browser Vollbild erlaubt. Auf dem iPhone tat er nichts.
 - Fenster: In niedrigen Desktopfenstern lag das Fadenkreuz auf dem Kompass, der Schließen-Knopf der Einführung ragte in den Titel, und in schmalen Fenstern lief Text aus zwei Knöpfen.
 
 ## [5.0.1]
 
-Zwischenstand ohne Release, die Datei liegt nur im Verlauf (Commit e391ff6). Ebenso waren 4.27.2 bis 4.27.4, 5.0.0, 5.1.0 und 5.1.1 Zwischenstände ohne Release. 5.1.0 (Commit 27cc714) hatte einen Fehler in der Grafikvorbereitung beim Start; in 5.1.1 (Commit 10ff99a) konnte der Gerätetest auf überlasteter Grafik zu gute Werte melden.
+Zwischenstand ohne Release, die Datei liegt nur im Verlauf (Commit e391ff6). Ebenso waren 4.27.2 bis 4.27.4, 5.0.0 und 5.1.0 bis 5.1.2 Zwischenstände ohne Release. 5.1.0 (Commit 27cc714) hatte einen Fehler in der Grafikvorbereitung beim Start; in 5.1.1 (Commit 10ff99a) konnte der Gerätetest auf überlasteter Grafik zu gute Werte melden; in 5.1.2 (Commit 10b2f2c) wiederholte sich der Klang hörbar.
 
 ### Hinzugefügt
 
@@ -70,6 +78,6 @@ Zwischenstand ohne Release, die Datei liegt nur im Verlauf (Commit e391ff6). Ebe
 - Erste Fassung in diesem Repository.
 
 [Unreleased]: https://github.com/marcohost33-maker/nigin-wasserwelt/compare/v4.27.1...HEAD
-[5.1.2]: https://github.com/marcohost33-maker/nigin-wasserwelt/compare/v4.27.1...HEAD
+[5.2.0]: https://github.com/marcohost33-maker/nigin-wasserwelt/compare/v4.27.1...HEAD
 [5.0.1]: https://github.com/marcohost33-maker/nigin-wasserwelt/commit/e391ff6
 [4.27.1]: https://github.com/marcohost33-maker/nigin-wasserwelt/releases/tag/v4.27.1

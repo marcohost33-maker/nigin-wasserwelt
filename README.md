@@ -1,6 +1,6 @@
 <h1 align="center">NIGIN · Wasserwelt</h1>
 
-<p align="center"><b><a href="https://marcohost33-maker.github.io/nigin-wasserwelt/NIGIN_Wasserwelt_v5_1_2.html">▶ Im Browser spielen</a></b> &nbsp;·&nbsp; <b><a href="https://marcohost33-maker.github.io/nigin-wasserwelt/">⬇ HTML herunterladen</a></b> &nbsp;·&nbsp; Version 5.1.2</p>
+<p align="center"><b><a href="https://marcohost33-maker.github.io/nigin-wasserwelt/NIGIN_Wasserwelt_v5_2_0.html">▶ Im Browser spielen</a></b> &nbsp;·&nbsp; <b><a href="https://marcohost33-maker.github.io/nigin-wasserwelt/">⬇ HTML herunterladen</a></b> &nbsp;·&nbsp; Version 5.2.0</p>
 <p align="center"><sub>Eine Datei · läuft offline · ohne Konto · die Welt sendet keine Daten</sub></p>
 
 <p align="center"><img src="docs/screenshot.jpg" width="720" alt="Bildschirmfoto aus der Wasserwelt beim Start: ein klarer, türkisblauer Bergsee mit feinen Wellen und Sonnenglitzer, dahinter bewaldete Ufer und verschneite Gipfel. Links der Titel „Wasser. Erleben.“ mit kurzer Einleitung, darunter die Stimmungen Spiegelstille, Brise, Aare, Abendlicht, Regen und Sturm sowie ein Play-Knopf, rechts unten der Knopf „Eintauchen und erkunden“."></p>
@@ -41,11 +41,13 @@ Stimmungen und Kräfte stellst du im **Wasserstudio** ein.
 | Schwimmen | **W A S D**, **↑ / ↓** | Joystick | linker Stick |
 | Umsehen | – | ziehen; mit **M** folgt der Blick der Maus ohne Ziehen | rechter Stick |
 | Steigen · Sinken | **Leertaste** · **Shift** | Knöpfe *Auf* · *Ab* | A (untere Taste) · B (rechte Taste) |
-| Schneller | **Strg** (links) | – | LB (linke Schultertaste) |
+| Schneller | **Q** gedrückt halten | – | LB (linke Schultertaste) |
 | Lichtkern sammeln | **E** | Knopf *Sammeln* | X (linke Taste) |
 | Kamera wechseln | **C** | Knopf *Kamera* | Y (obere Taste) |
 | Auftauchen | **R** | Knopf *Auftauchen* | – |
 | Zurück an die Oberfläche | **F** | Knopf *Studio* | – |
+
+**Strg** (links) macht weiterhin schneller, ist unter Windows und Linux aber heikel: **Strg + W** schließt dort den Tab, und keine Webseite kann das verhindern. Wer im Tauchgang mit der Tastatur schwimmt, wird deshalb vor dem Schließen gefragt.
 
 Das Gamepad wirkt unter Wasser, wenn der Browser es mit der Standardbelegung meldet. Der Joystick auf dem Bildschirm erscheint bei Touch-Bedienung von selbst; mit Maus und Tastatur zeigen die Knöpfe stattdessen ihre Taste.
 
@@ -69,7 +71,8 @@ Unter *Einstellungen → Steuerung* lassen sich Blick-Empfindlichkeit und Achsen
 - **Sichtbarer Fokus:** Knöpfe zeigen beim Bedienen mit der Tastatur einen deutlichen Fokusrahmen; im Fenster-Menü bleibt der Tastaturfokus im Menü.
 - **Steuerung anpassen:** Empfindlichkeit getrennt für beide Achsen, Achsen umkehren, Joystick und Tasten vergrößern oder Seiten tauschen, *Auf* und *Ab* durch Antippen einrasten statt halten. Eine größere Ruhezone fängt Zittern ab.
 - **Größere Schrift:** *Einstellungen → Grafik → Größere Schrift* vergrößert Menüs um die Hälfte (in sehr schmalen Fenstern um ein Drittel) und Meldungen um ein Viertel.
-- **Ton nur auf Wunsch:** Er startet nie von selbst und hat eine eigene Lautstärke.
+- **Ton nur auf Wunsch:** Er startet nie von selbst und hat eine eigene Lautstärke. Auf iPhone und iPad bleibt er stumm, solange der Stummschalter des Geräts an ist.
+- **Hoher Kontrast:** In den Kontrastdesigns von Windows zeigt die Auswahlfarbe des Systems, welche Einstellung und welcher Reiter aktiv sind.
 - **Zielgrößen:** Die meisten Knöpfe sind auf 44 px angelegt, Schließen-Kreuze und Knöpfe in sehr kleinen Fenstern auf mindestens 34 px; auf echten Geräten ist das noch nicht nachgemessen.
 - **Pause bei Tab-Wechsel:** Ist der Tab verborgen, zeichnet die Welt keine Bilder, und gedrückte Steuerknöpfe werden losgelassen.
 - **Noch nicht:** Tasten umbelegen, Gamepad an der Oberfläche.
@@ -92,19 +95,20 @@ Unter *Einstellungen → Steuerung* lassen sich Blick-Empfindlichkeit und Achsen
 SHA-256 der aktuellen Fassung. `SHA256SUMS.txt` führt auch die frühere Fassung 4.27.1. Sie bleibt unverändert im Repository, damit alte Links weiter funktionieren.
 
 ```
-ef901f455720ef816ed80c8a680bd9cc34919a45093f599a1c85166092bf3e7f  NIGIN_Wasserwelt_v5_1_2.html
+4bcbc1a3e8c3ae4169272664b260cf9179393af40f7aa6243cf3b9c9ff22fafa  NIGIN_Wasserwelt_v5_2_0.html
 ```
 
 Was sich je Version geändert hat, steht in [CHANGELOG.md](CHANGELOG.md).
 
 ## Prüfungen
 
-Bei jeder Änderung prüft GitHub Actions Prüfsummen, Versionsangaben, Links und die Sicherheitsrichtlinie (CSP) der Seiten. Dazu kommen Browser-Tests in Chromium, Firefox und WebKit (der Technik hinter Safari). Sie laufen auch gegen die frühere Fassung 4.27.1 und müssen dort die behobenen Fehler finden. Selbst ausführen:
+Bei jeder Änderung prüft GitHub Actions Prüfsummen, Versionsangaben, Links und die Sicherheitsrichtlinie (CSP) der Seiten. Dazu kommen Browser-Tests in Chromium, Firefox und WebKit (der Technik hinter Safari). Sie laufen auch gegen die frühere Fassung 4.27.1 und müssen dort die behobenen Fehler finden. Zusätzlich baut `mutation.mjs` über zwanzig gezielte Fehler in die aktuelle Fassung ein, und die zuständige Prüfung muss jeden davon melden. Nach dem Veröffentlichen vergleicht ein weiterer Ablauf, ob die Webseite genau die geprüften Dateien ausliefert. Selbst ausführen:
 
 ```
 python3 tests/check.py
 cd tests && npm ci --ignore-scripts && npx playwright install chromium
-node regression.mjs ../NIGIN_Wasserwelt_v5_1_2.html
+node regression.mjs ../NIGIN_Wasserwelt_v5_2_0.html
+node mutation.mjs ../NIGIN_Wasserwelt_v5_2_0.html
 ```
 
 ## Lizenz

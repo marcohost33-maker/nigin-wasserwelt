@@ -1,0 +1,13 @@
+# Einmal im Monat, gebündelt und frühestens sieben Tage nach Erscheinen: genug Zeit, dass manipulierte Pakete auffallen
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    cooldown: { default-days: 7 }
+    groups: { aktionen: { patterns: ["*"] } }
+  - package-ecosystem: npm
+    directory: /tests
+    schedule: { interval: monthly }
+    cooldown: { default-days: 7 }
+    groups: { tests: { patterns: ["*"] } }
