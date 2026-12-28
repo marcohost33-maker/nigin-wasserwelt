@@ -6,7 +6,70 @@ Alle nennenswerten Änderungen an diesem Repository stehen hier. Die Form folgt 
 
 ### Hinzugefügt
 
-- README: Bildschirmfoto aus dem Spiel, englische Kurzfassung, Bedientabellen für Tastatur, Maus/Touch und Gamepad sowie ein Abschnitt Barrierefreiheit. Die Spieldatei ist unverändert.
+- Automatische Prüfungen in `tests/` und GitHub Actions, mit Gegenprobe durch eingebaute Fehler und einem Vergleich der veröffentlichten Seite mit den geprüften Dateien.
+- README: Bildschirmfoto aus dem Spiel, englische Kurzfassung, Bedientabellen für Tastatur, Maus/Touch und Gamepad sowie ein Abschnitt Barrierefreiheit.
+
+### Geändert
+
+- *Herunterladen* auf der Startseite liefert die Datei direkt von der Seite, nicht mehr aus dem Release.
+
+## [5.2.1]
+
+Noch ohne Release-Tag. Neue Datei `NIGIN_Wasserwelt_v5_2_1.html`; die Fassung 4.27.1 bleibt unverändert liegen. Spielstände aus 4.27.1 und 5.0.1 laden weiterhin.
+
+### Hinzugefügt
+
+- Klang: Wellen, Brandung, Wind, Regen, Bachplätschern und Tauchgeräusche, vollständig auf dem Gerät berechnet. Der Ton folgt Wellen und Wetter, wird unter Wasser dumpf und ist aus, bis man ihn einschaltet: Knopf *Ton*, Taste **T** oder *Einstellungen → Szene*, dort auch die Lautstärke. Er ist stereo, läuft nicht in Schleifen, übersteuert auch bei vielen Geräuschen zugleich nicht und ruht in der Pause.
+- Gerätetest unter *Einstellungen → Grafik*: spielt in rund 45 Sekunden vier Szenen ab, misst die Zeit je Bild und ob die Grafik nachkommt, prüft Grafikfehler und die Rückkehr nach einer Unterbrechung der Grafik. Das Ergebnis ist ein kurzer Text zum Kopieren. Es wird nichts gesendet, die eigene Szene bleibt erhalten.
+- Steuerung: Ruhezone für Joystick und Gamepad in drei Stufen (*Fein*, *Standard*, *Ruhig*). Kleines Zittern bewegt den Taucher nicht mehr.
+- Taste **Q** zum schnelleren Schwimmen. **Strg** (links) wirkt weiter.
+- Größere Schrift für Menüs und Meldungen, einschaltbar unter *Einstellungen → Grafik*.
+- Hoher Kontrast: In den Kontrastdesigns von Windows ist die gewählte Einstellung erkennbar.
+
+### Geändert
+
+- Start: Die Bedienoberfläche erscheint sofort, die Grafik wird danach in kleinen Schritten vorbereitet. Bis das 3D-Bild steht, zeigt der Hintergrund die Farben der Szene.
+- Joystick: Der Weg beginnt erst hinter der Ruhezone und läuft von dort gleichmäßig bis zum vollen Tempo.
+
+### Behoben
+
+- Strg+W schloss beim schnellen Schwimmen den Tab samt Fortschritt. Verhindern kann das keine Webseite. Wer im Tauchgang mit der Tastatur schwimmt, wird jetzt vor dem Schließen gefragt, und **Q** kommt ohne Strg aus.
+- Kürzel des Browsers wie Strg+F oder Cmd+R lösten im Spiel etwas aus oder wirkten im Browser nicht mehr.
+- Mac: War beim Loslassen einer Taste Cmd gedrückt, schwamm der Taucher weiter.
+- Grafik: Ein Wechsel der Qualität direkt nach einem Ausfall der Grafik schlug mit einem Fehler fehl.
+- Zoom mit dem Trackpad (zwei Finger spreizen) war kaum spürbar.
+- Lange Meldungen verschwanden, bevor man sie lesen konnte.
+- Einstellungen: Nach *Zurück* im Browser zeigten die Regler alte Werte, während das Spiel mit den Startwerten lief.
+- Vollbild: Der Knopf erscheint nur noch, wo der Browser Vollbild erlaubt. Auf dem iPhone tat er nichts.
+- Fenster: In niedrigen Desktopfenstern lag das Fadenkreuz auf dem Kompass, der Schließen-Knopf der Einführung ragte in den Titel, und in schmalen Fenstern lief Text aus zwei Knöpfen.
+
+## [5.0.1]
+
+Zwischenstand ohne Release, die Datei liegt nur im Verlauf (Commit e391ff6). Ebenso waren 4.27.2 bis 4.27.4, 5.0.0 und 5.1.0 bis 5.2.0 Zwischenstände ohne Release. 5.1.0 (Commit 27cc714) hatte einen Fehler in der Grafikvorbereitung beim Start; in 5.1.1 (Commit 10ff99a) konnte der Gerätetest auf überlasteter Grafik zu gute Werte melden; in 5.1.2 (Commit 10b2f2c) wiederholte sich der Klang hörbar; in 5.2.0 (Commit bab77ca) maß der Gerätetest auf überlasteter Grafik manchmal noch zu gute Werte, und auf dem Handy konnte ein Knopf den Fundzähler verdecken.
+
+### Hinzugefügt
+
+- Grafik: neue Darstellung für die ganze Welt. Himmel mit berechneter Lichtstreuung und Wolken, ein Bergpanorama mit Wald, Fels und Schnee, Wasser mit feinen Wellen, Sonnenglitzer und Schaum. Unter Wasser Lichtnetze, Lichtstrahlen, Fischschwärme, Pflanzen, bewachsene Felsen und ein Taucher mit Atemblasen.
+- Auflösung: Das Bild erscheint in Bildschirmauflösung mit Kantenglättung und Schärfung. *Auto* senkt nur die gerechnete Auflösung, wenn die Bildrate einbricht, und nimmt das zurück, wenn es nichts bringt. Findet *Auto* keine schnelle Grafikkarte, wählt es eine leichtere Darstellung, damit die Bedienung nicht hängt.
+- Steuerung: Empfindlichkeit für beide Blickachsen, Achsen umkehren, Joystick und Tasten vergrößern, Seiten tauschen, *Auf* und *Ab* einrasten statt halten, Maus zum Umsehen einfangen (M).
+- Tauchgang: Kompassband mit Richtung, Entfernung und Höhe des nächsten Lichtkerns. *Sammeln* leuchtet auf, sobald ein Lichtkern in Reichweite ist.
+
+### Geändert
+
+- Oberfläche: neues Layout für alle Fenstergrößen, einheitliche Symbole, größere Schrift, aufgeräumte Kopfzeile. Mit Maus und Tastatur zeigen die Tauchknöpfe ihre Taste, der Joystick erscheint bei Touch-Bedienung.
+- Einstellungen: Steuerung an einem Ort, Spielstand oben unter *Info*, Diagnose eingeklappt. In Fenstern über 900 px Breite schieben die Einstellungen die Bedienfelder zur Seite, statt sie zu verdecken.
+- Kamera: *Kinoperspektive* blickt jetzt zur Sonne.
+
+### Behoben
+
+- Spielstand: Über Wellen des Strömungsfelds konnte das Spiel einen Spielstand speichern, den es danach selbst ablehnte. Jetzt lädt jeder eigene Spielstand wieder.
+- Steuerung: Schwimmtasten, *Auf*/*Ab* und Joystick wirken jetzt so lange, wie sie gehalten werden. Bisher ging ein kurzer Druck bei langsamen Bildern verloren oder wirkte zu lange. Das gilt auch, wenn der Browser einen Tastendruck erst nach dem passenden Bild meldet; gemessen in WebKit, der Technik hinter Safari.
+- Steuerung: Wer beim Druck auf *Auftauchen* (R) noch *Sinken* hält, steigt jetzt trotzdem auf. Erst ein neuer Druck auf *Auf* oder *Ab* bricht den Aufstieg ab.
+- Anzeige: Der Schließen-Knopf der Live-Messwerte verdeckt den Wert *RENDER* nicht mehr.
+- Fenster: Bedienelemente unter der offenen Seitenleiste sind jetzt ganz ausgeblendet statt sichtbar, aber ohne Funktion.
+- Fenster: Bei 721 bis 820 px Breite und geringer Höhe überdeckt die Einführung keine Knöpfe mehr.
+- Horizont-Diagnose: Eigene gültige Messungen werden nicht mehr wegen Rundungsfehlern verworfen, und eine Änderung am Wasser während eines Scans wird erkannt.
+- Anzeige: Schließen-Knöpfe verdeckten Kompass, Zeit und Hilfetext, und *Auftauchen* lief aus seinem Knopf heraus.
 
 ## [4.27.1] - 2026-11-22
 
@@ -15,4 +78,6 @@ Alle nennenswerten Änderungen an diesem Repository stehen hier. Die Form folgt 
 - Erste Fassung in diesem Repository.
 
 [Unreleased]: https://github.com/marcohost33-maker/nigin-wasserwelt/compare/v4.27.1...HEAD
+[5.2.1]: https://github.com/marcohost33-maker/nigin-wasserwelt/compare/v4.27.1...HEAD
+[5.0.1]: https://github.com/marcohost33-maker/nigin-wasserwelt/commit/e391ff6
 [4.27.1]: https://github.com/marcohost33-maker/nigin-wasserwelt/releases/tag/v4.27.1

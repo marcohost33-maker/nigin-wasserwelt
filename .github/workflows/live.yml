@@ -1,0 +1,25 @@
+name: Veröffentlichte Seite
+# Hochgeladen ist nicht ausgeliefert: vergleicht nach jeder Änderung am Hauptzweig und wöchentlich,
+# ob GitHub Pages genau die Dateien ausliefert, die hier geprüft wurden. Liest nur, ändert nichts.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "23 4 * * 2"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: live
+  cancel-in-progress: true
+jobs:
+  vergleich:
+    name: Pages liefert die geprüften Dateien
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+      - name: Prüfsummen vergleichen
+        run: python3 tests/live.py "https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/" --warten 600

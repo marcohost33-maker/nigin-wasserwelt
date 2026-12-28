@@ -1,0 +1,84 @@
+name: Prüfung
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: pruefung-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  dateien:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+      - name: Selbsttest der Prüfung (jeder eingebaute Fehler muss auffallen)
+        run: python3 tests/check.py --selftest
+      - name: Prüfsummen, CSP, Versionen und Links
+        run: python3 tests/check.py
+      - name: Arbeitsabläufe auf Schwachstellen prüfen (zizmor)
+        run: |
+          python3 -m venv "$RUNNER_TEMP/zizmor"
+          "$RUNNER_TEMP/zizmor/bin/pip" install --quiet --require-hashes --only-binary :all: -r tests/zizmor.txt
+          "$RUNNER_TEMP/zizmor/bin/zizmor" --offline .github
+  browser:
+    name: ${{ matrix.fassung.name }} (${{ matrix.engine }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+        fassung:
+          - name: browser
+            aufruf: ../NIGIN_Wasserwelt_v5_2_1.html --need-gl
+          # 4.27.1 muss an genau den behobenen Fehlern scheitern
+          - name: negativkontrolle
+            aufruf: ../NIGIN_Wasserwelt_v4_27_1.html --expect-fail E1,E2,E3,E6,E7,E8,A1,S1,O1,O2,O3,C1,G1,B1,D1,F1,K1,T1,V1,N1,M1,L1,Y1
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+      - name: Playwright und ${{ matrix.engine }}
+        working-directory: tests
+        run: |
+          npm ci --ignore-scripts
+          npx playwright install --with-deps ${{ matrix.engine }}
+      - name: Regression
+        working-directory: tests
+        # Firefox liefert WebGL2 ohne Grafikkarte nur mit Fenster, daher mit virtuellem Bildschirm
+        run: ${{ matrix.engine == 'firefox' && matrix.fassung.name == 'browser' && 'xvfb-run -a' || '' }} node regression.mjs ${{ matrix.fassung.aufruf }} --browser ${{ matrix.engine }} ${{ matrix.engine == 'firefox' && matrix.fassung.name == 'browser' && '--headed' || '' }}
+  gegenprobe:
+    name: eingebaute Fehler werden gefunden
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+      - name: Playwright und chromium
+        working-directory: tests
+        run: |
+          npm ci --ignore-scripts
+          npx playwright install --with-deps chromium
+      - name: Gegenprobe
+        working-directory: tests
+        run: node mutation.mjs ../NIGIN_Wasserwelt_v5_2_1.html
+  # Ein fester Name für die Schutzregel des Hauptzweigs: grün nur, wenn alles wirklich gelaufen und grün ist
+  ergebnis:
+    name: Prüfung bestanden
+    if: always()
+    needs: [dateien, browser, gegenprobe]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Alle Teile grün
+        env:
+          TEILE: ${{ toJSON(needs) }}
+        run: |
+          echo "$TEILE"
+          jq -e 'length == 3 and all(.[]; .result == "success")' <<<"$TEILE"

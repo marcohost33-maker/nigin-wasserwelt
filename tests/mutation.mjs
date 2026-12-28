@@ -1,0 +1,77 @@
+// Gegenprobe zur Regression: Baut je einen gezielten Fehler in die aktuelle Fassung ein. Die genannte Pruefung muss ihn finden.
+//
+//   node tests/mutation.mjs DATEI.html [--browser chromium|firefox|webkit] [--only P1,K1] [--parallel 2]
+//
+// Anders als die Negativkontrolle mit 4.27.1 scheitert hier keine Pruefung bloss daran, dass es eine Funktion noch nicht gab.
+// Die Pruefsumme der Sicherheitsregel wird je Fehler neu berechnet. Sonst startete das Spiel gar nicht, und alles waere aus dem falschen Grund rot.
+import { createHash } from "node:crypto";
+import { execFile } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const argv = process.argv.slice(2), opt = (name, fallback) => { const k = argv.indexOf(name); return k < 0 ? fallback : argv.splice(k, 2)[1]; };
+const engine = opt("--browser", "chromium"), only = opt("--only", "").split(",").filter(Boolean), parallel = +opt("--parallel", "2");
+if (!argv[0]) { console.error("Aufruf: node tests/mutation.mjs DATEI.html"); process.exit(2); }
+const source = readFileSync(resolve(argv[0]), "utf8").replace(/\r\n/g, "\n");
+
+// [Zeuge, eingebauter Fehler, Stelle, Ersatz]
+const MUTANTS = [
+  ["H1", "Fokusverlust loest keine Taste", " window.addEventListener('blur',resetActiveControls);\n", "\n"],
+  ["V1", "Vollbildknopf immer sichtbar", "const canFullscreen=!!(document.fullscreenEnabled&&document.documentElement.requestFullscreen);", "const canFullscreen=true;"],
+  ["C1", "Blick-Empfindlichkeit ohne Wirkung", "s.yaw-=dx*ctl.x*(ctl.invX?-1:1)", "s.yaw-=dx*(ctl.invX?-1:1)"],
+  ["N1", "Q ohne Wirkung", "on('KeyQ')||on('ControlLeft')", "on('ControlLeft')"],
+  ["N1", "Browser-Kuerzel wirken im Spiel", "if(e.metaKey||e.altKey||e.ctrlKey&&(!s.explore||e.code==='KeyF'||e.code==='KeyR'))return;", ""],
+  ["N1", "keine Rueckfrage vor dem Schliessen", "if(s.explore&&keyDive){", "if(false){"],
+  ["N1", "Rueckfrage nur mit gehaltener Taste", "if(s.explore&&keyDive){", "if(s.explore&&swimKeys.size){"],
+  ["N1", "Zuhoerer erst beim Tastendruck angemeldet", ["function updateSwimHUD(){guardLeave();", "e.preventDefault();keyDive=true;"], ["function updateSwimHUD(){if(!s.explore)guardLeave();", "e.preventDefault();guardLeave();keyDive=true;"]],
+  ["N1", "Taste haengt nach Cmd", "if(e.key==='Meta'&&swimKeys.size)", "if(false)"],
+  ["P1", "Gamepad-Stick ohne Wirkung", "return {x:mx,z:-my,", "return {x:0,z:0,"],
+  ["P1", "Gamepad ohne Ruhezone", "const deadzone=(x,y)=>radialDead(x,y,DEAD[ctl.dead][1]);", "const deadzone=(x,y)=>[x,y];"],
+  ["M1", "Sammeln ohne Wirkung", "s.collected|=1<<r.i;", ""],
+  ["M1", "Tippen ohne Wasserring", "if(rippleScreen(e.clientX,e.clientY)&&soundOn)", "if(false)"],
+  ["M1", "Mausrad mit Strg springt", "clamp(e.deltaY,-25,25)*.01", "e.deltaY*.01"],
+  ["M1", "Zoom mit zwei Fingern ohne Wirkung", "s.radius=clamp(s.radius*s.lastPinchDist/Math.max(8,nd),2.9,70)", "0"],
+  ["K1", "Pause bleibt hoerbar", "on=o.playing?1:0;", "on=1;"],
+  ["K1", "Spitzen ungebremst", "limit.connect(ceil);ceil.connect(ctx.destination);", "limit.connect(ctx.destination);"],
+  ["K1", "Klang als feste Schleife", ["n.playbackRate.value=rate*(1+vary*(pick()-.5));", "n.start(next,pick()*b.duration);"], ["n.playbackRate.value=rate;", "n.start(next,next*rate%b.duration);"]],
+  ["K1", "Tonausgabe ruht nie", "if(now-quiet>2500&&!g.voices)", "if(false)"],
+  ["K1", "Ton kehrt durch Tippen nicht zurueck", "document.addEventListener(e,()=>{if(!resting)wake()},true)", "document.addEventListener(e,()=>{},true)"],
+  ["K1", "Ton kehrt nach Tab-Wechsel nicht zurueck", "else if(!resting)wake()});", "});"],
+  ["T1", "Fokus geht nach dem Geraetetest verloren", "$('deviceCopy').focus({preventScroll:true});", ""],
+  ["T1", "Geraetetest misst mit Rueckstand", "T.hold=true;", ""],
+  ["T1", "verspaeteter Ausfall der Grafik bleibt liegen", "canvas.addEventListener('webglcontextlost',()=>setTimeout(()=>ext.restoreContext(),300),{once:true})", "0"],
+  ["O3", "Kopf der Tauchanzeige bricht nicht um", " .hud-main{flex-wrap:wrap;gap:0 9px;padding-right:38px}", " .hud-main{gap:9px;padding-right:38px}"],
+  ["L1", "Qualitaetswechsel ohne Blick auf den Grafikverlust", "s.quality=q;s.qualityScale=1;if(gl&&r&&!gl.isContextLost()){", "s.quality=q;s.qualityScale=1;if(gl&&r){"],
+  ["W1", "Loeser verschmiert die Stosswelle", "const mass=.5*(sL*nL+sR*nR)-.5*amax*(sR-sL);", "const mass=.5*(sL*nL+sR*nR)-.9*amax*(sR-sL);"],
+  ["Y1", "Regler ohne Beschriftung", '<label for="wave">', "<label>"],
+  ["Y1", "Auswahl im hohen Kontrast unsichtbar", "@media(forced-colors:active){", "@media(forced-colors:none) and (width:1px){"],
+  ["Y1", "lange Meldung verschwindet zu frueh", "Math.max(2200,900+m.length*55)", "2200"],
+  ["Y1", "Netzzugriff erlaubt", "connect-src 'none'", "connect-src *"],
+];
+const hash = text => createHash("sha256").update(text).digest("base64");
+function build(find, replace) {
+  let t = source; const to = [replace].flat();
+  for (const [k, part] of [find].flat().entries()) { if (!t.includes(part)) throw Error(`Stelle nicht gefunden: ${part.slice(0, 80)}`); t = t.replaceAll(part, () => to[k]); }
+  for (const tag of ["script", "style"]) { const body = t.match(new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`))[1]; t = t.replace(new RegExp(`${tag}-src 'sha256-[^']+'`), () => `${tag}-src 'sha256-${hash(body)}'`); }
+  return t;
+}
+const dir = mkdtempSync(join(tmpdir(), "mutation-")), runner = fileURLToPath(new URL("regression.mjs", import.meta.url));
+const run = (file, id) => new Promise(done => execFile(process.execPath, [runner, file, "--browser", engine, "--only", id], { timeout: 480000, maxBuffer: 1e7 }, (error, out, err) => done({ line: out.split("\n").find(l => l.startsWith(`PASS ${id}:`) || l.startsWith(`FAIL ${id}:`)) ?? "", tail: (out + err).trim().slice(-300) })));
+const todo = MUTANTS.map((m, i) => [i, ...m]).filter(([, id]) => !only.length || only.includes(id)), missed = []; let found = 0;
+// Vorprobe: Ohne eingebauten Fehler muss jeder Zeuge gruen sein, sonst beweist sein Rot nichts.
+for (const id of new Set(todo.map(m => m[1]))) todo.unshift([`ohne-${id}`, id, null]);
+async function worker() {
+  for (let m; (m = todo.shift());) {
+    const [i, id, name, find, replace] = m, file = join(dir, `mutant-${i}.html`);
+    try {
+      writeFileSync(file, name ? build(find, replace) : source); const { line, tail } = await run(file, id), ok = line.startsWith(name ? "FAIL" : "PASS");
+      if (ok) found += !!name; else missed.push(name ?? `${id} ohne Fehler`);
+      console.log(`${ok ? "OK    " : "FEHLT "} ${id} ${name ?? "ohne eingebauten Fehler gruen"}${name || !ok ? `: ${(line || tail).slice(0, 420)}` : ""}`);
+    } catch (e) { missed.push(name ?? id); console.log(`FEHLT  ${id} ${name}: ${e.message}`); }
+  }
+}
+await Promise.all(Array.from({ length: parallel }, worker)); rmSync(dir, { recursive: true, force: true });
+console.log(missed.length ? `NICHT GEFUNDEN: ${missed.join(", ")}` : `ALLE GEFUNDEN: ${found} eingebaute Fehler`);
+process.exit(missed.length ? 1 : 0);
