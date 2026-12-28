@@ -13,9 +13,9 @@ Alle nennenswerten Änderungen an diesem Repository stehen hier. Die Form folgt 
 
 - *Herunterladen* auf der Startseite liefert die Datei direkt von der Seite, nicht mehr aus dem Release.
 
-## [5.2.0]
+## [5.2.1]
 
-Noch ohne Release-Tag. Neue Datei `NIGIN_Wasserwelt_v5_2_0.html`; die Fassung 4.27.1 bleibt unverändert liegen. Spielstände aus 4.27.1 und 5.0.1 laden weiterhin.
+Noch ohne Release-Tag. Neue Datei `NIGIN_Wasserwelt_v5_2_1.html`; die Fassung 4.27.1 bleibt unverändert liegen. Spielstände aus 4.27.1 und 5.0.1 laden weiterhin.
 
 ### Hinzugefügt
 
@@ -45,7 +45,7 @@ Noch ohne Release-Tag. Neue Datei `NIGIN_Wasserwelt_v5_2_0.html`; die Fassung 4.
 
 ## [5.0.1]
 
-Zwischenstand ohne Release, die Datei liegt nur im Verlauf (Commit e391ff6). Ebenso waren 4.27.2 bis 4.27.4, 5.0.0 und 5.1.0 bis 5.1.2 Zwischenstände ohne Release. 5.1.0 (Commit 27cc714) hatte einen Fehler in der Grafikvorbereitung beim Start; in 5.1.1 (Commit 10ff99a) konnte der Gerätetest auf überlasteter Grafik zu gute Werte melden; in 5.1.2 (Commit 10b2f2c) wiederholte sich der Klang hörbar.
+Zwischenstand ohne Release, die Datei liegt nur im Verlauf (Commit e391ff6). Ebenso waren 4.27.2 bis 4.27.4, 5.0.0 und 5.1.0 bis 5.2.0 Zwischenstände ohne Release. 5.1.0 (Commit 27cc714) hatte einen Fehler in der Grafikvorbereitung beim Start; in 5.1.1 (Commit 10ff99a) konnte der Gerätetest auf überlasteter Grafik zu gute Werte melden; in 5.1.2 (Commit 10b2f2c) wiederholte sich der Klang hörbar; in 5.2.0 (Commit bab77ca) maß der Gerätetest auf überlasteter Grafik manchmal noch zu gute Werte, und auf dem Handy konnte ein Knopf den Fundzähler verdecken.
 
 ### Hinzugefügt
 
@@ -78,6 +78,6 @@ Zwischenstand ohne Release, die Datei liegt nur im Verlauf (Commit e391ff6). Ebe
 - Erste Fassung in diesem Repository.
 
 [Unreleased]: https://github.com/marcohost33-maker/nigin-wasserwelt/compare/v4.27.1...HEAD
-[5.2.0]: https://github.com/marcohost33-maker/nigin-wasserwelt/compare/v4.27.1...HEAD
+[5.2.1]: https://github.com/marcohost33-maker/nigin-wasserwelt/compare/v4.27.1...HEAD
 [5.0.1]: https://github.com/marcohost33-maker/nigin-wasserwelt/commit/e391ff6
 [4.27.1]: https://github.com/marcohost33-maker/nigin-wasserwelt/releases/tag/v4.27.1

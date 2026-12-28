@@ -370,10 +370,10 @@ async function layout() {
   const states = ["Start", "Start+Einstellungen", "Tauchgang", "Tauchgang+Einstellungen", "Start+Einstellungen+gross", "Tauchgang+gross"];
   const sizes = [[1280, 800], [1024, 768], [1100, 700], [860, 640], [820, 1180, 1], [390, 844, 1], [360, 740, 1], [320, 568, 1], [740, 360, 1], [640, 360, 1], [568, 320, 1], [360, 240, 1],
     [1280, 600], [1000, 520], [900, 560], [480, 560, 1]];   // niedrige Desktopfenster und schmale Hochformate dazwischen
-  // Jede Groesse auch mit einer breiten Schrift: Die Systemschrift ist je Geraet verschieden (bypassCSP nur, um sie hier zu erzwingen).
+  // Jede Groesse auch mit einer breiten, leicht gesperrten Schrift: Die Systemschrift ist je Geraet und Browser verschieden (bypassCSP nur, um sie hier zu erzwingen).
   const one = async ([width, height, touch, font]) => {
     const { browser, page, errors } = await open({ width, height }, false, { flat: true, hasTouch: !!touch, bypassCSP: !!font });
-    if (font) await page.addStyleTag({ content: `*{font-family:${font}!important}` });
+    if (font) await page.addStyleTag({ content: `*{font-family:${font}!important;letter-spacing:.05em!important}` });
     for (const state of states) {
       const r = await page.evaluate(async ([state, touch]) => {
         const A = window.NiginWaterStudio, $ = id => document.getElementById(id);
@@ -668,6 +668,31 @@ async function device() {
   if (!slow || slow.gl && (["flüssig", "gut spielbar"].includes(slow.rating) || !(slow.real > 35))) bad.push(`Rueckstand der Grafik nicht erkannt: ${slow && `${slow.rating}, ${slow.real?.toFixed(0)} ms je Bild`}`);
   else log.push(slow.gl ? `Rueckstand erkannt: Takt ${slow.median.toFixed(0)} ms, wirklich ${slow.real.toFixed(0)} ms je Bild, ${slow.rating}` : "kein WebGL2, Rueckstand nicht geprueft");
   await browser.close();
+  // Nachgebildete Grafik, deren Tempo feststeht: 60 ms je Bild. Einmal meldet sie jeden Zaun sofort, einmal erst, wenn nichts mehr ansteht. Beide Male muss der Test 60 ms finden.
+  if (slow?.gl) for (const late of [false, true]) {
+    const { browser, page, errors } = await open({ width: 480, height: 320 });
+    const x = await page.evaluate(async late => {
+      const G = WebGL2RenderingContext.prototype, cost = 60; let busy = 0, drawn = false; await window.NiginWaterStudio.deviceTest({ settle: 50, measure: 50, context: false, scenes: 1 });
+      for (const f of ["drawArrays", "drawElements", "drawArraysInstanced", "drawElementsInstanced"]) G[f] = () => { if (drawn) return; drawn = true; Promise.resolve().then(() => { drawn = false; }); busy = Math.max(busy, performance.now()) + cost; };
+      const signal = G.SIGNALED, wait = G.UNSIGNALED; G.fenceSync = () => ({ at: busy }); G.deleteSync = () => {}; G.getSyncParameter = f => performance.now() >= (late ? busy : f.at) ? signal : wait;
+      const q = await window.NiginWaterStudio.deviceTest({ settle: 400, measure: 400, context: false, scenes: 1 }); return q && { ...q.runs[0], cost };
+    }, late);
+    const want = x && Math.max(x.cost, x.median); if (!x || !(Math.abs(x.real / want - 1) < .25)) bad.push(`Grafik mit 60 ms je Bild${late ? ", spaet gemeldet" : ""}: gemessen ${x?.real?.toFixed(0)} ms (${x?.count} Bilder)`); else log.push(`nachgebildete Grafik ${x.cost} ms, gemessen ${x.real.toFixed(0)} ms`);
+    if (errors.length) bad.push(errors[0]); await browser.close();
+  }
+  // Der Ausfall meldet sich erst nach der Frist des Geraetetests. Die Grafik muss trotzdem zurueckkommen.
+  if (slow?.gl) {
+    const { browser, page, errors } = await open({ width: 480, height: 320 });
+    const x = await page.evaluate(async () => {
+      const A = window.NiginWaterStudio, G = WebGL2RenderingContext.prototype, get = G.getExtension, wait = ms => new Promise(f => setTimeout(f, ms)); let later = null;
+      G.getExtension = function (name) { const e = get.call(this, name); return name === "WEBGL_lose_context" ? { loseContext: () => { later = () => e.loseContext(); }, restoreContext: () => e.restoreContext() } : e; };
+      const q = await A.deviceTest({ settle: 50, measure: 50, scenes: 1 }); const early = !!later && q?.contextMs === null, c = document.getElementById("gl");
+      let gone = false, again = false; c.addEventListener("webglcontextlost", () => { gone = true; }); c.addEventListener("webglcontextrestored", () => { again = true; }); later?.(); for (let k = 0; !again && k < 400; k++) await wait(50); const n = A.getMetrics().renderedFrames; A.play(); for (let k = 0; A.getMetrics().renderedFrames < n + 2 && k < 600; k++) await wait(50);
+      return { early: early && gone, note: q?.contextNote, back: again && A.getMetrics().webgl && A.getMetrics().renderedFrames >= n + 2 };
+    });
+    if (!x.early || !x.back) bad.push(`verspaeteter Ausfall: ${x.early ? "" : "nicht nachgestellt, "}Grafik ${x.back ? "zurueck" : "kommt nicht zurueck"} (${x.note})`); else log.push("verspaeteter Ausfall wird aufgefangen");
+    if (errors.length) bad.push(errors[0]); await browser.close();
+  }
   report("T1", !bad.length, `${log.join("; ")}${bad.length ? "; " + bad.join(" | ") : ", Zustand danach unveraendert, Abbrechen wirkt"}`);
 }
 
@@ -750,12 +775,14 @@ async function loss() {
   const { browser, page, errors } = await open({ width: 480, height: 300 }), bad = [];
   if (!await page.evaluate(() => window.NiginWaterStudio.getMetrics().webgl)) { if (needGL) report("L1", false, "WebGL2 fehlt"); else { console.log("INFO L1: kein WebGL2 in diesem Browser, nicht geprueft"); skipped.add("L1"); } return browser.close(); }
   const log = await page.evaluate(async () => {
-    const A = window.NiginWaterStudio, c = document.getElementById("gl"), wait = ms => new Promise(f => setTimeout(f, ms)), once = (type, ms) => Promise.race([new Promise(f => c.addEventListener(type, () => setTimeout(() => f(true)), { once: true })), wait(ms).then(() => false)]), out = [];
+    const A = window.NiginWaterStudio, c = document.getElementById("gl"), wait = ms => new Promise(f => setTimeout(f, ms)),
+      // Gewartet wird in Schritten statt nach der Uhr: loseContext haelt die Seite an, bis die Grafik fertig ist, ohne Grafikkarte viele Sekunden. Eine Frist nach der Uhr liefe derweil ab.
+      once = (type, ms) => { let seen = false; c.addEventListener(type, () => { seen = true; }, { once: true }); return async () => { for (let k = 0; !seen && k < ms / 50; k++) await wait(50); await wait(0); return seen; }; }, out = [];
     for (const [now, then, dive] of [["eco", "high", false], ["high", "eco", true]]) {
-      A.setQuality(now); if (dive) A.enterDive(); A.play(); await wait(400);
-      const x = c.getContext("webgl2").getExtension("WEBGL_lose_context"), lost = once("webglcontextlost", 9000), back = once("webglcontextrestored", 20000);
-      x.loseContext(); A.setQuality(then); window.dispatchEvent(new Event("resize")); if (!await lost) return [...out, "kein Verlust gemeldet"]; await wait(150); x.restoreContext(); const ok = await back;
-      const n = A.getMetrics().renderedFrames, t = Date.now(); while (A.getMetrics().renderedFrames < n + 2 && Date.now() - t < 30000) await wait(50);
+      A.setQuality(now); if (dive) A.enterDive(); const first = A.getMetrics().renderedFrames; A.play(); for (let k = 0; A.getMetrics().renderedFrames < first + 3 && k < 1200; k++) await wait(50);
+      const x = c.getContext("webgl2").getExtension("WEBGL_lose_context"), lost = once("webglcontextlost", 60000), back = once("webglcontextrestored", 60000);
+      x.loseContext(); A.setQuality(then); window.dispatchEvent(new Event("resize")); if (!await lost()) return [...out, "kein Verlust gemeldet"]; await wait(150); x.restoreContext(); const ok = await back();
+      const n = A.getMetrics().renderedFrames; for (let k = 0; A.getMetrics().renderedFrames < n + 2 && k < 600; k++) await wait(50);
       out.push(!ok ? "kommt nicht zurueck" : A.getMetrics().renderedFrames < n + 2 ? "zeichnet nicht" : !A.getMetrics().webgl ? "bleibt in 2D" : A.getState().quality !== then ? "falsche Qualitaet" : A.getError() ? "WebGL-Fehler" : "gut");
     }
     A.pause(); return out;

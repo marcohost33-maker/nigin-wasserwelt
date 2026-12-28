@@ -40,6 +40,9 @@ const MUTANTS = [
   ["K1", "Ton kehrt durch Tippen nicht zurueck", "document.addEventListener(e,()=>{if(!resting)wake()},true)", "document.addEventListener(e,()=>{},true)"],
   ["K1", "Ton kehrt nach Tab-Wechsel nicht zurueck", "else if(!resting)wake()});", "});"],
   ["T1", "Fokus geht nach dem Geraetetest verloren", "$('deviceCopy').focus({preventScroll:true});", ""],
+  ["T1", "Geraetetest misst mit Rueckstand", "T.hold=true;", ""],
+  ["T1", "verspaeteter Ausfall der Grafik bleibt liegen", "canvas.addEventListener('webglcontextlost',()=>setTimeout(()=>ext.restoreContext(),300),{once:true})", "0"],
+  ["O3", "Kopf der Tauchanzeige bricht nicht um", " .hud-main{flex-wrap:wrap;gap:0 9px;padding-right:38px}", " .hud-main{gap:9px;padding-right:38px}"],
   ["L1", "Qualitaetswechsel ohne Blick auf den Grafikverlust", "s.quality=q;s.qualityScale=1;if(gl&&r&&!gl.isContextLost()){", "s.quality=q;s.qualityScale=1;if(gl&&r){"],
   ["W1", "Loeser verschmiert die Stosswelle", "const mass=.5*(sL*nL+sR*nR)-.5*amax*(sR-sL);", "const mass=.5*(sL*nL+sR*nR)-.9*amax*(sR-sL);"],
   ["Y1", "Regler ohne Beschriftung", '<label for="wave">', "<label>"],
@@ -55,7 +58,7 @@ function build(find, replace) {
   return t;
 }
 const dir = mkdtempSync(join(tmpdir(), "mutation-")), runner = fileURLToPath(new URL("regression.mjs", import.meta.url));
-const run = (file, id) => new Promise(done => execFile(process.execPath, [runner, file, "--browser", engine, "--only", id], { timeout: 240000, maxBuffer: 1e7 }, (error, out, err) => done({ line: out.split("\n").find(l => l.startsWith(`PASS ${id}:`) || l.startsWith(`FAIL ${id}:`)) ?? "", tail: (out + err).trim().slice(-300) })));
+const run = (file, id) => new Promise(done => execFile(process.execPath, [runner, file, "--browser", engine, "--only", id], { timeout: 480000, maxBuffer: 1e7 }, (error, out, err) => done({ line: out.split("\n").find(l => l.startsWith(`PASS ${id}:`) || l.startsWith(`FAIL ${id}:`)) ?? "", tail: (out + err).trim().slice(-300) })));
 const todo = MUTANTS.map((m, i) => [i, ...m]).filter(([, id]) => !only.length || only.includes(id)), missed = []; let found = 0;
 // Vorprobe: Ohne eingebauten Fehler muss jeder Zeuge gruen sein, sonst beweist sein Rot nichts.
 for (const id of new Set(todo.map(m => m[1]))) todo.unshift([`ohne-${id}`, id, null]);
