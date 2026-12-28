@@ -505,11 +505,17 @@ async function edges() {
     }
   };
   await Promise.all(Array.from({ length: 3 }, worker));
-  // Schriftabstand kann sich auch im laufenden Spiel aendern, ohne dass sich das Fenster aendert
-  const { context, frame } = await start({});
-  await frame.evaluate(() => { const A = window.NiginWaterStudio, host = window.frameElement; host.style.width = "480px"; host.style.height = "560px"; A.enterDive(); A.toggleWindow("joystick", true); A.pause(); });
-  await new Promise(f => setTimeout(f, 300)); await frame.addStyleTag({ content: "*{transition:none!important;animation:none!important;font-family:\"DejaVu Sans\",Verdana!important;letter-spacing:.12em!important}" });
-  await new Promise(f => setTimeout(f, 700)); for (const what of (await frame.evaluate(() => { window.__fill(); return window.__clash(); })).out) note(what, "480x560 nach Schriftwechsel im Tauchgang");
+  // Die Schrift kann sich auch im laufenden Spiel aendern, ohne dass sich das Fenster aendert. Danach muss die Oberflaeche so aussehen wie nach
+  // frischem Nachmessen. Eng und weit sind hier fest vorgegeben, sonst haengt es von der Systemschrift ab, ob der Wechsel ueberhaupt etwas aendert.
+  const { context, frame } = await start({}); let moved = 0;
+  for (const [w, h, state] of [[480, 560, "Tauchgang"], [900, 480, "Tauchgang"], [431, 844, "Start"], [1000, 700, "Start"]]) {
+    const r = await frame.evaluate(async ([w, h, state]) => { const A = window.NiginWaterStudio, host = window.frameElement, wait = () => new Promise(f => setTimeout(f, 400)), look = () => [...document.getElementById("app").classList].filter(c => c.startsWith("f-")).join(" ");
+      const css = document.getElementById("fontswap") || Object.assign(document.head.appendChild(document.createElement("style")), { id: "fontswap" }), font = gap => { css.textContent = `*{transition:none!important;animation:none!important;font-family:"DejaVu Sans",Verdana!important;letter-spacing:${gap}!important}`; };
+      A.leaveDive(); font("-.05em"); host.style.width = w + "px"; host.style.height = h + "px"; if (state === "Tauchgang") { A.enterDive(); A.toggleWindow("joystick", true); } A.pause(); await wait();
+      const narrow = look(); font(".12em"); await wait(); const live = look(); window.__fill(); const out = window.__clash().out; window.dispatchEvent(new Event("resize")); await wait(); return { narrow, live, fresh: look(), out }; }, [w, h, state]);
+    const at = `${w}x${h} nach Schriftwechsel ${state}`; if (r.narrow !== r.fresh) moved++; if (r.live !== r.fresh) note(`Schriftwechsel im laufenden Spiel bleibt unbemerkt (${r.live || "nichts"} statt ${r.fresh || "nichts"})`, at); for (const what of r.out) note(what, at);
+  }
+  if (moved < 2) note("Schriftwechsel aendert die Oberflaeche nicht, die Probe sagt nichts aus", `${moved} von 4 Fenstern`);
   await context.close(); await browser.close();
   const top = [...bad].sort((a, b) => b[1].length - a[1].length).slice(0, all ? 99 : 3).map(([what, at]) => `${what} (${at.length}x, z. B. ${at[0]})`);
   report("O4", seen > 1e5 && !bad.size, `${seen} Texte und Bedienelemente in ${sizes} Ansichten an ${W.length} x ${H.length} Umbruchgrenzen, ${Object.keys(variants).length} Varianten${bad.size ? `; ${bad.size} Befundarten: ` + top.join(" | ") : ", nichts verdeckt, abgeschnitten oder verschwunden"}`);
