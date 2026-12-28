@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Selbsttest der Prüfung (jeder eingebaute Fehler muss auffallen)
@@ -35,12 +35,12 @@ jobs:
         engine: [chromium, firefox, webkit]
         fassung:
           - name: browser
-            aufruf: ../NIGIN_Wasserwelt_v5_2_1.html --need-gl
+            aufruf: ../NIGIN_Wasserwelt_v5_2_2.html --need-gl
           # 4.27.1 muss an genau den behobenen Fehlern scheitern
           - name: negativkontrolle
-            aufruf: ../NIGIN_Wasserwelt_v4_27_1.html --expect-fail E1,E2,E3,E6,E7,E8,A1,S1,O1,O2,O3,C1,G1,B1,D1,F1,K1,T1,V1,N1,M1,L1,Y1
+            aufruf: ../NIGIN_Wasserwelt_v4_27_1.html --expect-fail E1,E2,E3,E6,E7,E8,A1,S1,O1,O2,O3,O4,C1,G1,B1,D1,F1,K1,T1,V1,N1,M1,L1,Y1
     steps:
-      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Playwright und ${{ matrix.engine }}
@@ -52,12 +52,17 @@ jobs:
         working-directory: tests
         # Firefox liefert WebGL2 ohne Grafikkarte nur mit Fenster, daher mit virtuellem Bildschirm
         run: ${{ matrix.engine == 'firefox' && matrix.fassung.name == 'browser' && 'xvfb-run -a' || '' }} node regression.mjs ${{ matrix.fassung.aufruf }} --browser ${{ matrix.engine }} ${{ matrix.engine == 'firefox' && matrix.fassung.name == 'browser' && '--headed' || '' }}
+      # Was nach dem Ausliefern auf der echten Adresse läuft (live.yml), muss schon hier an einem gleich aufgebauten Server laufen
+      - name: Startprobe wie auf der Webseite
+        if: matrix.fassung.name == 'browser'
+        working-directory: tests
+        run: node start.mjs lokal --browser ${{ matrix.engine }}
   gegenprobe:
     name: eingebaute Fehler werden gefunden
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Playwright und chromium
@@ -67,7 +72,10 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Gegenprobe
         working-directory: tests
-        run: node mutation.mjs ../NIGIN_Wasserwelt_v5_2_1.html
+        run: node mutation.mjs ../NIGIN_Wasserwelt_v5_2_2.html
+      - name: Selbsttest der Startprobe (jede kaputte Auslieferung muss auffallen)
+        working-directory: tests
+        run: node start.mjs --selbsttest
   # Ein fester Name für die Schutzregel des Hauptzweigs: grün nur, wenn alles wirklich gelaufen und grün ist
   ergebnis:
     name: Prüfung bestanden

@@ -6,16 +6,33 @@ Alle nennenswerten Änderungen an diesem Repository stehen hier. Die Form folgt 
 
 ### Hinzugefügt
 
-- Automatische Prüfungen in `tests/` und GitHub Actions, mit Gegenprobe durch eingebaute Fehler und einem Vergleich der veröffentlichten Seite mit den geprüften Dateien.
+- Automatische Prüfungen in `tests/` und GitHub Actions, mit Gegenprobe durch eingebaute Fehler. Nach dem Veröffentlichen werden die Dateien der Webseite verglichen, und ein Browser startet das Spiel dort wirklich.
 - README: Bildschirmfoto aus dem Spiel, englische Kurzfassung, Bedientabellen für Tastatur, Maus/Touch und Gamepad sowie ein Abschnitt Barrierefreiheit.
 
 ### Geändert
 
 - *Herunterladen* auf der Startseite liefert die Datei direkt von der Seite, nicht mehr aus dem Release.
 
+## [5.2.2]
+
+Noch ohne Release-Tag. Neue Datei `NIGIN_Wasserwelt_v5_2_2.html`; 4.27.1 und 5.2.1 bleiben unverändert liegen. Am Spiel selbst ändert sich nichts, Spielstände laden weiterhin.
+
+### Hinzugefügt
+
+- Oberfläche: Das Spiel misst nach, ob alle Bedienfelder wirklich passen, auch mit anderer Schrift, weiten Schriftabständen, großen Tasten oder Aussparungen am Bildschirmrand. Ist zu wenig Platz, blendet es zuerst das Entbehrlichste aus. Knöpfe zum Spielen und für die Einstellungen bleiben immer da.
+- *Größe von Joystick und Tasten* zeigt an, wenn im aktuellen Fenster nur eine kleinere Größe passt.
+
+### Behoben
+
+- Handy im Hochformat (406 bis 431 px breit, das trifft viele große Geräte): Der Knopf *Einstellungen* ragte bis zu 20 px aus dem Bild, der Knopf *Hydro-Lab* lag auf dem Schriftzug.
+- Tauchgang: In niedrigen Fenstern lag der Kompass auf dem Fadenkreuz, vor allem mit breiten Schriften.
+- Offene Einstellungen: In Fenstern um 821 und 1000 px Breite ragte die Kopfzeile aus dem Bild. In niedrigen Fenstern wurden Meldungen auf einen schmalen Streifen gedrückt.
+- Vergrößerte Tasten überdeckten in kleinen Fenstern den Joystick oder ragten aus dem Bild.
+- Wird ein Knopf beim Drehen des Geräts ausgeblendet, springt der Tastaturfokus auf *Fenster* statt an den Seitenanfang.
+
 ## [5.2.1]
 
-Noch ohne Release-Tag. Neue Datei `NIGIN_Wasserwelt_v5_2_1.html`; die Fassung 4.27.1 bleibt unverändert liegen. Spielstände aus 4.27.1 und 5.0.1 laden weiterhin.
+Ohne Release-Tag, seit dem 28. Dezember 2026 auf der Webseite. Neue Datei `NIGIN_Wasserwelt_v5_2_1.html`; die Fassung 4.27.1 bleibt unverändert liegen. Spielstände aus 4.27.1 und 5.0.1 laden weiterhin.
 
 ### Hinzugefügt
 
@@ -78,6 +95,7 @@ Zwischenstand ohne Release, die Datei liegt nur im Verlauf (Commit e391ff6). Ebe
 - Erste Fassung in diesem Repository.
 
 [Unreleased]: https://github.com/marcohost33-maker/nigin-wasserwelt/compare/v4.27.1...HEAD
-[5.2.1]: https://github.com/marcohost33-maker/nigin-wasserwelt/compare/v4.27.1...HEAD
+[5.2.2]: https://github.com/marcohost33-maker/nigin-wasserwelt/compare/3f25c17...HEAD
+[5.2.1]: https://github.com/marcohost33-maker/nigin-wasserwelt/compare/v4.27.1...3f25c17
 [5.0.1]: https://github.com/marcohost33-maker/nigin-wasserwelt/commit/e391ff6
 [4.27.1]: https://github.com/marcohost33-maker/nigin-wasserwelt/releases/tag/v4.27.1

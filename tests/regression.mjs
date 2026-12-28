@@ -15,6 +15,7 @@
 //   O1  Bedienelemente unter der offenen Seitenleiste sind weder sichtbar noch fokussierbar
 //   O2  Die Schliessen-Knoepfe verdecken keinen Live-Messwert
 //   O3  Kein Bedienfeld verdeckt ein anderes oder dessen Text, keine Beschriftung laeuft aus ihrem Feld (Start, Tauchgang, Einstellungen)
+//   O4  Dasselbe an jeder Umbruchgrenze der Datei, einen Pixel darunter und darueber, in neun Varianten von Schrift, Abstand, Tastengroesse, Eingabeart und Aussparung
 //   C1  Blick-Empfindlichkeit, vertauschte Achsen und einrastende Tasten wirken wie eingestellt und stehen nicht im Spielstand
 //   B1  Die Bedienoberflaeche steht, bevor die Grafik startet
 //   D1  Ruhezone: Kleines Zittern am Joystick bewegt nichts, voller Ausschlag bleibt voll, die Stufen wirken
@@ -31,7 +32,7 @@
 //   V1  Der Vollbildknopf erscheint nur, wo Vollbild moeglich ist
 //   G1  Jede Qualitaetsstufe zeichnet ohne WebGL-Fehler, in Bildschirmaufloesung und mit fertigem Bergpanorama
 //
-// ALLE=1 als Umgebungsvariable zeigt bei O3 alle Befunde statt der ersten zwei.
+// ALLE=1 als Umgebungsvariable zeigt bei O3 und O4 alle Befunde statt der ersten und prueft bei O4 jede Groesse in jeder Variante.
 // --expect-fail dreht die genannten Pruefungen um: Damit laeuft eine bekannt fehlerhafte Fassung als Negativkontrolle.
 // --headed oeffnet ein Fenster (Firefox liefert WebGL2 ohne Grafikkarte nur so, in der CI unter xvfb).
 // --need-gl: Fehlt WebGL2, ist das ein Fehler und keine stille Auslassung.
@@ -365,6 +366,42 @@ async function stats() {
 }
 
 // ---------------------------------------------------------------- O: Ueberdeckungen
+// Laengste Texte, die das Spiel in diese Felder schreibt. Beide Funktionen laufen in der Seite.
+const FILL = () => { const long = { statFPS: "144 FPS", time: "10080:00", depthNumber: "12,8", oxygenValue: "100 %", heading: "NW 315°", targetDistance: "AURORA · 48 m · 11 m tiefer" };
+  for (const id in long) document.getElementById(id).textContent = long[id]; document.getElementById("toast").classList.remove("show"); };
+// Was ueberdeckt sich, laeuft aus seinem Feld oder ragt aus dem Bild?
+const CLASH = () => {
+  const shown = e => e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && !e.closest("[inert]");
+  const name = e => e.id || e.getAttribute("aria-label") || e.className || e.textContent.trim().slice(0, 20);
+  const hit = (a, b) => a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1;
+  const out = [];
+  // Sichtbarer Textumriss jedes Textes in den Bedienfeldern, auf scrollende Eltern beschnitten
+  const root = [...document.querySelectorAll(".logo,.status-row,#hero,.quick-scenes,.controls,.now,#startDive,#diveHUD,#swimLayer,#togglePanel")].filter(shown);
+  const texts = [];
+  for (const f of root) for (const w = document.createTreeWalker(f, NodeFilter.SHOW_TEXT); w.nextNode();) {
+    const n = w.currentNode, e = n.parentElement; if (!n.data.trim() || !shown(e) || e.closest("[aria-hidden=true]")) continue;
+    const g = document.createRange(); g.selectNodeContents(n); const q = g.getBoundingClientRect();
+    let b = { left: q.left, top: q.top, right: q.right, bottom: q.bottom }, field = e.closest("button,.status,.controls,.now,#diveHUD,#swimCompass,#swimHint"), scroller = e.closest(".quick-scenes");
+    if (scroller) { const c = scroller.getBoundingClientRect(); b.left = Math.max(b.left, c.left); b.right = Math.min(b.right, c.right); if (b.right <= b.left) continue; }
+    else if (field) { const c = field.getBoundingClientRect(); if (b.left < c.left - 1 || b.right > c.right + 1 || b.top < c.top - 1 || b.bottom > c.bottom + 1) out.push(`"${n.data.trim()}" laeuft aus ${name(field)}`); }
+    texts.push({ e, b, s: n.data.trim() });
+  }
+  const controls = [...document.querySelectorAll("#app button, #joy")].filter(e => shown(e) && !e.closest(".quick-scenes"));
+  for (const c of controls) {
+    const q = c.getBoundingClientRect();
+    for (const t of texts) if (!c.contains(t.e) && !t.e.contains(c) && !(c.closest("#sidebar") && !t.e.closest("#sidebar") && innerWidth <= 820) && hit(q, t.b)) out.push(`${name(c)} verdeckt "${t.s}"`);
+    if (!c.closest("#sidebar") && (q.left < -1 || q.top < -1 || q.right > innerWidth + 1 || q.bottom > innerHeight + 1)) out.push(`${name(c)} ragt aus dem Bild`);
+  }
+  const top = document.querySelector('.top'), last = Math.max(...[...top.querySelectorAll('button')].filter(shown).map(e => e.getBoundingClientRect().right));
+  if (last > top.getBoundingClientRect().right + 1) out.push(`Kopfzeile laeuft ${Math.round(last - top.getBoundingClientRect().right)} px ueber`);
+  // Ganze Felder: Ein Feld ueber dem anderen faellt auch ohne Text darunter auf
+  const fields = [...document.querySelectorAll(".controls,#diveHUD,#swimCompass,#joy,#swimActions,#startDive,.quick-scenes,.now,.logo,#hero h1,#gameCrosshair")].filter(shown);
+  for (const a of fields) for (const b of fields) if (fields.indexOf(a) < fields.indexOf(b) && !a.contains(b) && !b.contains(a) && hit(a.getBoundingClientRect(), b.getBoundingClientRect())) out.push(`${name(a)} ueberlappt ${name(b)}`);
+  return { n: texts.length + controls.length + fields.length, out: [...new Set(out)] };
+};
+
+const LAYOUT = `window.__fill = ${FILL}; window.__clash = ${CLASH};`;
+
 async function layout() {
   const bad = []; let seen = 0;
   const states = ["Start", "Start+Einstellungen", "Tauchgang", "Tauchgang+Einstellungen", "Start+Einstellungen+gross", "Tauchgang+gross"];
@@ -372,7 +409,7 @@ async function layout() {
     [1280, 600], [1000, 520], [900, 560], [480, 560, 1]];   // niedrige Desktopfenster und schmale Hochformate dazwischen
   // Jede Groesse auch mit einer breiten, leicht gesperrten Schrift: Die Systemschrift ist je Geraet und Browser verschieden (bypassCSP nur, um sie hier zu erzwingen).
   const one = async ([width, height, touch, font]) => {
-    const { browser, page, errors } = await open({ width, height }, false, { flat: true, hasTouch: !!touch, bypassCSP: !!font });
+    const { browser, page, errors } = await open({ width, height }, false, { flat: true, hasTouch: !!touch, bypassCSP: !!font, init: LAYOUT });
     if (font) await page.addStyleTag({ content: `*{font-family:${font}!important;letter-spacing:.05em!important}` });
     for (const state of states) {
       const r = await page.evaluate(async ([state, touch]) => {
@@ -381,40 +418,11 @@ async function layout() {
         const big = $("bigText"); if (big && big.checked !== state.endsWith("gross")) big.click();
         if (state.startsWith("Tauchgang")) { A.enterDive(); A.pause(); if (touch) A.toggleWindow("joystick", true); }
         if (state.includes("Einstellungen")) $("togglePanel").click();
-        // Laengste Texte, die das Spiel in diese Felder schreibt
-        $("statFPS").textContent = "144 FPS"; $("time").textContent = "168:00:00"; $("depthNumber").textContent = "12,8"; $("oxygenValue").textContent = "100 %";
-        $("heading").textContent = "NW 315°"; $("targetDistance").textContent = "AURORA · 48 m · 11 m tiefer";
-        $("toast").classList.remove("show");
         await new Promise(f => setTimeout(f, 700));
-        const shown = e => e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && !e.closest("[inert]");
-        const name = e => e.id || e.getAttribute("aria-label") || e.className || e.textContent.trim().slice(0, 20);
-        const hit = (a, b) => a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1;
-        const out = [];
-        // Sichtbarer Textumriss jedes Textes in den Bedienfeldern, auf scrollende Eltern beschnitten
-        const root = [...document.querySelectorAll(".logo,.status-row,#hero,.quick-scenes,.controls,.now,#startDive,#diveHUD,#swimLayer,#togglePanel")].filter(shown);
-        const texts = [];
-        for (const f of root) for (const w = document.createTreeWalker(f, NodeFilter.SHOW_TEXT); w.nextNode();) {
-          const n = w.currentNode, e = n.parentElement; if (!n.data.trim() || !shown(e) || e.closest("[aria-hidden=true]")) continue;
-          const g = document.createRange(); g.selectNodeContents(n); const q = g.getBoundingClientRect();
-          let b = { left: q.left, top: q.top, right: q.right, bottom: q.bottom }, field = e.closest("button,.status,.controls,.now,#diveHUD,#swimCompass,#swimHint"), scroller = e.closest(".quick-scenes");
-          if (scroller) { const c = scroller.getBoundingClientRect(); b.left = Math.max(b.left, c.left); b.right = Math.min(b.right, c.right); if (b.right <= b.left) continue; }
-          else if (field) { const c = field.getBoundingClientRect(); if (b.left < c.left - 1 || b.right > c.right + 1 || b.top < c.top - 1 || b.bottom > c.bottom + 1) out.push(`"${n.data.trim()}" laeuft aus ${name(field)}`); }
-          texts.push({ e, b, s: n.data.trim() });
-        }
-        const controls = [...document.querySelectorAll("#app button, #joy")].filter(e => shown(e) && !e.closest(".quick-scenes"));
-        for (const c of controls) {
-          const q = c.getBoundingClientRect();
-          for (const t of texts) if (!c.contains(t.e) && !t.e.contains(c) && !(c.closest("#sidebar") && !t.e.closest("#sidebar") && innerWidth <= 820) && hit(q, t.b)) out.push(`${name(c)} verdeckt "${t.s}"`);
-          if (!c.closest("#sidebar") && (q.left < -1 || q.top < -1 || q.right > innerWidth + 1 || q.bottom > innerHeight + 1)) out.push(`${name(c)} ragt aus dem Bild`);
-        }
-        const top = document.querySelector('.top'), last = Math.max(...[...top.querySelectorAll('button')].filter(shown).map(e => e.getBoundingClientRect().right));
-        if (last > top.getBoundingClientRect().right + 1) out.push(`Kopfzeile laeuft ${Math.round(last - top.getBoundingClientRect().right)} px ueber`);
-        // Ganze Felder: Ein Feld ueber dem anderen faellt auch ohne Text darunter auf
-        const fields = [...document.querySelectorAll(".controls,#diveHUD,#swimCompass,#joy,#swimActions,#startDive,.quick-scenes,.now,.logo,#hero h1,#gameCrosshair")].filter(shown);
-        for (const a of fields) for (const b of fields) if (fields.indexOf(a) < fields.indexOf(b) && !a.contains(b) && !b.contains(a) && hit(a.getBoundingClientRect(), b.getBoundingClientRect())) out.push(`${name(a)} ueberlappt ${name(b)}`);
-        const n = texts.length + controls.length + fields.length;
+        window.__fill(); window.dispatchEvent(new Event("resize"));
+        const r = window.__clash();
         if (state === "Tauchgang+Einstellungen" || state === "Tauchgang+gross") { if (!$("sidebar").classList.contains("closed")) $("hidePanel").click(); A.leaveDive(); A.pause(); }
-        return { n, out: [...new Set(out)] };
+        return r;
       }, [state, touch]);
       seen += r.n;
       if (r.out.length) bad.push(`${width}x${height}${font ? " breite Schrift" : ""} ${state}: ${r.out.join(", ")}`);
@@ -425,6 +433,69 @@ async function layout() {
   const runs = sizes.flatMap(([w, h, touch]) => [[w, h, touch], [w, h, touch, '"DejaVu Sans",Verdana']]);
   for (let i = 0; i < runs.length; i += 3) await Promise.all(runs.slice(i, i + 3).map(one));
   report("O3", seen > 400 && !bad.length, `${seen} Texte und Bedienelemente in ${sizes.length} Fenstergroessen, ${states.length} Zustaenden und 2 Schriften${bad.length ? `; ${bad.length} Befunde, z. B. ` + bad.slice(0, process.env.ALLE ? 99 : 2).join(" | ") : ", nichts verdeckt"}`);
+}
+
+// Feste Stichproben uebersehen, was genau an einer Umbruchgrenze bricht. Diese Pruefung liest alle Grenzen aus der Datei und prueft jede mit einem Pixel darunter und darueber,
+// dazu Schriftabstaende nach WCAG 1.4.12, groesste Tasten, getauschte Seiten, grosse Schrift und die Aussparung am Bildschirmrand (die Werte ersetzen env(), das kein Browser hier liefert).
+// Das Spiel laeuft in einem Rahmen, dessen Groesse sich ohne Neuladen aendert. Jede Groesse kommt in einem Viertel der Varianten dran, mit ALLE=1 in jeder.
+async function edges() {
+  const raw = readFileSync(resolve(file), "utf8"), css = raw.match(/<style>([\s\S]*?)<\/style>/)[1], bad = new Map(), all = !!process.env.ALLE; let seen = 0, sizes = 0;
+  const list = (kind, ...extra) => [...new Set([...[...css.matchAll(new RegExp(`\\((?:max|min)-${kind}:\\s*(\\d+)px\\)`, "g"))].flatMap(m => [+m[1] - 1, +m[1], +m[1] + 1]), ...extra])].filter(v => v >= Math.min(...extra)).sort((a, b) => a - b);
+  const W = list("width", 320, 1280, 1920), H = list("height", 240, 320, 360, 390, 430, 560, 600, 700, 844, 1080);
+  const wide = '*{font-family:"DejaVu Sans",Verdana!important;letter-spacing:.05em!important}', spaced = "*{letter-spacing:.12em!important;word-spacing:.16em!important;line-height:1.5!important}";
+  const variants = { normal: {}, "breite Schrift": { css: wide }, "WCAG-Abstaende": { css: spaced }, "grosse Tasten": { big: 1 }, "grosse Tasten getauscht": { big: 1, swap: 1, css: wide }, "grosse Schrift": { text: 1 }, "Tastatur": { keys: 1, css: wide },
+    "Aussparung quer": { safe: { left: 59, right: 59, bottom: 21 } }, "Aussparung hoch": { safe: { top: 59, bottom: 34 } } };
+  const jobs = Object.entries(variants).flatMap(([name, v], k) => ["Start", "Tauchgang", "Start+Einstellungen", "Tauchgang+Einstellungen"].map(state => [name, v, state, k]));
+  const note = (what, at) => bad.set(what, [...(bad.get(what) || []), at]);
+  const browser = await launch(true);
+  const start = async v => {
+    const context = await browser.newContext({ viewport: { width: 1920, height: 1080 }, hasTouch: true, bypassCSP: true }), page = await context.newPage(), errors = []; listen(page, errors);
+    await page.addInitScript(FLAT + LAYOUT);
+    const game = raw.replace(/env\(safe-area-inset-(\w+)\)/g, (_, side) => (v.safe?.[side] || 0) + "px");
+    await page.route("**/*", route => route.fulfill({ contentType: "text/html; charset=utf-8", body: route.request().url().endsWith("/spiel") ? game : '<!doctype html><body style="margin:0"><iframe style="border:0;width:1280px;height:800px" src="/spiel"></iframe>' }));
+    await page.goto("http://wasserwelt.test/"); const frame = page.frames().find(f => f.url().endsWith("/spiel")); await frame.waitForFunction(() => !!window.NiginWaterStudio);
+    return { context, frame, errors };
+  };
+  const worker = async () => {
+    for (let job; (job = jobs.shift());) {
+      const [name, v, state, k] = job, { context, frame, errors } = await start(v);
+      await frame.addStyleTag({ content: (v.css || "") + "*{transition:none!important;animation:none!important}" });
+      await frame.evaluate(([state, v]) => { const A = window.NiginWaterStudio, $ = id => document.getElementById(id), size = $("ctlSize");
+        if (v.text) $("bigText")?.click(); if (v.swap) $("swapSides")?.click(); if (v.big && size) { size.value = size.max; size.dispatchEvent(new Event("input", { bubbles: true })); }
+        if (state.startsWith("Tauchgang")) { A.enterDive(); A.toggleWindow("joystick", true); } A.pause(); if (state.includes("Einstellungen")) $("togglePanel").click();
+        if (v.keys) for (const type of ["keydown", "keyup"]) document.body.dispatchEvent(new KeyboardEvent(type, { code: "KeyW", key: "w", bubbles: true })); }, [state, v]);
+      // Querformat mit Aussparung gibt es erst ab gut 560 px Breite, hier mit Reserve ab 480
+      const some = W.flatMap((w, a) => H.map((h, b) => [w, h, a + b])).filter(([w, h, n]) => (all || n % 4 === k % 4) && !(v.safe?.left && (w < h || w < 480)) && !(v.safe?.top && w > h)); sizes += some.length;
+      const found = await frame.evaluate(async ([some, state]) => {
+        const host = window.frameElement, $ = id => document.getElementById(id), out = []; let n = 0;
+        const need = state === "Start" ? ["play", "startDive", "togglePanel", "windowToggle"] : state === "Tauchgang" ? ["play", "togglePanel", "windowToggle", "depthNumber", "joy", "swimUp", "swimDown", "swimCollect", "swimView", "swimSurface", "swimReturn"] : ["togglePanel", "hidePanel"];
+        for (const [w, h] of some) {
+          host.style.width = w + "px"; host.style.height = h + "px";
+          for (let k = 0; k < 20 && !matchMedia(`(width:${w}px) and (height:${h}px)`).matches; k++) await new Promise(f => setTimeout(f, 20));
+          if (innerWidth !== w || innerHeight !== h) throw Error(`Rahmen ${innerWidth}x${innerHeight} statt ${w}x${h}`);
+          window.__fill(); window.dispatchEvent(new Event("resize"));
+          const r = window.__clash(); n += r.n;
+          for (const id of need) { const e = $(id), q = e?.getBoundingClientRect(); if (!e?.checkVisibility({ visibilityProperty: true, opacityProperty: true })) r.out.push(`${id} fehlt`); else if (e.tagName === "BUTTON" && Math.min(q.width, q.height) < 24) r.out.push(`${id} kleiner als 24 px`); }
+          const say = $("toast"), was = say.textContent, text = document.createRange(); say.textContent = "Der Browser gibt noch keinen Ton aus: einmal tippen oder Lautsprecher prüfen"; text.selectNodeContents(say);
+          const q = text.getBoundingClientRect(), c = say.getBoundingClientRect(); say.textContent = was;
+          if (q.left < Math.max(0, c.left) - 1 || q.right > Math.min(w, c.right) + 1 || q.bottom > Math.min(h, c.bottom) + 1 || c.width < Math.min(150, w / 2)) r.out.push("Meldung laeuft aus ihrem Feld");
+          if (r.out.length) out.push([w, h, r.out]);
+        }
+        return { n, out };
+      }, [some, state]);
+      seen += found.n; for (const [w, h, out] of found.out) for (const what of out) note(what, `${w}x${h} ${name} ${state}`);
+      if (errors.length) note(errors[0], `${name} ${state}`); await context.close();
+    }
+  };
+  await Promise.all(Array.from({ length: 3 }, worker));
+  // Schriftabstand kann sich auch im laufenden Spiel aendern, ohne dass sich das Fenster aendert
+  const { context, frame } = await start({});
+  await frame.evaluate(() => { const A = window.NiginWaterStudio, host = window.frameElement; host.style.width = "480px"; host.style.height = "560px"; A.enterDive(); A.toggleWindow("joystick", true); A.pause(); });
+  await new Promise(f => setTimeout(f, 300)); await frame.addStyleTag({ content: "*{transition:none!important;animation:none!important;font-family:\"DejaVu Sans\",Verdana!important;letter-spacing:.12em!important}" });
+  await new Promise(f => setTimeout(f, 700)); for (const what of (await frame.evaluate(() => { window.__fill(); return window.__clash(); })).out) note(what, "480x560 nach Schriftwechsel im Tauchgang");
+  await context.close(); await browser.close();
+  const top = [...bad].sort((a, b) => b[1].length - a[1].length).slice(0, all ? 99 : 3).map(([what, at]) => `${what} (${at.length}x, z. B. ${at[0]})`);
+  report("O4", seen > 1e5 && !bad.size, `${seen} Texte und Bedienelemente in ${sizes} Ansichten an ${W.length} x ${H.length} Umbruchgrenzen, ${Object.keys(variants).length} Varianten${bad.size ? `; ${bad.size} Befundarten: ` + top.join(" | ") : ", nichts verdeckt, abgeschnitten oder verschwunden"}`);
 }
 
 // ---------------------------------------------------------------- C: Einstellungen der Steuerung
@@ -846,6 +917,7 @@ await Promise.all([want("N1") && shortcuts(), want("P1") && gamepad(), want("M1"
 if (want("L1")) await loss();
 if (want("T1")) await device();       // allein: misst Bildabstaende
 if (want("O3")) await layout();
+if (want("O4")) await edges();
 if (want("G1")) await renderer();     // allein: Ultra lastet einen Rechner ohne Grafikkarte aus
 const wrong = Object.entries(results).filter(([id, pass]) => pass === expected.includes(id)).map(([id]) => id);
 const missing = expected.filter(id => !(id in results) && !skipped.has(id));
