@@ -13,9 +13,36 @@ Alle nennenswerten Änderungen an diesem Repository stehen hier. Die Form folgt 
 
 - *Herunterladen* auf der Startseite liefert die Datei direkt von der Seite, nicht mehr aus dem Release.
 
+## [5.5.0]
+
+Ohne Release-Tag, seit dem 28. Dezember 2026 auf der Webseite. Neue Datei `NIGIN_Wasserwelt_v5_5_0.html`; 4.27.1, 5.2.1, 5.3.0 und 5.4.0 bleiben unverändert liegen. Alle bisherigen Spielstände laden weiterhin. Anlass waren Rückmeldungen und Bildschirmfotos vom Handy zu 5.4.0.
+
+### Hinzugefügt
+
+- Kamerafahrten: Beim Wechsel der Ansicht, beim Eintauchen und auf dem Weg zurück gleitet das Bild, statt zu springen.
+- Szenen blenden weich ineinander über.
+- Beim Ein- und Auftauchen läuft kurz Wasser über die Linse.
+- An der Oberfläche trägt das Wasser den Taucher: Er hebt und senkt sich mit den Wellen.
+
+### Geändert
+
+- Wasser: feinere Wellen in der Nähe, Sonnenglitzern aus einzelnen Lichtpunkten statt heller Flecken, weichere Spiegelung. Kein sichtbares Muster mehr, das sich wiederholt.
+- Berge und Uferwald mit mehr Einzelheiten: gegliederte Felswände ohne senkrechte Schlieren, einzelne Bäume am Waldrand, eine Uferlinie.
+- Grafikspeicher auf dem Handy in der Stufe *Auto* rund ein Fünftel kleiner. Adressleiste, Auflösungsregler und Szenenwechsel legen keine Bildpuffer mehr neu an.
+- Die Leiste mit den Stimmungen blendet am Rand aus, wenn dort noch etwas kommt.
+
+### Behoben
+
+- Im Wasser zeigte sich oft mitten im Bild ein Bogen mit Treppenkanten, der sich mit den Wellen veränderte. Ursache war eine harte Grenze in der Spiegelung der Berge.
+- Nach dem Auftauchen blieb der Blick nach unten gerichtet. Er richtet sich jetzt zum Horizont auf; wer selbst umherschaut, hat Vorrang.
+- Bei Wellengang schaltete das Bild an der Oberfläche zwischen über und unter Wasser hin und her.
+- Fällt die Grafik des Geräts aus, bleibt die Seite bedienbar, während sie neu startet. Nach dem dritten Ausfall innerhalb von 90 Sekunden geht es im Sparmodus weiter.
+- Ein Szenenwechsel oder ein gezogener Sonnenregler rechnet den Himmel in Schritten statt in einem einzigen langen Bild.
+- Hinter dem Fenster-Menü wurde das laufende Bild ständig weichgezeichnet, eine hohe Last für Handys.
+
 ## [5.4.0]
 
-Noch ohne Release-Tag. Neue Datei `NIGIN_Wasserwelt_v5_4_0.html`; 4.27.1, 5.2.1 und 5.3.0 bleiben unverändert liegen. Alle bisherigen Spielstände laden weiterhin.
+Ohne Release-Tag, seit dem 28. Dezember 2026 auf der Webseite. Neue Datei `NIGIN_Wasserwelt_v5_4_0.html`; 4.27.1, 5.2.1 und 5.3.0 bleiben unverändert liegen. Alle bisherigen Spielstände laden weiterhin.
 
 ### Hinzugefügt
 
@@ -125,7 +152,8 @@ Zwischenstand ohne Release, die Datei liegt nur im Verlauf (Commit e391ff6). Ebe
 - Erste Fassung in diesem Repository.
 
 [Unreleased]: https://github.com/marcohost33-maker/nigin-wasserwelt/compare/v4.27.1...HEAD
-[5.4.0]: https://github.com/marcohost33-maker/nigin-wasserwelt/compare/a039805...HEAD
+[5.5.0]: https://github.com/marcohost33-maker/nigin-wasserwelt/compare/9823aea...HEAD
+[5.4.0]: https://github.com/marcohost33-maker/nigin-wasserwelt/compare/a039805...9823aea
 [5.3.0]: https://github.com/marcohost33-maker/nigin-wasserwelt/compare/3f25c17...a039805
 [5.2.1]: https://github.com/marcohost33-maker/nigin-wasserwelt/compare/v4.27.1...3f25c17
 [5.0.1]: https://github.com/marcohost33-maker/nigin-wasserwelt/commit/e391ff6

@@ -1,6 +1,6 @@
 <h1 align="center">NIGIN · Wasserwelt</h1>
 
-<p align="center"><b><a href="https://marcohost33-maker.github.io/nigin-wasserwelt/NIGIN_Wasserwelt_v5_4_0.html">▶ Im Browser spielen</a></b> &nbsp;·&nbsp; <b><a href="https://marcohost33-maker.github.io/nigin-wasserwelt/">⬇ HTML herunterladen</a></b> &nbsp;·&nbsp; Version 5.4.0</p>
+<p align="center"><b><a href="https://marcohost33-maker.github.io/nigin-wasserwelt/NIGIN_Wasserwelt_v5_5_0.html">▶ Im Browser spielen</a></b> &nbsp;·&nbsp; <b><a href="https://marcohost33-maker.github.io/nigin-wasserwelt/">⬇ HTML herunterladen</a></b> &nbsp;·&nbsp; Version 5.5.0</p>
 <p align="center"><sub>Eine Datei · läuft offline · ohne Konto · die Welt sendet keine Daten</sub></p>
 
 <p align="center"><img src="docs/screenshot.jpg" width="720" alt="Bildschirmfoto aus der Wasserwelt beim Start: ein klarer, türkisblauer Bergsee mit feinen Wellen und Sonnenglitzer, dahinter bewaldete Ufer und verschneite Gipfel. Links der Titel „Wasser. Erleben.“ mit kurzer Einleitung, darunter die Stimmungen Spiegelstille, Brise, Aare, Abendlicht, Regen und Sturm sowie ein Play-Knopf, rechts unten der Knopf „Eintauchen und erkunden“."></p>
@@ -89,7 +89,7 @@ Das sind vereinfachte Modelle zum Verstehen, keine Entscheidungshilfe. In echtes
 
 ## Barrierefreiheit
 
-- **Reduzierte Bewegung:** Meldet das System „Bewegung reduzieren“, schaltet die Oberfläche Übergänge ab, blendet die Wetterüberlagerung aus und hält einzelne bewegte Bildeffekte an.
+- **Reduzierte Bewegung:** Meldet das System „Bewegung reduzieren“, schaltet die Oberfläche Übergänge ab, blendet die Wetterüberlagerung aus und hält einzelne bewegte Bildeffekte an. Kamerafahrten, Überblendungen und Wasser auf der Linse entfallen; Szenen und Ansichten wechseln sofort.
 - **Sichtbarer Fokus:** Knöpfe zeigen beim Bedienen mit der Tastatur einen deutlichen Fokusrahmen; im Fenster-Menü bleibt der Tastaturfokus im Menü.
 - **Nur Tastatur oder nur Gamepad:** Alles im Spiel ist ohne Maus erreichbar; mit dem Gamepad fehlen nur die Fokusansicht sowie Vollbild, der erste Ton und das Laden von Dateien, die der Browser erst nach Klick oder Tastendruck erlaubt.
 - **Tasten und Knöpfe umbelegen, Buchstaben abschalten:** Jede Aktion lässt sich auf der Tastatur und am Gamepad verlegen, die Sticks lassen sich tauschen. Wer diktiert oder leicht danebentippt, schaltet Buchstaben, Ziffern und Zeichen als Kürzel ganz ab (WCAG 2.1.4).
@@ -117,10 +117,10 @@ Das sind vereinfachte Modelle zum Verstehen, keine Entscheidungshilfe. In echtes
 
 ## Prüfsumme
 
-SHA-256 der aktuellen Fassung. `SHA256SUMS.txt` führt auch die früheren Fassungen 4.27.1, 5.2.1 und 5.3.0. Sie bleiben unverändert im Repository, damit alte Links weiter funktionieren.
+SHA-256 der aktuellen Fassung. `SHA256SUMS.txt` führt auch die früheren Fassungen 4.27.1, 5.2.1, 5.3.0 und 5.4.0. Sie bleiben unverändert im Repository, damit alte Links weiter funktionieren.
 
 ```
-96675b1dc38e9187ea7a718902c5b180046afbaea0ce81c1826b99319cb15f03  NIGIN_Wasserwelt_v5_4_0.html
+2078f8aa86d00ffe7412fec8779687cef536e6b4b68b186556cbd5f2ef942543  NIGIN_Wasserwelt_v5_5_0.html
 ```
 
 Was sich je Version geändert hat, steht in [CHANGELOG.md](CHANGELOG.md).
@@ -132,8 +132,8 @@ Bei jeder Änderung prüft GitHub Actions Prüfsummen, Versionsangaben, Links un
 ```
 python3 tests/check.py
 cd tests && npm ci --ignore-scripts && npx playwright install chromium
-node regression.mjs ../NIGIN_Wasserwelt_v5_4_0.html
-node mutation.mjs ../NIGIN_Wasserwelt_v5_4_0.html
+node regression.mjs ../NIGIN_Wasserwelt_v5_5_0.html
+node mutation.mjs ../NIGIN_Wasserwelt_v5_5_0.html
 node start.mjs lokal
 ```
 

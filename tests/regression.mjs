@@ -11,6 +11,7 @@
 //   E7  Ereignisse, die der Browser erst nach ihrem Bild zustellt (WebKit), wirken trotzdem gleich lang
 //   E8  Echte Tastendruecke im laufenden Spiel bei langsamen Bildern: Weg = wirkliche Haltezeit
 //   A1  Auftauchen (R) ignoriert vorher gehaltene Tasten, ein neuer Druck auf Auf oder Ab bricht es ab
+//   A2  Nach dem Auftauchen richtet sich der Blick zum Horizont auf, eigenes Umschauen hat Vorrang, und das Auge bleibt auch bei Sturm ueber den Wellen
 //   S1  Jeder eigene Spielstand laedt wieder, auch ueber dem Flachwasserfeld (Raster ueber fuenf Laborexperimente)
 //   O1  Bedienelemente unter der offenen Seitenleiste sind weder sichtbar noch fokussierbar
 //   O2  Die Schliessen-Knoepfe verdecken keinen Live-Messwert
@@ -32,6 +33,10 @@
 //   H2  Hydro-Aufgaben: Ergebnisse gegen unabhaengige Formeln und ein feineres Gitter, richtige und falsche Vorhersagen, Spielwelt unberuehrt
 //   M1  Lichtkern mit E, Wasserring per Tipp, Zoom mit zwei Fingern und Trackpad
 //   L1  Faellt die Grafik mitten in Qualitaetswechsel und Groessenaenderung aus, kommt sie ohne Fehler zurueck
+//   R1  Auf dem Handy legen Adressleiste, Aufloesungsregler und Szenenwechsel keine grossen Bildpuffer neu an, nichts wird weichgezeichnet,
+//       nach einem Grafikverlust bleibt die Seite bedienbar, und nach dem dritten in Folge laeuft sie im Sparmodus weiter
+//   J1  Die Spiegelung der Berge laeuft weich in den Himmel aus, auch unscharf: keine Kante im Wasser
+//   J2  Szenen blenden vom alten Bild aus ueber, auch im Tauchgang mit Lichtstrahlen; mit reduzierter Bewegung wechseln sie sofort
 //   W1  Wasserphysik: eingebaute Pruefungen und Dammbruch gegen die exakte Loesung nach Stoker, Fehler sinkt mit feinerem Raster
 //   Y1  Bedienhilfe: axe-core ohne Befund, lange Meldungen bleiben lesbar lange stehen, im hohen Kontrast ist die Auswahl erkennbar, fremder Code wird blockiert
 //   V1  Der Vollbildknopf erscheint nur, wo Vollbild moeglich ist
@@ -75,6 +80,8 @@ const VIRTUAL = `(() => { let now = 1000, cb = null;
 
 // Mit virtueller Uhr zaehlt nur die Spiellogik: Die WebGL-Zeichenbefehle entfallen, alles andere laeuft wie im Spiel.
 const NODRAW = `for (const k of ["drawArrays", "drawElements", "drawArraysInstanced", "drawElementsInstanced"]) WebGL2RenderingContext.prototype[k] = () => {};`;
+// VIRTUAL merkt sich nur den letzten Wunsch nach einem Bild, damit startet die Grafik nie. Wer sie braucht, bekommt hier alle Wuensche bedient.
+const WITH_GL = `${VIRTUAL}\n${NODRAW}\n(() => { let list = []; window.requestAnimationFrame = f => list.push(f); window.__v.frame = t => { window.__v.to(t); const run = list; list = []; for (const f of run) f(t); }; })();`;
 // Layoutpruefungen brauchen kein 3D-Bild: Ohne WebGL2 zeigt das Spiel seine 2D-Ansicht mit derselben Bedienoberflaeche.
 const FLAT = `(() => { const get = HTMLCanvasElement.prototype.getContext;
   HTMLCanvasElement.prototype.getContext = function (kind, ...rest) { return /webgl/.test(kind) ? null : get.call(this, kind, ...rest); }; })();`;
@@ -91,6 +98,14 @@ async function open(viewport, virtual, { flat, init, ...options } = {}) {
   await page.evaluate(() => { window.NiginWaterStudio.pause(); window.NiginWaterStudio.setQuality("eco"); });
   return { browser, page, errors };
 }
+
+// Das Spiel startet die Grafik erst nach dem ersten gezeichneten Bild. Auf einem ausgelasteten Rechner kommt das spaet; wer nur einmal
+// nachsieht, haelt WebGL2 dann fuer nicht vorhanden. Hier wird gewartet, bis sich das Spiel fuer WebGL2 oder den 2D-Modus entschieden hat.
+const graphics = async page => {
+  const state = () => page.evaluate(() => [window.NiginWaterStudio.getMetrics().webgl, document.getElementById("gpuStatus")?.textContent ?? "unbekannt"]);
+  await page.waitForFunction(() => window.NiginWaterStudio.getMetrics().webgl || document.getElementById("gpuStatus")?.textContent !== "GRAFIK WIRD VORBEREITET", null, { polling: 50, timeout: 60000 }).catch(() => {});
+  const [webgl, text] = await state(); return { webgl, text };
+};
 
 // Wartet, bis der Taucher nach echtem Tastendruck steigt, statt auf eine feste Zeit. Je Bild rechnet das Spiel nur einen kleinen Schritt: Bei
 // 400 ms je Bild (WebKit in der CI) sind es kurz nach dem Loslassen erst 0,30 m. Kommt die Taste nicht an, bleibt es bei rund 0,01 m.
@@ -553,7 +568,8 @@ async function controls() {
 // ---------------------------------------------------------------- G: Renderer
 async function renderer() {
   const { browser, page, errors } = await open({ width: 480, height: 300 }, false, { deviceScaleFactor: 2 });
-  if (!await page.evaluate(() => window.NiginWaterStudio.getMetrics().webgl)) { if (needGL) report("G1", false, "WebGL2 fehlt"); else { console.log("INFO G1: kein WebGL2 in diesem Browser, nicht geprueft"); skipped.add("G1"); } await browser.close(); return; }
+  const gpu = await graphics(page);
+  if (!gpu.webgl) { if (needGL) report("G1", false, `WebGL2 fehlt, das Spiel meldet: ${gpu.text}`); else { console.log("INFO G1: kein WebGL2 in diesem Browser, nicht geprueft"); skipped.add("G1"); } await browser.close(); return; }
   const lines = [], bad = [];
   for (const q of ["eco", "auto", "high", "ultra"]) {
     const m = await page.evaluate(async q => {
@@ -766,17 +782,28 @@ async function device() {
   if (!slow || slow.gl && (["flüssig", "gut spielbar"].includes(slow.rating) || !(slow.real > 35))) bad.push(`Rueckstand der Grafik nicht erkannt: ${slow && `${slow.rating}, ${slow.real?.toFixed(0)} ms je Bild`}`);
   else log.push(slow.gl ? `Rueckstand erkannt: Takt ${slow.median.toFixed(0)} ms, wirklich ${slow.real.toFixed(0)} ms je Bild, ${slow.rating}` : "kein WebGL2, Rueckstand nicht geprueft");
   await browser.close();
-  // Nachgebildete Grafik, deren Tempo feststeht: 60 ms je Bild. Einmal meldet sie jeden Zaun sofort, einmal erst, wenn nichts mehr ansteht. Beide Male muss der Test 60 ms finden.
-  if (slow?.gl) for (const late of [false, true]) {
+  // Nachgebildete Grafik, deren Tempo feststeht: 60 ms je Bild. Sie meldet jeden Zaun sofort oder erst, wenn nichts mehr ansteht; im dritten Fall stockt dazu der Rechner bei einzelnen Bildern.
+  // Sollwert ist die wirklich vergangene Zeit vom freien Beginn bis zum letzten fertigen Bild. Feste 60 ms waeren falsch, sobald der Rechner stockt: Dann ist die Grafik zwischendurch arbeitslos.
+  // Zaeune und Bilder der Grafikvorbereitung laufen zur gleichen Zeit. Der Aufrufer unterscheidet sie, nicht der Zeitpunkt.
+  if (slow?.gl) for (const [late, stalls] of [[false, []], [true, []], [true, [20, 20, 180, 20, 20, 20, 200]]]) {
     const { browser, page, errors } = await open({ width: 480, height: 320 });
-    const x = await page.evaluate(async late => {
-      const G = WebGL2RenderingContext.prototype, cost = 60; let busy = 0, drawn = false; await window.NiginWaterStudio.deviceTest({ settle: 50, measure: 50, context: false, scenes: 1 });
-      for (const f of ["drawArrays", "drawElements", "drawArraysInstanced", "drawElementsInstanced"]) G[f] = () => { if (drawn) return; drawn = true; Promise.resolve().then(() => { drawn = false; }); busy = Math.max(busy, performance.now()) + cost; };
-      const signal = G.SIGNALED, wait = G.UNSIGNALED; G.fenceSync = () => ({ at: busy }); G.deleteSync = () => {}; G.getSyncParameter = f => performance.now() >= (late ? busy : f.at) ? signal : wait;
-      const q = await window.NiginWaterStudio.deviceTest({ settle: 400, measure: 400, context: false, scenes: 1 }); return q && { ...q.runs[0], cost };
-    }, late);
-    const want = x && Math.max(x.cost, x.median); if (!x || !(Math.abs(x.real / want - 1) < .25)) bad.push(`Grafik mit 60 ms je Bild${late ? ", spaet gemeldet" : ""}: gemessen ${x?.real?.toFixed(0)} ms (${x?.count} Bilder)`); else log.push(`nachgebildete Grafik ${x.cost} ms, gemessen ${x.real.toFixed(0)} ms`);
-    if (errors.length) bad.push(errors[0]); await browser.close();
+    const x = await page.evaluate(async ([late, stalls]) => {
+      const G = WebGL2RenderingContext.prototype, cost = 60, now = () => performance.now(), from = name => new Error().stack.includes(name), frames = [], fences = []; let busy = 0, drawn = false; await window.NiginWaterStudio.deviceTest({ settle: 50, measure: 50, context: false, scenes: 1 });
+      for (const f of ["drawArrays", "drawElements", "drawArraysInstanced", "drawElementsInstanced"]) G[f] = () => {
+        if (drawn) return; drawn = true; Promise.resolve().then(() => { drawn = false; });
+        const t = now(), rest = stalls[frames.length % stalls.length] ?? 0; busy = Math.max(busy, t) + cost; frames.push({ t, warm: from("warmPaint") }); while (now() - t < rest);
+      };
+      const signal = G.SIGNALED, wait = G.UNSIGNALED; G.fenceSync = () => { const f = { at: busy, made: now() }; if (from("gpuLag")) fences.push(f); return f; }; G.deleteSync = () => {};
+      G.getSyncParameter = f => { const t = now(); if (t < (late ? busy : f.at)) return wait; f.free ??= t; f.left ??= Math.max(0, busy - t); return signal; };
+      const q = await window.NiginWaterStudio.deviceTest({ settle: 400, measure: 400, context: false, scenes: 1 }); if (!q) return null;
+      const r = q.runs[0], [begin, end] = fences; if (fences.length !== 2) return { ...r, bad: `${fences.length} statt 2 Zaeune` };
+      if (!(Math.max(begin.left, end.left) <= cost)) return { ...r, bad: "Grafik war vor oder nach der Messung nicht fertig" };
+      const inside = frames.filter(f => f.t > begin.free && f.t < end.made), shown = inside.filter(f => !f.warm).length, n = r.count + 1, want = (end.free - begin.free) / n;
+      return { ...r, want, bad: Math.abs(shown - n) > 1 ? `${shown} Bilder gezeichnet` : r.real * n < inside.length * cost * .95 ? "schneller als die Grafik" : Math.abs(r.real / want - 1) > .1 ? "falsche Dauer" : "" };
+    }, [late, stalls]);
+    const name = `Grafik mit 60 ms je Bild${late ? ", spaet gemeldet" : ""}${stalls.length ? ", Rechner stockt" : ""}`, seen = x && `gemessen ${x.real.toFixed(0)} ms${x.want ? `, wirklich ${x.want.toFixed(0)} ms` : ""} (${x.count} Bilder)`;
+    if (!x || x.bad) bad.push(`${name}: ${x ? `${x.bad}, ${seen}` : "kein Ergebnis"}`); else log.push(`${name}: ${seen}`);
+    if (errors.length) bad.push(errors[0]); await browser.close(); if (!x || x.bad) break;   // die weiteren Faelle bauen darauf auf und koennten je 40 s warten
   }
   // Der Ausfall meldet sich erst nach der Frist des Geraetetests. Die Grafik muss trotzdem zurueckkommen.
   if (slow?.gl) {
@@ -1049,7 +1076,8 @@ async function gestures() {
 // ---------------------------------------------------------------- L: Grafikverlust zur Unzeit
 async function loss() {
   const { browser, page, errors } = await open({ width: 480, height: 300 }), bad = [];
-  if (!await page.evaluate(() => window.NiginWaterStudio.getMetrics().webgl)) { if (needGL) report("L1", false, "WebGL2 fehlt"); else { console.log("INFO L1: kein WebGL2 in diesem Browser, nicht geprueft"); skipped.add("L1"); } return browser.close(); }
+  const gpu = await graphics(page);
+  if (!gpu.webgl) { if (needGL) report("L1", false, `WebGL2 fehlt, das Spiel meldet: ${gpu.text}`); else { console.log("INFO L1: kein WebGL2 in diesem Browser, nicht geprueft"); skipped.add("L1"); } return browser.close(); }
   const log = await page.evaluate(async () => {
     const A = window.NiginWaterStudio, c = document.getElementById("gl"), wait = ms => new Promise(f => setTimeout(f, ms)),
       // Gewartet wird in Schritten statt nach der Uhr: loseContext haelt die Seite an, bis die Grafik fertig ist, ohne Grafikkarte viele Sekunden. Eine Frist nach der Uhr liefe derweil ab.
@@ -1118,6 +1146,109 @@ async function access() {
   report("Y1", !bad.length, bad.length ? bad.join(" | ") : `axe-core ${states} Ansichten ohne Befund, bis ${rules} Regeln erfuellt, Schrift und Hintergrund wechseln zusammen, lange Meldung bleibt stehen, fremder Code und Netz blockiert${c.forced ? ", hoher Kontrast unterscheidbar" : ", hoher Kontrast hier nicht pruefbar"}`);
 }
 
+// ---------------------------------------------------------------- A2: Auftauchen
+async function surfaced() {
+  const bad = [], low = [], errors = [], r = {};
+  for (const reducedMotion of ["no-preference", "reduce"]) { const one = await open({ width: 320, height: 240 }, true, { reducedMotion });
+  Object.assign(r, await one.page.evaluate(still => { const A = window.NiginWaterStudio, v = window.__v, out = {};
+    const gl = document.getElementById("gl"), finger = (type, y, t) => v.fire(gl, type, { pointerId: 5, pointerType: "touch", button: 0, clientX: 160, clientY: y }, t); gl.setPointerCapture = () => {};
+    const run = (scene, seconds, { pitch = -.9, start = -4.1, look = 0, rise = true } = {}) => {
+      A.usePreset(scene); A.enterDive(); A.pause(); const save = JSON.parse(A.exportSave()); Object.assign(save.state, { explore: true, player: [0, start, 0], pitch, flow: 0, t: 30 });
+      if (!A.importSave(save)) throw Error("Vorzustand abgelehnt"); document.activeElement?.blur();
+      let t = v.now() + 1000, up = false, dips = 0, low = 9, first = null; v.to(t); A.play(); v.frame(t); if (rise) A.ascend();
+      for (let k = 0; k < seconds * 60; k++) { t += 1000 / 60; if (look && k === look * 60) { finger("pointerdown", 60, t); finger("pointermove", 100, t + 1); finger("pointermove", 180, t + 2); finger("pointerup", 180, t + 3); } v.frame(t);
+        const q = A.getState(), eye = q.player[1] + .22 - A.getWaterHeight(q.player[0], q.player[2], q.t); if (!up && eye > .2) { up = true; first = k / 60; } if (up) { low = Math.min(low, eye); if (eye < 0) dips++; } }
+      const q = A.getState(); A.pause(); return { pitch: q.pitch, up, first, dips, low }; };
+    if (still) return { reduced: run("breeze", 6), quiet: A.getVisualOptions().reducedMotion };
+    for (const scene of ["calm", "breeze", "rain", "storm"]) out[scene] = run(scene, scene === "storm" ? 25 : 12);
+    out.look = run("breeze", 12, { look: 4 });
+    out.stay = run("breeze", 3, { rise: false });
+    return out; }, reducedMotion === "reduce")); errors.push(...one.errors); await one.browser.close(); }
+  if (!r.quiet) bad.push("reduzierte Bewegung nicht erkannt");
+  for (const id of ["calm", "breeze", "rain", "storm", "reduced"]) { const q = r[id]; low.push(q.low); if (!q.up) bad.push(`${id}: kommt nicht hoch`); if (Math.abs(q.pitch) > .12) bad.push(`${id}: Blick bleibt bei ${q.pitch.toFixed(2)}`); if (q.dips) bad.push(`${id}: Auge ${q.dips} Bilder unter Wasser`); }
+  if (Math.abs(r.look.pitch) < .15) bad.push(`eigenes Umschauen wird ueberstimmt (${r.look.pitch.toFixed(2)})`); if (Math.abs(r.stay.pitch + .9) > 1e-6) bad.push("Blick aendert sich ohne Auftauchen");
+  report("A2", !bad.length && !errors.length, bad.length || errors.length ? [...bad, ...errors.slice(0, 1)].join(" | ") : `Blick am Horizont in vier Wetterlagen, Auge mindestens ${Math.min(...low).toFixed(2)} m ueber den Wellen, eigenes Umschauen bleibt`);
+}
+
+// ---------------------------------------------------------------- R1: Speicher und Grafikverlust auf dem Handy
+// Zaehlt, was die Seite an grossen Bildpuffern anlegt, und gibt sich als Geraet mit Grafikkarte aus: Ohne sie ruht der Aufloesungsregler.
+const COUNT = `(() => { const G = WebGL2RenderingContext.prototype, big = window.__big = [], wrap = (n, f) => { const o = G[n]; G[n] = function (...a) { f(a); return o.apply(this, a); }; };
+  wrap("texImage2D", a => { if (typeof a[3] === "number" && a[3] * a[4] >= 60000) big.push(a[3] + "x" + a[4]); }); wrap("renderbufferStorageMultisample", a => { if (a[3] * a[4] >= 60000) big.push(a[3] + "x" + a[4]); });
+  const get = G.getParameter; G.getParameter = function (k) { return k === 0x9246 || k === 0x1F01 ? "Testgrafik" : get.call(this, k); }; })();`;
+async function memory() {
+  const { browser, page, errors } = await open({ width: 390, height: 700 }, false, { init: WITH_GL + COUNT, hasTouch: true, ...(engine === "firefox" ? {} : { isMobile: true }) }), bad = [];
+  // Mit angehaltener Uhr startet die Grafik erst, wenn die Pruefung Bilder weiterschaltet.
+  if (!await page.evaluate(async () => { for (let k = 0; !window.NiginWaterStudio.getMetrics().webgl && k < 1500; k++) { window.__v.frame(window.__v.now() + 16); await new Promise(f => setTimeout(f, 20)); } return !!window.NiginWaterStudio.getMetrics().webgl; })) { if (needGL) report("R1", false, "WebGL2 fehlt"); else { console.log("INFO R1: kein WebGL2 in diesem Browser, nicht geprueft"); skipped.add("R1"); } return browser.close(); }
+  await page.evaluate(() => { const A = window.NiginWaterStudio, v = window.__v; window.__run = (n, ms) => { for (let k = 0; k < n; k++) v.frame(v.now() + ms); }; window.__new = f => { const n = window.__big.length; f(); return window.__big.slice(n); }; A.setQuality("auto"); });
+  const coarse = await page.evaluate(() => matchMedia("(pointer:coarse)").matches);
+  await page.waitForFunction(() => { const m = () => window.NiginWaterStudio.getMetrics(), n = m().renderedFrames; window.__run(1, 300); return m().panorama > 0 && m().renderedFrames > n; }, null, { polling: 50, timeout: 60000 });
+  const gov = await page.evaluate(() => { const A = window.NiginWaterStudio, size = () => A.getMetrics().sceneSize, points = () => size()[0] * size()[1]; A.play(); window.__run(5, 16);
+    // Eine langsame Grafik: Die Zeit je Bild folgt der Zahl der gerechneten Punkte. Bliebe sie gleich, naehme der Regler das Senken zurueck.
+    const from = size().join("x"), full = points(), made = window.__new(() => { for (let k = 0; k < 400; k++) window.__run(1, 6 + 32 * points() / full); }), to = size().join("x"); return { from, to, made }; });
+  if (gov.from === gov.to) bad.push(`Aufloesung bleibt trotz langsamer Grafik auf ${gov.to}`); if (gov.made.length) bad.push(`Aufloesungsregler legt ${gov.made.length} Puffer an`);
+  if (coarse) { const before = await page.evaluate(() => window.__big.length);
+    for (const h of [652, 640, 700]) { await page.setViewportSize({ width: 390, height: h }); await page.evaluate(() => window.__run(3, 16)); await page.waitForTimeout(220); } await page.evaluate(() => window.__run(3, 16));
+    const made = await page.evaluate(n => window.__big.slice(n), before); if (made.length) bad.push(`Adressleiste legt ${made.length} Puffer an`); }
+  const scenes = await page.evaluate(() => { const A = window.NiginWaterStudio, go = n => { for (let k = 0; k < n; k++) for (const b of document.querySelectorAll("[data-quick]")) { b.click(); window.__run(12, 16); } }; const first = window.__new(() => go(1)).length, later = window.__new(() => go(4)).length; return { first, later, scene: A.getState().scene }; });
+  if (scenes.first > 1 || scenes.later) bad.push(`Szenenwechsel legen ${scenes.first} und danach ${scenes.later} Puffer an`);
+  const blur = await page.evaluate(() => { document.getElementById("windowToggle").click(); const hit = [...document.querySelectorAll("body *")].filter(e => (getComputedStyle(e).backdropFilter || "none") !== "none").map(e => e.id || e.className); document.getElementById("windowToggle").click(); return hit; });
+  if (blur.length) bad.push(`Weichzeichner ueber dem laufenden Bild: ${blur.slice(0, 3).join(", ")}`);
+  const loss = await page.evaluate(async () => { const A = window.NiginWaterStudio, c = document.getElementById("gl"), wait = ms => new Promise(f => setTimeout(f, ms)), out = []; let atOnce = null; c.addEventListener("webglcontextrestored", () => { atOnce = !!A.getMetrics().webgl; });
+    for (let n = 0; n < 3; n++) { const x = c.getContext("webgl2").getExtension("WEBGL_lose_context"); let gone = false; atOnce = null; c.addEventListener("webglcontextlost", () => { gone = true; }, { once: true }); x.loseContext(); for (let k = 0; !gone && k < 200; k++) await wait(20); await wait(30); x.restoreContext();
+      const seen = A.getMetrics().renderedFrames; for (let k = 0; (atOnce === null || A.getMetrics().renderedFrames < seen + 2) && k < 1500; k++) { await wait(20); window.__run(1, 16); } out.push([atOnce, !!A.getMetrics().webgl, A.getState().quality].join()); } return out; });
+  if (loss.join(" ") !== "false,true,auto false,true,auto false,true,eco") bad.push(`Grafikverlust (sofort fertig, zurueck, Stufe): ${loss.join(" ")}`);
+  report("R1", !bad.length && !errors.length, bad.length || errors.length ? [...bad, ...errors.slice(0, 1)].join(" | ") : `Regler ${gov.from} auf ${gov.to} ohne neuen Puffer${coarse ? ", Adressleiste ebenso" : ""}, 30 Szenenwechsel mit ${scenes.first} Puffer, dreimal Grafikverlust, danach Sparmodus`);
+  await browser.close();
+}
+
+// ---------------------------------------------------------------- J1: Kante in der Spiegelung
+// Rechnet mit dem Shader aus dem Spiel, aber mit eigenen Bildern: Berge bis fast zum oberen Rand des Panoramas, darueber einfarbiger Himmel.
+async function mirror() {
+  const { browser, page, errors } = await open({ width: 320, height: 240 }, false, { init: `window.__draw = WebGL2RenderingContext.prototype.drawArrays;${WITH_GL}(() => { const o = WebGL2RenderingContext.prototype.shaderSource; window.__src = []; WebGL2RenderingContext.prototype.shaderSource = function (s, t) { window.__src.push(t); return o.call(this, s, t); }; })();` });
+  const r = await page.evaluate(async () => {
+    for (let k = 0; !window.__src.some(t => t.includes("vec3 landMix(")) && k < 400; k++) { window.__v.frame(window.__v.now() + 16); await new Promise(f => setTimeout(f, 25)); }
+    const text = window.__src.find(t => t.includes("vec3 landMix(")); if (!text) return document.createElement("canvas").getContext("webgl2") ? null : { skip: true };
+    const c = Object.assign(document.createElement("canvas"), { width: 6, height: 600 }), g = c.getContext("webgl2", { antialias: false }), P = g.createProgram(), add = (kind, t) => { const s = g.createShader(kind); g.shaderSource(s, t); g.compileShader(s); if (!g.getShaderParameter(s, g.COMPILE_STATUS)) throw Error(g.getShaderInfoLog(s)); g.attachShader(P, s); };
+    const out = /out\s+vec4\s+(\w+)\s*;/.exec(text)[1];
+    add(g.VERTEX_SHADER, "#version 300 es\nvoid main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(p,0.,1.);}");
+    add(g.FRAGMENT_SHADER, text.slice(0, text.lastIndexOf("void main")).replace(/^\s*(flat\s+)?in\s+[^;]+;/gm, "") + `void main(){float e=mix(.12,.42,gl_FragCoord.y/600.);vec3 c=landMix(normalize(vec3(1.,e,.2)),vec3(.5),floor(gl_FragCoord.x)+1.);${out}=vec4(c.g,c.g,c.g,1.);}`);
+    g.linkProgram(P); if (!g.getProgramParameter(P, g.LINK_STATUS)) throw Error(g.getProgramInfoLog(P)); g.useProgram(P);
+    const W = 64, H = 256, tex = (unit, name, w, h, f) => { g.activeTexture(g.TEXTURE0 + unit); g.bindTexture(g.TEXTURE_2D, g.createTexture()); const d = new Uint8Array(w * h * 4); for (let i = 0; i < w * h; i++) d.set(f(Math.floor(i / w)), i * 4); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, w, h, 0, g.RGBA, g.UNSIGNED_BYTE, d); g.generateMipmap(g.TEXTURE_2D);
+      g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE); const u = g.getUniformLocation(P, name); if (u) g.uniform1i(u, unit); };
+    tex(0, "uSky", 4, 4, () => [128, 128, 128, 255]); tex(1, "uPanoA", W, H, y => [128, 128, 85, y < H * .97 ? 255 : 0]); tex(2, "uPanoB", W, H, () => [10, 128, 0, 255]); tex(3, "uNoise", 4, 4, () => [128, 128, 128, 128]);
+    g.uniform1f(g.getUniformLocation(P, "uLandscape"), 1); g.uniform3f(g.getUniformLocation(P, "uSunDir"), .4, .5, .7); g.uniform3f(g.getUniformLocation(P, "uSunCol"), .2, .2, .2); g.uniform3f(g.getUniformLocation(P, "uAmbCol"), .02, .02, .02);
+    g.bindVertexArray(g.createVertexArray()); g.viewport(0, 0, 6, 600); window.__draw.call(g, g.TRIANGLES, 0, 3); const d = new Uint8Array(6 * 600 * 4); g.readPixels(0, 0, 6, 600, g.RGBA, g.UNSIGNED_BYTE, d);
+    return { error: g.getError(), rows: [3, 4, 5].map(x => { let jump = 0, lo = 255, hi = 0; for (let y = 0; y < 600; y++) { const v = d[(y * 6 + x) * 4]; lo = Math.min(lo, v); hi = Math.max(hi, v); if (y) jump = Math.max(jump, Math.abs(v - d[((y - 1) * 6 + x) * 4])); } return [jump, hi - lo]; }) };
+  }).catch(e => ({ fail: String(e).slice(0, 300) }));
+  if (r?.skip && !needGL) { console.log("INFO J1: kein WebGL2 in diesem Browser, nicht geprueft"); skipped.add("J1"); return browser.close(); }
+  // Weich ausgelaufen verteilt sich der Uebergang auf viele Zeilen. Die harte Umschaltung brachte rund ein Drittel davon in einer einzigen.
+  const bad = !r || r.skip ? [r ? "WebGL2 fehlt" : "Shader nicht gefunden"] : r.fail ? [r.fail] : [...r.rows.filter(([jump, range]) => range < 40 || jump > .12 * range).map(([jump, range]) => `Kante: ${jump} von ${range} Stufen zwischen zwei Zeilen`), ...(r.error ? [`WebGL-Fehler ${r.error}`] : [])];
+  report("J1", !bad.length && !errors.length, bad.length || errors.length ? [...bad, ...errors.slice(0, 1)].join(" | ") : `Berge laufen in den Himmel aus, groesster Schritt ${r.rows.map(([j, q]) => `${j} von ${q}`).join(", ")} Stufen bei drei Unschaerfen`);
+  await browser.close();
+}
+
+// ---------------------------------------------------------------- J2: Ueberblenden
+// Hier wird wirklich gezeichnet, nur die Uhr steht still. Der erfundene Name der Grafik haelt den Automatikmodus in voller Darstellung.
+const DRAWN = `(() => { const G = WebGL2RenderingContext.prototype, keep = [G.drawElements, G.drawArrays, G.drawArraysInstanced, G.drawElementsInstanced]; ${WITH_GL}
+  ["drawElements", "drawArrays", "drawArraysInstanced", "drawElementsInstanced"].forEach((n, i) => { G[n] = keep[i]; });
+  const get = G.getParameter; G.getParameter = function (k) { return k === 0x9246 || k === 0x1F01 ? "Testgrafik" : get.call(this, k); }; })();`;
+async function dissolve() {
+  const bad = [], errors = [], r = {};
+  for (const reducedMotion of ["no-preference", "reduce"]) { const one = await open({ width: 200, height: 300 }, false, { init: DRAWN, reducedMotion });
+  const q = await one.page.evaluate(async still => { const A = window.NiginWaterStudio, v = window.__v, g = document.getElementById("gl"), x = Object.assign(document.createElement("canvas"), { width: 20, height: 30 }).getContext("2d", { willReadFrequently: true });
+    const run = n => { for (let k = 0; k < n; k++) v.frame(v.now() + 16); }, pic = () => { x.drawImage(g, 0, 0, 20, 30); return x.getImageData(0, 0, 20, 30).data; }, off = (a, b) => a.reduce((s, q, i) => s + Math.abs(q - b[i]), 0) / a.length, wait = () => new Promise(f => setTimeout(f, 20));
+    A.setQuality("auto"); // fertig, sobald nach dem Start der Grafik wieder Bilder dazukommen
+    for (let k = 0, ready = false; !ready && k < 1500; k++) { const m = A.getMetrics(), n = m.renderedFrames; v.frame(v.now() + 300); ready = m.webgl && m.panorama > 0 && A.getMetrics().renderedFrames > n; await wait(); }
+    if (!A.getMetrics().webgl) return null; const out = {};
+    for (const [name, dive] of still ? [["reduziert", false]] : [["oben", false], ["Tauchgang", true]]) { A.usePreset("breeze"); if (dive) A.enterDive(); A.play(); run(14); const old = pic();
+      document.querySelector("[data-preset=sunset]").click(); run(1); const first = pic(); run(still ? 12 : 34); const mid = pic(); run(60); const last = pic(); out[name] = [off(old, first), off(old, mid), off(mid, last), off(old, last)]; A.pause(); if (dive) A.leaveDive(); }
+    return out; }, reducedMotion === "reduce"); errors.push(...one.errors); await one.browser.close();
+  if (q) { Object.assign(r, q); continue; } if (needGL) report("J2", false, "WebGL2 fehlt"); else { console.log("INFO J2: kein WebGL2 in diesem Browser, nicht geprueft"); skipped.add("J2"); } return; }
+  for (const id of ["oben", "Tauchgang"]) { const [first, mid, rest, all] = r[id]; if (all < 8) bad.push(`${id}: Szene aendert sich kaum`); if (first > .15 * all) bad.push(`${id}: springt im ersten Bild um ${first.toFixed(1)} von ${all.toFixed(1)}`); if (mid < .1 * all || rest < .1 * all) bad.push(`${id}: kein Uebergang`); }
+  if (r.reduziert[0] < .6 * r.reduziert[3]) bad.push("reduzierte Bewegung blendet trotzdem");
+  report("J2", !bad.length && !errors.length, bad.length || errors.length ? [...bad, ...errors.slice(0, 1)].join(" | ") : `erstes Bild nur ${r.oben[0].toFixed(1)} und ${r.Tauchgang[0].toFixed(1)} Stufen neben dem alten, Wechsel ${r.oben[3].toFixed(0)} und ${r.Tauchgang[3].toFixed(0)}; mit reduzierter Bewegung sofort`);
+}
+
 // E8, E5 und U2 laufen allein. Sie brauchen echte Bilder, und die bekommt in Firefox nur das oberste Fenster: Verdeckte Fenster
 // zeichnen dort nach 1, 2, 4, 8 ... Sekunden, also fast nicht mehr. Ausserdem bremsen andere Pruefungen die Bilder zusaetzlich.
 if (want("E8")) await live();
@@ -1132,6 +1263,8 @@ await Promise.all([safely("P2", padEverywhere), safely("P3", padMap), safely("S2
 await safely("U1", keymap);
 await safely("U2", keyboardOnly);
 await safely("H2", tasks);
+await Promise.all([safely("A2", surfaced), safely("J1", mirror), safely("J2", dissolve)]);
+await safely("R1", memory);
 if (want("L1")) await loss();
 if (want("T1")) await device();       // allein: misst Bildabstaende
 if (want("O3")) await layout();
