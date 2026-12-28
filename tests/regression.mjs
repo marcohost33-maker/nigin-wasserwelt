@@ -82,7 +82,7 @@ const FLAT = `(() => { const get = HTMLCanvasElement.prototype.getContext;
 async function open(viewport, virtual, { flat, init, ...options } = {}) {
   const browser = await launch(flat), page = await (await browser.newContext({ viewport, deviceScaleFactor: 1, ...options })).newPage(), errors = [];
   if (!version) console.log(version = `${engine} ${browser.version()}`);
-  listen(page, errors); page.setDefaultTimeout(15000);
+  listen(page, errors);
   if (virtual) await page.addInitScript(VIRTUAL + "\n" + NODRAW);
   if (flat) await page.addInitScript(FLAT);
   if (init) await page.addInitScript(init);
@@ -218,18 +218,19 @@ async function inputs() {
 async function clock() {
   const { browser, page } = await open({ width: 320, height: 240 }, false);
   await page.evaluate(() => {
-    window.__log = []; let frame = 0;
+    window.__log = []; window.__frames = 0; let frame = 0;
     for (const type of ["keydown", "keyup"]) document.addEventListener(type, e => window.__log.push({ age: performance.now() - e.timeStamp, late: frame - e.timeStamp }), true);
-    const loop = t => { frame = t; const end = performance.now() + 60; while (performance.now() < end); window.__raf = performance.now() - t; requestAnimationFrame(loop); };
+    const loop = t => { frame = t; window.__frames++; const end = performance.now() + 60; while (performance.now() < end); window.__raf = performance.now() - t; requestAnimationFrame(loop); };
     requestAnimationFrame(loop);
   });
   for (let i = 0; i < 12; i++) { await page.keyboard.press("ShiftLeft", { delay: 10 + 7 * i }); await page.waitForTimeout(13); }
-  await page.waitForFunction(() => window.__log.length === 24 && window.__raf !== undefined);
-  const { log, raf } = await page.evaluate(() => ({ log: window.__log, raf: window.__raf }));
+  // Uhr statt Bildtakt zum Warten, und eine Mindestzahl Bilder: Steht das Bild, sagt der Lauf nichts aus und darf nicht bestehen.
+  await page.waitForFunction(() => window.__log.length >= 24 && window.__frames >= 5, null, { polling: 50 }).catch(() => {});
+  const { log, raf, frames } = await page.evaluate(() => ({ log: window.__log, raf: window.__raf ?? NaN, frames: window.__frames }));
   const ages = log.map(x => x.age), late = Math.max(...log.map(x => x.late));
   // Prueft nur die Zeitbasis. Wie spaet zugestellt wird, haengt vom Rechner ab; die Folgen pruefen E7 und E8.
-  report("E5", [...ages, raf].every(x => x > -20 && x < 60000),
-    `24 Ereignisse, Alter bei Zustellung ${Math.min(...ages).toFixed(1)} bis ${Math.max(...ages).toFixed(1)} ms, Bild ${raf.toFixed(1)} ms; spaetestens ${late.toFixed(1)} ms nach dem Bildbeginn`);
+  report("E5", log.length === 24 && frames >= 5 && [...ages, raf].every(x => x > -20 && x < 60000),
+    `${log.length} Ereignisse in ${frames} Bildern, Alter bei Zustellung ${Math.min(...ages).toFixed(1)} bis ${Math.max(...ages).toFixed(1)} ms, Bild ${raf.toFixed(1)} ms; spaetestens ${late.toFixed(1)} ms nach dem Bildbeginn`);
   await browser.close();
 }
 
@@ -903,10 +904,11 @@ async function keyboardOnly() {
   const cams = []; for (const k of ["2", "3", "4", "1", "c", "c"]) { await key.press(k); cams.push((await get()).cam); } ok(cams.join() === "surface,bird,top,cinema,surface,bird", `Kameras: ${cams}`);
   const e0 = (await get()).ring; await key.press("e"); ok((await get()).ring > e0, "E setzt keinen Ring"); await key.press("h"); ok((q => q.open && q.tab)(await get()), "H oeffnet die Einstellungen nicht mit Fokus"); await key.press("h"); ok((q => !q.open && q.body)(await get()), "H schliesst nicht"); await key.press("v"); ok((await get()).menu, "V oeffnet das Menue nicht"); await key.press("v"); ok(!(await get()).menu, "V schliesst das Menue nicht");
   await key.press("h"); await key.press("ArrowRight"); await page.waitForTimeout(60); const c0 = await page.evaluate(() => window.NiginWaterStudio.getState().yaw); await key.press("ArrowRight", { delay: 80 }); await page.waitForTimeout(60); ok(await page.evaluate(() => window.NiginWaterStudio.getState().yaw) === c0, "Pfeile in den Reitern drehen auch die Kamera"); await key.press("h"); await key.press("f"); await page.waitForTimeout(100); ok((await get()).dive, "F taucht nicht ein"); await key.press("f"); await page.waitForTimeout(100); ok(!(await get()).dive, "F taucht nicht auf");
-  // In der Pause: Ruht das Bild, wird sparsam gezeichnet, beim Drehen in voller Rate
-  const rate = await page.evaluate(async () => { const A = window.NiginWaterStudio, wait = ms => new Promise(f => setTimeout(f, ms)), n = () => A.getMetrics().renderedFrames; A.pause(); await wait(300); const a = n(); await wait(1000); const b = n(); document.body.dispatchEvent(new KeyboardEvent("keydown", { code: "ArrowLeft", key: "ArrowLeft", bubbles: true })); await wait(1000); document.body.dispatchEvent(new KeyboardEvent("keyup", { code: "ArrowLeft", key: "ArrowLeft", bubbles: true })); return [b - a, n() - b]; });
-  ok(rate[0] <= 6 && rate[1] >= 3 * Math.max(1, rate[0]), `Bilder in der Pause: ruhig ${rate[0]}, beim Drehen ${rate[1]} je Sekunde`); if (errors.length) bad.push(errors[0]);
-  report("U2", !bad.length, bad.length ? `stimmt nicht: ${bad.join(" | ")}` : `Drehen, Hoehe, Zoom, Ring, vier Kameras, Menues und Tauchen nur mit Tasten; kurzer Druck auf 0,1 % genau, Pause ${rate[0]} und beim Drehen ${rate[1]} Bilder je Sekunde`);
+  // In der Pause: Ruht das Bild, wird sparsam gezeichnet, beim Drehen in voller Rate. Voll heisst: fast jedes Bild, das der Browser
+  // in dieser Zeit anbietet. Eine feste Zahl je Sekunde haenge vom Rechner ab (WebKit in der CI: 11 bis 14).
+  const rate = await page.evaluate(async () => { let ticks = 0; const count = () => { ticks++; requestAnimationFrame(count); }; requestAnimationFrame(count); const A = window.NiginWaterStudio, wait = ms => new Promise(f => setTimeout(f, ms)), n = () => A.getMetrics().renderedFrames; A.pause(); await wait(300); const a = n(); await wait(1000); const b = n(), t0 = ticks; document.body.dispatchEvent(new KeyboardEvent("keydown", { code: "ArrowLeft", key: "ArrowLeft", bubbles: true })); await wait(1000); document.body.dispatchEvent(new KeyboardEvent("keyup", { code: "ArrowLeft", key: "ArrowLeft", bubbles: true })); return [b - a, n() - b, ticks - t0]; });
+  ok(rate[0] <= 6 && rate[1] >= .7 * rate[2] && rate[1] > 1.5 * rate[0], `Bilder in der Pause: ruhig ${rate[0]}, beim Drehen ${rate[1]} von ${rate[2]} je Sekunde`); if (errors.length) bad.push(errors[0]);
+  report("U2", !bad.length, bad.length ? `stimmt nicht: ${bad.join(" | ")}` : `Drehen, Hoehe, Zoom, Ring, vier Kameras, Menues und Tauchen nur mit Tasten; kurzer Druck auf 0,1 % genau, Pause ${rate[0]} und beim Drehen ${rate[1]} von ${rate[2]} moeglichen Bildern je Sekunde`);
   await browser.close();
 }
 
@@ -1039,15 +1041,20 @@ async function access() {
   report("Y1", !bad.length, bad.length ? bad.join(" | ") : `axe-core ${states} Ansichten ohne Befund, bis ${rules} Regeln erfuellt, lange Meldung bleibt stehen, fremder Code und Netz blockiert${c.forced ? ", hoher Kontrast unterscheidbar" : ", hoher Kontrast hier nicht pruefbar"}`);
 }
 
-if (want("E8")) await live();   // allein, damit die anderen Pruefungen die Bilder nicht zusaetzlich bremsen
-await Promise.all([want("E1", "E2", "E3", "E4", "E6", "E7") && inputs(), want("E5") && clock(), want("A1") && ascent(), want("S1") && saves(),
+// E8, E5 und U2 laufen allein. Sie brauchen echte Bilder, und die bekommt in Firefox nur das oberste Fenster: Verdeckte Fenster
+// zeichnen dort nach 1, 2, 4, 8 ... Sekunden, also fast nicht mehr. Ausserdem bremsen andere Pruefungen die Bilder zusaetzlich.
+if (want("E8")) await live();
+if (want("E5")) await clock();
+await Promise.all([want("E1", "E2", "E3", "E4", "E6", "E7") && inputs(), want("A1") && ascent(), want("S1") && saves(),
   want("O1") && covered(), want("O2") && stats(), want("C1") && controls()]);
 await Promise.all([want("B1") && boot(), want("F1") && fields(), want("V1") && fullscreen(), want("D1", "H1") && rest(), want("K1") && sound()]);
 await Promise.all([want("N1") && shortcuts(), want("P1") && gamepad(), want("M1") && gestures(), want("W1") && physics(), want("Y1") && access()]);
 // Einer frueheren Fassung fehlen hier ganze Bedienelemente. Das ist ein Befund und kein Abbruch.
 const safely = (id, f) => want(id) && f().catch(e => report(id, false, `abgebrochen: ${String(e).split("\n")[0].slice(0, 200)}`));
-await Promise.all([safely("P2", padEverywhere), safely("U1", keymap), safely("S2", controlSave)]);
-await Promise.all([safely("U2", keyboardOnly), safely("H2", tasks)]);
+await Promise.all([safely("P2", padEverywhere), safely("S2", controlSave)]);
+await safely("U1", keymap);
+await safely("U2", keyboardOnly);
+await safely("H2", tasks);
 if (want("L1")) await loss();
 if (want("T1")) await device();       // allein: misst Bildabstaende
 if (want("O3")) await layout();
