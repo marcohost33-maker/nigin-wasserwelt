@@ -805,7 +805,13 @@ async function shortcuts() {
   if (r.free.length) bad.push(r.free.join(", ")); if (!(r.fast > 1.5 && r.fast < 1.8)) bad.push(`Q schwimmt ${r.fast.toFixed(2)}-mal so weit`);
   if (!(r.cmd > .05 && r.cmd < .6)) bad.push("nach Cmd schwimmt es weiter"); if (r.asks.join() !== "false,true,true,true,false") bad.push(`Rueckfrage im Tauchgang vor, waehrend und nach dem Tastendruck, nach Fensterwechsel, im Studio: ${r.asks.join(", ")}`);
   if (r.fresh !== "ra" || r.seen !== "rar") bad.push(`Zuhoerer nicht ab dem Eintauchen (${r.seen})`);
-  report("N1", !bad.length && !errors.length, `Q ${r.fast.toFixed(2)}-facher Weg, mit Cmd ${r.cmd.toFixed(2)} des Weges${bad.length ? "; " + bad.join(" | ") : ", 11 Kuerzel bleiben beim Browser, Rueckfrage nur, wer mit Tasten taucht"}${errors.length ? "; " + errors[0] : ""}`);
+  // Mit echten Eingaben: Nach dem Klick auf „Eintauchen" oder „Studio" gehoert die Leertaste sofort dem Spiel, nicht einem anderen Knopf.
+  { const q = await open({ width: 1000, height: 700 }, false, { flat: true }), look = () => q.page.evaluate(() => ({ y: window.NiginWaterStudio.getSwim().position[1], menu: window.NiginWaterStudio.getMenuOpen(), run: window.NiginWaterStudio.getState().playing }));
+    await q.page.click("#startDive"); await q.page.waitForTimeout(250); const before = await look(); await q.page.keyboard.press("Space", { delay: 600 }); await q.page.waitForTimeout(150); const after = await look();
+    if (after.menu || !(after.y > before.y + .3)) bad.push(`Leertaste nach dem Eintauchen: ${(after.y - before.y).toFixed(2)} m${after.menu ? ", Fenster-Menue offen" : ""}`);
+    await q.page.evaluate(() => { if (window.NiginWaterStudio.getMenuOpen()) document.getElementById("windowClose").click(); }); await q.page.click("#swimReturn"); await q.page.waitForTimeout(250); const top = await look(); await q.page.keyboard.press("Space"); await q.page.waitForTimeout(150); const end = await look();
+    if (end.menu || end.run === top.run) bad.push("Leertaste nach dem Auftauchen schaltet Play nicht um"); errors.push(...q.errors); await q.browser.close(); }
+  report("N1", !bad.length && !errors.length, `Q ${r.fast.toFixed(2)}-facher Weg, mit Cmd ${r.cmd.toFixed(2)} des Weges${bad.length ? "; " + bad.join(" | ") : ", 11 Kuerzel bleiben beim Browser, Rueckfrage nur, wer mit Tasten taucht, Leertaste gehoert nach dem Klick dem Spiel"}${errors.length ? "; " + errors[0] : ""}`);
   await browser.close();
 }
 

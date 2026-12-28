@@ -1,6 +1,6 @@
 <h1 align="center">NIGIN · Wasserwelt</h1>
 
-<p align="center"><b><a href="https://marcohost33-maker.github.io/nigin-wasserwelt/NIGIN_Wasserwelt_v5_2_2.html">▶ Im Browser spielen</a></b> &nbsp;·&nbsp; <b><a href="https://marcohost33-maker.github.io/nigin-wasserwelt/">⬇ HTML herunterladen</a></b> &nbsp;·&nbsp; Version 5.2.2</p>
+<p align="center"><b><a href="https://marcohost33-maker.github.io/nigin-wasserwelt/NIGIN_Wasserwelt_v5_2_3.html">▶ Im Browser spielen</a></b> &nbsp;·&nbsp; <b><a href="https://marcohost33-maker.github.io/nigin-wasserwelt/">⬇ HTML herunterladen</a></b> &nbsp;·&nbsp; Version 5.2.3</p>
 <p align="center"><sub>Eine Datei · läuft offline · ohne Konto · die Welt sendet keine Daten</sub></p>
 
 <p align="center"><img src="docs/screenshot.jpg" width="720" alt="Bildschirmfoto aus der Wasserwelt beim Start: ein klarer, türkisblauer Bergsee mit feinen Wellen und Sonnenglitzer, dahinter bewaldete Ufer und verschneite Gipfel. Links der Titel „Wasser. Erleben.“ mit kurzer Einleitung, darunter die Stimmungen Spiegelstille, Brise, Aare, Abendlicht, Regen und Sturm sowie ein Play-Knopf, rechts unten der Knopf „Eintauchen und erkunden“."></p>
@@ -96,20 +96,20 @@ Unter *Einstellungen → Steuerung* lassen sich Blick-Empfindlichkeit und Achsen
 SHA-256 der aktuellen Fassung. `SHA256SUMS.txt` führt auch die früheren Fassungen 4.27.1 und 5.2.1. Sie bleiben unverändert im Repository, damit alte Links weiter funktionieren.
 
 ```
-b52b695469d9a4db2bc2660293ca87144f9d7cf859698c824a7d346d3334b974  NIGIN_Wasserwelt_v5_2_2.html
+94d72344c57cbed62ee5d696cf6865bd71c8192ec651e4860ae301541629051e  NIGIN_Wasserwelt_v5_2_3.html
 ```
 
 Was sich je Version geändert hat, steht in [CHANGELOG.md](CHANGELOG.md).
 
 ## Prüfungen
 
-Bei jeder Änderung prüft GitHub Actions Prüfsummen, Versionsangaben, Links und die Sicherheitsrichtlinie (CSP) der Seiten. Dazu kommen Browser-Tests in Chromium, Firefox und WebKit (der Technik hinter Safari). Eine davon stellt das Fenster nacheinander auf jede Umbruchgrenze der Gestaltung, einen Pixel darunter und darüber, mit neun Varianten von Schrift, Abständen, Tastengröße und Aussparungen, und sucht nach verdeckten oder abgeschnittenen Bedienelementen. Alle Tests laufen auch gegen die frühere Fassung 4.27.1 und müssen dort die behobenen Fehler finden. Zusätzlich baut `mutation.mjs` 35 gezielte Fehler in die aktuelle Fassung ein, und die zuständige Prüfung muss jeden davon melden. Nach dem Veröffentlichen vergleicht ein weiterer Ablauf, ob die Webseite genau die geprüften Dateien ausliefert, und spielt sie dort im Browser kurz an. Selbst ausführen:
+Bei jeder Änderung prüft GitHub Actions Prüfsummen, Versionsangaben, Links und die Sicherheitsrichtlinie (CSP) der Seiten. Dazu kommen Browser-Tests in Chromium, Firefox und WebKit (der Technik hinter Safari). Eine davon stellt das Fenster nacheinander auf jede Umbruchgrenze der Gestaltung, einen Pixel darunter und darüber, mit neun Varianten von Schrift, Abständen, Tastengröße und Aussparungen, und sucht nach verdeckten oder abgeschnittenen Bedienelementen. Alle Tests laufen auch gegen die frühere Fassung 4.27.1 und müssen dort die behobenen Fehler finden. Zusätzlich baut `mutation.mjs` 36 gezielte Fehler in die aktuelle Fassung ein, und die zuständige Prüfung muss jeden davon melden. Nach dem Veröffentlichen vergleicht ein weiterer Ablauf, ob die Webseite genau die geprüften Dateien ausliefert, und spielt sie dort im Browser kurz an. Selbst ausführen:
 
 ```
 python3 tests/check.py
 cd tests && npm ci --ignore-scripts && npx playwright install chromium
-node regression.mjs ../NIGIN_Wasserwelt_v5_2_2.html
-node mutation.mjs ../NIGIN_Wasserwelt_v5_2_2.html
+node regression.mjs ../NIGIN_Wasserwelt_v5_2_3.html
+node mutation.mjs ../NIGIN_Wasserwelt_v5_2_3.html
 node start.mjs lokal
 ```
 

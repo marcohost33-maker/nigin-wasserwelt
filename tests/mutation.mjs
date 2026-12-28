@@ -27,6 +27,7 @@ const MUTANTS = [
   ["N1", "Rueckfrage nur mit gehaltener Taste", "if(s.explore&&keyDive){", "if(s.explore&&swimKeys.size){"],
   ["N1", "Zuhoerer erst beim Tastendruck angemeldet", ["function updateSwimHUD(){guardLeave();", "e.preventDefault();keyDive=true;"], ["function updateSwimHUD(){if(!s.explore)guardLeave();", "e.preventDefault();guardLeave();keyDive=true;"]],
   ["N1", "Taste haengt nach Cmd", "if(e.key==='Meta'&&swimKeys.size)", "if(false)"],
+  ["N1", "Fokus springt beim Eintauchen auf einen Knopf", "if(switched)was.blur();else ", ""],
   ["P1", "Gamepad-Stick ohne Wirkung", "return {x:mx,z:-my,", "return {x:0,z:0,"],
   ["P1", "Gamepad ohne Ruhezone", "const deadzone=(x,y)=>radialDead(x,y,DEAD[ctl.dead][1]);", "const deadzone=(x,y)=>[x,y];"],
   ["M1", "Sammeln ohne Wirkung", "s.collected|=1<<r.i;", ""],
