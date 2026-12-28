@@ -99,6 +99,14 @@ async function open(viewport, virtual, { flat, init, ...options } = {}) {
   return { browser, page, errors };
 }
 
+// Das Spiel startet die Grafik erst nach dem ersten gezeichneten Bild. Auf einem ausgelasteten Rechner kommt das spaet; wer nur einmal
+// nachsieht, haelt WebGL2 dann fuer nicht vorhanden. Hier wird gewartet, bis sich das Spiel fuer WebGL2 oder den 2D-Modus entschieden hat.
+const graphics = async page => {
+  const state = () => page.evaluate(() => [window.NiginWaterStudio.getMetrics().webgl, document.getElementById("gpuStatus")?.textContent ?? "unbekannt"]);
+  await page.waitForFunction(() => window.NiginWaterStudio.getMetrics().webgl || document.getElementById("gpuStatus")?.textContent !== "GRAFIK WIRD VORBEREITET", null, { polling: 50, timeout: 60000 }).catch(() => {});
+  const [webgl, text] = await state(); return { webgl, text };
+};
+
 // Wartet, bis der Taucher nach echtem Tastendruck steigt, statt auf eine feste Zeit. Je Bild rechnet das Spiel nur einen kleinen Schritt: Bei
 // 400 ms je Bild (WebKit in der CI) sind es kurz nach dem Loslassen erst 0,30 m. Kommt die Taste nicht an, bleibt es bei rund 0,01 m.
 const rises = (page, from) => page.waitForFunction(y => window.NiginWaterStudio.getSwim().position[1] > y + .15, from, { polling: 50, timeout: 5000 }).catch(() => {});
@@ -560,7 +568,8 @@ async function controls() {
 // ---------------------------------------------------------------- G: Renderer
 async function renderer() {
   const { browser, page, errors } = await open({ width: 480, height: 300 }, false, { deviceScaleFactor: 2 });
-  if (!await page.evaluate(() => window.NiginWaterStudio.getMetrics().webgl)) { if (needGL) report("G1", false, "WebGL2 fehlt"); else { console.log("INFO G1: kein WebGL2 in diesem Browser, nicht geprueft"); skipped.add("G1"); } await browser.close(); return; }
+  const gpu = await graphics(page);
+  if (!gpu.webgl) { if (needGL) report("G1", false, `WebGL2 fehlt, das Spiel meldet: ${gpu.text}`); else { console.log("INFO G1: kein WebGL2 in diesem Browser, nicht geprueft"); skipped.add("G1"); } await browser.close(); return; }
   const lines = [], bad = [];
   for (const q of ["eco", "auto", "high", "ultra"]) {
     const m = await page.evaluate(async q => {
@@ -1067,7 +1076,8 @@ async function gestures() {
 // ---------------------------------------------------------------- L: Grafikverlust zur Unzeit
 async function loss() {
   const { browser, page, errors } = await open({ width: 480, height: 300 }), bad = [];
-  if (!await page.evaluate(() => window.NiginWaterStudio.getMetrics().webgl)) { if (needGL) report("L1", false, "WebGL2 fehlt"); else { console.log("INFO L1: kein WebGL2 in diesem Browser, nicht geprueft"); skipped.add("L1"); } return browser.close(); }
+  const gpu = await graphics(page);
+  if (!gpu.webgl) { if (needGL) report("L1", false, `WebGL2 fehlt, das Spiel meldet: ${gpu.text}`); else { console.log("INFO L1: kein WebGL2 in diesem Browser, nicht geprueft"); skipped.add("L1"); } return browser.close(); }
   const log = await page.evaluate(async () => {
     const A = window.NiginWaterStudio, c = document.getElementById("gl"), wait = ms => new Promise(f => setTimeout(f, ms)),
       // Gewartet wird in Schritten statt nach der Uhr: loseContext haelt die Seite an, bis die Grafik fertig ist, ohne Grafikkarte viele Sekunden. Eine Frist nach der Uhr liefe derweil ab.
