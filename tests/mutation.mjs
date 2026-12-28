@@ -1,6 +1,6 @@
 // Gegenprobe zur Regression: Baut je einen gezielten Fehler in die aktuelle Fassung ein. Die genannte Pruefung muss ihn finden.
 //
-//   node tests/mutation.mjs DATEI.html [--browser chromium|firefox|webkit] [--only P1,K1] [--parallel 2]
+//   node tests/mutation.mjs DATEI.html [--browser chromium|firefox|webkit] [--only P1,K1] [--parallel 2] [--teil 1/2]
 //
 // Anders als die Negativkontrolle mit 4.27.1 scheitert hier keine Pruefung bloss daran, dass es eine Funktion noch nicht gab.
 // Die Pruefsumme der Sicherheitsregel wird je Fehler neu berechnet. Sonst startete das Spiel gar nicht, und alles waere aus dem falschen Grund rot.
@@ -12,7 +12,8 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const argv = process.argv.slice(2), opt = (name, fallback) => { const k = argv.indexOf(name); return k < 0 ? fallback : argv.splice(k, 2)[1]; };
-const engine = opt("--browser", "chromium"), only = opt("--only", "").split(",").filter(Boolean), parallel = +opt("--parallel", "2");
+const engine = opt("--browser", "chromium"), only = opt("--only", "").split(",").filter(Boolean), parallel = +opt("--parallel", "2"), [part, parts] = opt("--teil", "1/1").split("/").map(Number);
+if (!(part >= 1 && part <= parts)) { console.error("--teil erwartet zum Beispiel 1/2"); process.exit(2); }
 if (!argv[0]) { console.error("Aufruf: node tests/mutation.mjs DATEI.html"); process.exit(2); }
 const source = readFileSync(resolve(argv[0]), "utf8").replace(/\r\n/g, "\n");
 
@@ -21,15 +22,38 @@ const MUTANTS = [
   ["H1", "Fokusverlust loest keine Taste", " window.addEventListener('blur',resetActiveControls);\n", "\n"],
   ["V1", "Vollbildknopf immer sichtbar", "const canFullscreen=!!(document.fullscreenEnabled&&document.documentElement.requestFullscreen);", "const canFullscreen=true;"],
   ["C1", "Blick-Empfindlichkeit ohne Wirkung", "s.yaw-=dx*ctl.x*(ctl.invX?-1:1)", "s.yaw-=dx*(ctl.invX?-1:1)"],
-  ["N1", "Q ohne Wirkung", "on('KeyQ')||on('ControlLeft')", "on('ControlLeft')"],
-  ["N1", "Browser-Kuerzel wirken im Spiel", "if(e.metaKey||e.altKey||e.ctrlKey&&(!s.explore||e.code==='KeyF'||e.code==='KeyR'))return;", ""],
+  ["N1", "Q ohne Wirkung", "lift('down')?1:0),on('fast')]", "lift('down')?1:0),0]"],
+  ["N1", "Browser-Kuerzel wirken im Spiel", "if(e.metaKey||e.altKey||e.ctrlKey&&!isControl&&(!s.explore||e.code==='KeyF'||e.code==='KeyR'||!SWIM_ACTIONS.includes(a)&&!TURN_ACTIONS.includes(a)&&!['act','view','mouse'].includes(a)))return;", ""],
   ["N1", "keine Rueckfrage vor dem Schliessen", "if(s.explore&&keyDive){", "if(false){"],
   ["N1", "Rueckfrage nur mit gehaltener Taste", "if(s.explore&&keyDive){", "if(s.explore&&swimKeys.size){"],
-  ["N1", "Zuhoerer erst beim Tastendruck angemeldet", ["function updateSwimHUD(){guardLeave();", "e.preventDefault();keyDive=true;"], ["function updateSwimHUD(){if(!s.explore)guardLeave();", "e.preventDefault();guardLeave();keyDive=true;"]],
-  ["N1", "Taste haengt nach Cmd", "if(e.key==='Meta'&&swimKeys.size)", "if(false)"],
+  ["N1", "Zuhoerer erst beim Tastendruck angemeldet", ["function updateSwimHUD(){guardLeave();", "SWIM_ACTIONS.includes(a)){keyDive=true;"], ["function updateSwimHUD(){if(!s.explore)guardLeave();", "SWIM_ACTIONS.includes(a)){guardLeave();keyDive=true;"]],
+  ["N1", "Taste haengt nach Cmd", "if(swimKeys.size){swimInput.mark(e);swimKeys.clear()}", ""],
   ["N1", "Fokus springt beim Eintauchen auf einen Knopf", "if(switched)was.blur();else ", ""],
   ["P1", "Gamepad-Stick ohne Wirkung", "return {x:mx,z:-my,", "return {x:0,z:0,"],
   ["P1", "Gamepad ohne Ruhezone", "const deadzone=(x,y)=>radialDead(x,y,DEAD[ctl.dead][1]);", "const deadzone=(x,y)=>[x,y];"],
+  ["P2", "Gamepad ruht ausserhalb des Schwimmens", "if(!deviceTest.running||!$('deviceCard').hidden)padFrame(now,dt);", ""],
+  ["P2", "Knopf vom Oeffnen wirkt gleich im Menue weiter", "hit=i=>!fresh&&!!down[i]&&!was[i]", "hit=i=>!!down[i]"],
+  ["P2", "A schwimmt bei offenen Einstellungen", " if(padMenuOpen())return {x:mx,z:-my,up:0,down:0,fast:false};\n", ""],
+  ["P2", "Fenster-Menue mit dem Gamepad unerreichbar", "if(hit(11)){setMenu(true);return}", ""],
+  ["P2", "gehaltenes Steuerkreuz laeuft nicht weiter", "pad.next=now+(pad.dir===dir?110:420)", "pad.next=1e12"],
+  ["U1", "Beschriftung erst nach der ersten Aenderung", ".then(m=>{for(const [code,key] of m)learnKey(code,key)}).catch(()=>{});\n showKeys();", ".then(()=>{}).catch(()=>{});"],
+  ["U1", "eine Taste auf zwei Aktionen", "binds[a][i]='';if(old&&", "if(false&&"],
+  ["U1", "neue Leertaste loest den Knopf gleich aus", ["if(!keyAsk||e.key==='Tab')return;e.preventDefault();", "keySwallow=null;e.preventDefault();"], ["if(!keyAsk||e.key==='Tab')return;", "keySwallow=null;"]],
+  ["U1", "Tab haelt im Feld fest", "if(!keyAsk||e.key==='Tab')return;", "if(!keyAsk)return;"],
+  ["U1", "Hinweise bleiben beim Umlegen stehen", "b.querySelector('kbd').dataset.k=hintText(a);", ""],
+  ["U1", "Buchstabenschalter ohne Wirkung", "if(!ctl.letters&&e.key?.length===1&&e.key!==' ')return;", ""],
+  ["U2", "kurzer Druck geht zwischen zwei Bildern verloren", "if(h){this.book(h,this.stamp(e));this.held.delete(e.code)}", "if(h)this.held.delete(e.code)"],
+  ["U2", "Pause zeichnet auch beim Drehen nur viermal je Sekunde", "&&seen===lastSeen)return;", ")return;"],
+  ["U2", "Pause zeichnet immer in voller Rate", "(!s.playing||gameInputBlocked())&&now-lastDraw<250&&seen===lastSeen", "false"],
+  ["U2", "Pfeile in den Reitern drehen die Kamera mit", "at?.closest?.('#sidebar,#windowMenu,[role=tab],[role=slider]')", "false"],
+  ["S2", "Spielstand vergisst die Tasten", "if(binds[a].join()!==base[a].join())keys[a]=[...binds[a]];", ";"],
+  ["S2", "doppelte Tasten werden geladen", "return !all.some(([a,k],i)=>all.some(([b,m],j)=>j>i&&k===m&&together(a,b)))&&next}", "return next}"],
+  ["S2", "Spielstand schreibt immer die neue Fassung", "Object.keys(CONTROL_FIELDS).some(id=>out[id]!==controlDefault(id))?out:null", "true?out:null"],
+  ["H2", "Welle laeuft mit der Fliessgeschwindigkeit", "return {h,u,front:h*u/(h-hr)}}", "return {h,u,front:u}}"],
+  ["H2", "Vorhersage zaehlt nicht", "return {ok:off<=.2,", "return {ok:true,"],
+  ["H2", "Vorlauf der Stroemung entfaellt", "prep:keep?0:k.prep||0,", "prep:0,"],
+  ["H2", "Furt ohne Gefaelle", "bed[i]=-FORD.depth(z)-FORD.slope*x}", "bed[i]=-FORD.depth(z)}"],
+  ["H2", "Aufgabe rechnet in der Spielwelt", "lab2.flow??=new NiginShallowFlow({grid:32});", "lab2.flow??=shallowFlow;"],
   ["M1", "Sammeln ohne Wirkung", "s.collected|=1<<r.i;", ""],
   ["M1", "Tippen ohne Wasserring", "if(rippleScreen(e.clientX,e.clientY)&&soundOn)", "if(false)"],
   ["M1", "Mausrad mit Strg springt", "clamp(e.deltaY,-25,25)*.01", "e.deltaY*.01"],
@@ -43,10 +67,12 @@ const MUTANTS = [
   ["T1", "Fokus geht nach dem Geraetetest verloren", "$('deviceCopy').focus({preventScroll:true});", ""],
   ["T1", "Geraetetest misst mit Rueckstand", "T.hold=true;", ""],
   ["T1", "verspaeteter Ausfall der Grafik bleibt liegen", "canvas.addEventListener('webglcontextlost',()=>setTimeout(()=>ext.restoreContext(),300),{once:true})", "0"],
-  ["O3", "Kopf der Tauchanzeige bricht nicht um", " .hud-main{flex-wrap:wrap;gap:0 9px;padding-right:38px}", " .hud-main{gap:9px;padding-right:38px}"],
+  ["O3", "lange Werte laufen seitlich aus den Einstellungen", [".hydro-metrics{grid-template-columns:minmax(0,1fr)}", ".hydro-metrics>div,.techrow,#pane-hydro .control label{flex-wrap:wrap}"], ["", ""]],
+  ["O3", "Kopf der Tauchanzeige bricht nicht um, Nachmessen aus", [" .hud-main{flex-wrap:wrap;gap:0 9px;padding-right:38px}", "syncCovered();fitLayout()}"], [" .hud-main{gap:9px;padding-right:38px}", "syncCovered()}"]],
   ["O4", "Oberflaeche misst nicht nach", "syncCovered();fitLayout()}", "syncCovered()}"],
   ["O4", "Schriftwechsel im laufenden Spiel bleibt unbemerkt", "watch.observe(app);watch.observe($('fitProbe'))", "0"],
   ["O4", "Fadenkreuz bleibt beim Messen aussen vor", "cross&&overlap(q,cross,8)", "false"],
+  ["O4", "Play schrumpft ohne Symbol", "'title','hero','play']};", "'title','hero']};"],
   ["O4", "Kopfzeile bleibt beim Messen aussen vor", "const FIT={top:['status','labels','name','tight','menu','full','logo'],", "const FIT={top:[],"],
   ["L1", "Qualitaetswechsel ohne Blick auf den Grafikverlust", "s.quality=q;s.qualityScale=1;if(gl&&r&&!gl.isContextLost()){", "s.quality=q;s.qualityScale=1;if(gl&&r){"],
   ["W1", "Loeser verschmiert die Stosswelle", "const mass=.5*(sL*nL+sR*nR)-.5*amax*(sR-sL);", "const mass=.5*(sL*nL+sR*nR)-.9*amax*(sR-sL);"],
@@ -64,7 +90,7 @@ function build(find, replace) {
 }
 const dir = mkdtempSync(join(tmpdir(), "mutation-")), runner = fileURLToPath(new URL("regression.mjs", import.meta.url));
 const run = (file, id) => new Promise(done => execFile(process.execPath, [runner, file, "--browser", engine, "--only", id], { timeout: 480000, maxBuffer: 1e7 }, (error, out, err) => done({ line: out.split("\n").find(l => l.startsWith(`PASS ${id}:`) || l.startsWith(`FAIL ${id}:`)) ?? "", tail: (out + err).trim().slice(-300) })));
-const todo = MUTANTS.map((m, i) => [i, ...m]).filter(([, id]) => !only.length || only.includes(id)), missed = []; let found = 0;
+const todo = MUTANTS.map((m, i) => [i, ...m]).filter(([i, id]) => (!only.length || only.includes(id)) && i % parts === part - 1), missed = []; let found = 0;
 // Vorprobe: Ohne eingebauten Fehler muss jeder Zeuge gruen sein, sonst beweist sein Rot nichts.
 for (const id of new Set(todo.map(m => m[1]))) todo.unshift([`ohne-${id}`, id, null]);
 async function worker() {

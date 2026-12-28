@@ -15,8 +15,8 @@
 //   O1  Bedienelemente unter der offenen Seitenleiste sind weder sichtbar noch fokussierbar
 //   O2  Die Schliessen-Knoepfe verdecken keinen Live-Messwert
 //   O3  Kein Bedienfeld verdeckt ein anderes oder dessen Text, keine Beschriftung laeuft aus ihrem Feld (Start, Tauchgang, Einstellungen)
-//   O4  Dasselbe an jeder Umbruchgrenze der Datei, einen Pixel darunter und darueber, in neun Varianten von Schrift, Abstand, Tastengroesse, Eingabeart und Aussparung
-//   C1  Blick-Empfindlichkeit, vertauschte Achsen und einrastende Tasten wirken wie eingestellt und stehen nicht im Spielstand
+//   O4  Dasselbe an jeder Umbruchgrenze der Datei, einen Pixel darunter und darueber, in zehn Varianten von Schrift, Abstand, Tastengroesse, Eingabeart und Aussparung
+//   C1  Blick-Empfindlichkeit, vertauschte Achsen und einrastende Tasten wirken wie eingestellt und lassen den Spielstand der Welt unberuehrt
 //   B1  Die Bedienoberflaeche steht, bevor die Grafik startet
 //   D1  Ruhezone: Kleines Zittern am Joystick bewegt nichts, voller Ausschlag bleibt voll, die Stufen wirken
 //   F1  Nach Neuladen und Zurueck zeigen alle Regler das, was das Spiel wirklich verwendet
@@ -25,6 +25,11 @@
 //   T1  Der Geraetetest laeuft durch, nennt alle Messwerte, stellt danach alles wieder her und setzt den Fokus auf das Ergebnis
 //   N1  Kuerzel von Browser und System bleiben frei, Q schwimmt schneller, vor dem Schliessen mit Strg+W kommt eine Rueckfrage, Cmd hinterlaesst keine haengende Taste
 //   P1  Gamepad: Stick, Ruhezone, Auf und Ab, Sammeln, Kamera, Tempo, Abziehen
+//   P2  Gamepad ausserhalb des Schwimmens: Kamera, Zoom, Ring, Stimmung, Play, Ein- und Auftauchen, Einstellungen samt Reglern und Reitern
+//   U1  Tasten umbelegen: Beschriftung vor der ersten Aenderung, Tausch, Leeren, Abbruch, Standard, andere Tastaturen; Hinweise folgen; Buchstaben abschaltbar
+//   U2  Alles geht nur mit der Tastatur: drehen, Hoehe, Zoom, Wasserring, Kameras; ein kurzer Druck wirkt so lange, wie er dauert; in der Pause ruckelt nichts
+//   S2  Geaenderte Steuerung wandert mit dem Spielstand, alte Spielstaende lassen sie stehen, verfaelschte werden abgelehnt
+//   H2  Hydro-Aufgaben: Ergebnisse gegen unabhaengige Formeln und ein feineres Gitter, richtige und falsche Vorhersagen, Spielwelt unberuehrt
 //   M1  Lichtkern mit E, Wasserring per Tipp, Zoom mit zwei Fingern und Trackpad
 //   L1  Faellt die Grafik mitten in Qualitaetswechsel und Groessenaenderung aus, kommt sie ohne Fehler zurueck
 //   W1  Wasserphysik: eingebaute Pruefungen und Dammbruch gegen die exakte Loesung nach Stoker, Fehler sinkt mit feinerem Raster
@@ -77,7 +82,7 @@ const FLAT = `(() => { const get = HTMLCanvasElement.prototype.getContext;
 async function open(viewport, virtual, { flat, init, ...options } = {}) {
   const browser = await launch(flat), page = await (await browser.newContext({ viewport, deviceScaleFactor: 1, ...options })).newPage(), errors = [];
   if (!version) console.log(version = `${engine} ${browser.version()}`);
-  listen(page, errors);
+  listen(page, errors); page.setDefaultTimeout(15000);
   if (virtual) await page.addInitScript(VIRTUAL + "\n" + NODRAW);
   if (flat) await page.addInitScript(FLAT);
   if (init) await page.addInitScript(init);
@@ -427,6 +432,16 @@ async function layout() {
       seen += r.n;
       if (r.out.length) bad.push(`${width}x${height}${font ? " breite Schrift" : ""} ${state}: ${r.out.join(", ")}`);
     }
+    // Innen: Kein Reiter der Einstellungen laeuft seitlich ueber, auch mit grosser Schrift, offenem Tastenfeld und geloester Aufgabe
+    if (width <= 390 || width === 1280) for (const large of [false, true]) {
+      const r = await page.evaluate(async large => { const A = window.NiginWaterStudio, $ = id => document.getElementById(id), out = []; let n = 0; if ($("bigText").checked !== large) $("bigText").click(); if ($("sidebar").classList.contains("closed")) $("togglePanel").click();
+        for (const tab of document.querySelectorAll(".tabs [data-tab]")) { tab.click(); if (tab.dataset.tab === "camera") document.querySelector(".keybtn[data-act=up]")?.click(); if (tab.dataset.tab === "hydro" && A.openTask) { A.openTask("danger"); $("taskResult").hidden = false; $("taskRows").innerHTML = "<tr><th scope=row>A · 0,14 m tief, 0,61 m/s</th><td>0,73 m²/s · gefährlich</td></tr>"; }
+          await new Promise(f => setTimeout(f, 60)); const pane = $("pane-" + tab.dataset.tab); n++; if (!pane?.checkVisibility()) { out.push(`${tab.dataset.tab} nicht sichtbar`); continue; }
+          const q = pane.getBoundingClientRect(), far = [...pane.querySelectorAll("button,input,label,p,td,th,canvas,summary,output")].filter(e => e.getClientRects().length && e.getBoundingClientRect().right > q.right + 1); if (pane.scrollWidth > pane.clientWidth + 1 || far.length) out.push(`${tab.dataset.tab} laeuft seitlich ueber${far.length ? ` (${far[0].id || far[0].className || far[0].tagName})` : ""}`);
+          for (const b of pane.querySelectorAll(".keybtn")) if (b.scrollWidth > b.clientWidth + 1 || /^\S+$/.test(b.textContent) && b.firstChild && (() => { const g = document.createRange(); g.selectNodeContents(b); return new Set([...g.getClientRects()].map(c => Math.round(c.top))).size > 1; })()) { out.push(`Taste ${b.textContent} bricht um`); break; } }
+        $("hidePanel").click(); return { n, out }; }, large);
+      seen += r.n; if (r.out.length) bad.push(`${width}x${height}${font ? " breite Schrift" : ""} Reiter${large ? " gross" : ""}: ${r.out.join(", ")}`);
+    }
     if (errors.length) bad.push(errors[0]);
     await browser.close();
   };
@@ -443,7 +458,7 @@ async function edges() {
   const list = (kind, ...extra) => [...new Set([...[...css.matchAll(new RegExp(`\\((?:max|min)-${kind}:\\s*(\\d+)px\\)`, "g"))].flatMap(m => [+m[1] - 1, +m[1], +m[1] + 1]), ...extra])].filter(v => v >= Math.min(...extra)).sort((a, b) => a - b);
   const W = list("width", 320, 1280, 1920), H = list("height", 240, 320, 360, 390, 430, 560, 600, 700, 844, 1080);
   const wide = '*{font-family:"DejaVu Sans",Verdana!important;letter-spacing:.05em!important}', spaced = "*{letter-spacing:.12em!important;word-spacing:.16em!important;line-height:1.5!important}";
-  const variants = { normal: {}, "breite Schrift": { css: wide }, "WCAG-Abstaende": { css: spaced }, "grosse Tasten": { big: 1 }, "grosse Tasten getauscht": { big: 1, swap: 1, css: wide }, "grosse Schrift": { text: 1 }, "Tastatur": { keys: 1, css: wide },
+  const variants = { normal: {}, "breite Schrift": { css: wide }, "WCAG-Abstaende": { css: spaced }, "WCAG-Abstaende, breite Schrift": { css: spaced + '*{font-family:"DejaVu Sans",Verdana!important}' }, "grosse Tasten": { big: 1 }, "grosse Tasten getauscht": { big: 1, swap: 1, css: wide }, "grosse Schrift": { text: 1 }, "Tastatur": { keys: 1, css: wide },
     "Aussparung quer": { safe: { left: 59, right: 59, bottom: 21 } }, "Aussparung hoch": { safe: { top: 59, bottom: 34 } } };
   const jobs = Object.entries(variants).flatMap(([name, v], k) => ["Start", "Tauchgang", "Start+Einstellungen", "Tauchgang+Einstellungen"].map(state => [name, v, state, k]));
   const note = (what, at) => bad.set(what, [...(bad.get(what) || []), at]);
@@ -475,7 +490,8 @@ async function edges() {
           if (innerWidth !== w || innerHeight !== h) throw Error(`Rahmen ${innerWidth}x${innerHeight} statt ${w}x${h}`);
           window.__fill(); window.dispatchEvent(new Event("resize"));
           const r = window.__clash(); n += r.n;
-          for (const id of need) { const e = $(id), q = e?.getBoundingClientRect(); if (!e?.checkVisibility({ visibilityProperty: true, opacityProperty: true })) r.out.push(`${id} fehlt`); else if (e.tagName === "BUTTON" && Math.min(q.width, q.height) < 24) r.out.push(`${id} kleiner als 24 px`); }
+          for (const id of need) { const e = $(id), q = e?.getBoundingClientRect(); if (!e?.checkVisibility({ visibilityProperty: true, opacityProperty: true })) r.out.push(`${id} fehlt`); else if (e.tagName === "BUTTON" && Math.min(q.width, q.height) < 24) r.out.push(`${id} kleiner als 24 px`);
+            if (id === "play" && e) { const signs = [...e.querySelectorAll("svg")].filter(i => i.getClientRects().length).length, word = $("playText").getClientRects().length; if (signs > 1 || !signs && !word) r.out.push(`Play zeigt ${signs} Symbole${word ? "" : " und keinen Text"}`); } }
           const say = $("toast"), was = say.textContent, text = document.createRange(); say.textContent = "Der Browser gibt noch keinen Ton aus: einmal tippen oder Lautsprecher prüfen"; text.selectNodeContents(say);
           const q = text.getBoundingClientRect(), c = say.getBoundingClientRect(); say.textContent = was;
           if (q.left < Math.max(0, c.left) - 1 || q.right > Math.min(w, c.right) + 1 || q.bottom > Math.min(h, c.bottom) + 1 || c.width < Math.min(150, w / 2)) r.out.push("Meldung laeuft aus ihrem Feld");
@@ -829,6 +845,113 @@ async function gamepad() {
   await browser.close();
 }
 
+async function padEverywhere() {
+  const init = `window.__pad = { connected: true, mapping: "standard", index: 0, id: "Test", axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, touched: false, value: 0 })) }; navigator.getGamepads = () => [window.__pad]; document.hasFocus = () => true;`;
+  const { browser, page, errors } = await open({ width: 1100, height: 800 }, true, { init }), bad = [], ok = (c, text) => c || bad.push(text);
+  const r = await page.evaluate(() => {
+    const A = window.NiginWaterStudio, v = window.__v, $ = id => document.getElementById(id), run = (ms, step = 16) => { for (let t = 0; t < ms; t += step) v.frame(v.now() + step); };
+    const look = () => { const s = A.getState(), a = document.activeElement; return { yaw: s.yaw, pitch: s.pitch, r: s.radius, cam: s.camera, scene: s.scene, play: s.playing, dive: A.getSwim().active, y: A.getSwim().position[1], open: !$("sidebar").classList.contains("closed"), menu: A.getMenuOpen(), id: a.id, tab: a.dataset?.tab, value: a.type === "range" ? +a.value : null, range: a.type === "range", wave: s.wave, ring: A.rippleAPI.energy() }; };
+    const press = (i, ms = 64) => { window.__pad.buttons[i] = { pressed: true, touched: true, value: 1 }; run(ms); window.__pad.buttons[i] = { pressed: false, touched: false, value: 0 }; run(64); return look(); };
+    const stick = (i, x, ms = 400) => { window.__pad.axes[i] = x; run(ms); window.__pad.axes[i] = 0; run(32); return look(); };
+    run(64); const o = { start: look(), left: stick(0, 1), right: stick(3, -1), near: press(7, 400), far: press(6, 800), cam: press(3), ring: press(2), next: press(5), prev: press(4), play: press(0), stop: press(0), open: press(9) };
+    for (let i = 0; i < 40 && !look().range; i++) press(13); o.slider = look(); o.more = press(15); o.less = press(14); o.held = (() => { let n = 0; const count = () => n++; document.addEventListener("focusin", count); press(13, 1200); document.removeEventListener("focusin", count); return n; })();
+    o.tab = press(5); o.close = press(1); o.dive = press(8); o.still = [look().y, press(9), press(0, 400)]; o.shut = press(9); o.rise = press(0, 400); o.turn = press(15, 400); o.hint = document.querySelector("#swimCollect kbd").dataset.k; o.back = press(8); o.win = press(11); o.pick = press(13); o.gone = press(1);
+    return o; });
+  ok(Math.abs(r.left.yaw - r.start.yaw) > .3, "linker Stick dreht nicht"); ok(r.right.pitch > r.left.pitch + .2, "rechter Stick hebt die Kamera nicht"); ok(r.near.r < r.right.r * .75 && r.far.r > r.near.r * 1.5, "Zoom mit den Schultertasten"); ok(r.cam.cam === "cinema", "Y waehlt keine Kamera"); ok(r.ring.ring > r.cam.ring, "X setzt keinen Ring");
+  ok(r.next.scene !== r.start.scene && r.prev.scene === r.start.scene, "LB und RB wechseln die Stimmung nicht"); ok(r.play.play && !r.stop.play, "A schaltet Play nicht um"); ok(r.open.open && r.open.tab, "Start oeffnet die Einstellungen nicht oder ohne Fokus");
+  ok(r.slider.range && r.more.value > r.slider.value && r.less.value === r.slider.value, "Regler lassen sich nicht verstellen"); ok(r.held >= 5 && r.held <= 10, `gehaltenes Steuerkreuz geht in 1,2 s ${r.held} Schritte weit`); ok(r.tab.tab && r.tab.tab !== r.open.tab, "RB wechselt den Reiter nicht"); ok(!r.close.open, "B schliesst die Einstellungen nicht");
+  ok(r.dive.dive && !r.back.dive, "Ansicht-Knopf taucht nicht ein und auf"); ok(r.still[1].open && Math.abs(r.still[2].y - r.still[1].y) < .3 && !r.shut.open, "A schwimmt bei offenen Einstellungen"); ok(r.rise.y > r.shut.y + .5, "A steigt nicht"); ok(Math.abs(r.turn.yaw - r.rise.yaw) > .3, "Steuerkreuz dreht den Blick nicht"); ok(r.win.menu && r.pick.menu && r.pick.id !== r.win.id && !r.gone.menu, "Fenster-Menue mit dem Gamepad"); ok(r.hint === "X", `Hinweis am Knopf zeigt ${r.hint} statt X`);
+  report("P2", !bad.length && !errors.length, bad.length || errors.length ? `stimmt nicht: ${[...bad, ...errors.slice(0, 1)].join(", ")}` : `Kamera, Zoom, Ring, Stimmung, Play, Tauchen und Einstellungen gehen mit dem Gamepad, Regler ${r.slider.id} ${r.slider.value} auf ${r.more.value}`);
+  await browser.close();
+}
+
+async function keymap() {
+  const { browser, page, errors } = await open({ width: 1000, height: 760 }, false, { flat: true }), bad = [], ok = (c, text) => c || bad.push(text), key = page.keyboard;
+  const field = (a, slot = 0) => page.locator(`.keybtn[data-act="${a}"][data-slot="${slot}"]`), note = () => page.textContent("#keyNote"), binds = () => page.evaluate(() => window.NiginWaterStudio.getControls().binds), text = (a, slot) => field(a, slot).textContent();
+  const set = async (a, k, slot = 0) => { await field(a, slot).click(); await key.press(k); await page.waitForTimeout(60); };
+  await page.click("#togglePanel"); await page.click("[data-tab=camera]"); const before = await page.$$eval(".keybtn", list => list.map(b => [b.textContent.trim(), b.getAttribute("aria-label")]));
+  // Vorher stand hier in einem Schwesterprojekt nichts, bis jemand die erste Taste aenderte.
+  ok(before.length >= 44 && before.every(([t, l]) => t && /Taste: .+ Ändern$/.test(l)), "leere Beschriftung vor der ersten Aenderung"); ok(await text("up") === "Leertaste" && await text("forward") === "W" && await text("dive", 1) === "–", "falsche Beschriftung im Auslieferungszustand");
+  await set("act", "g"); ok((await binds()).act[0] === "KeyG" && await text("act") === "G" && /liegt jetzt auf G/.test(await note()), "neue Taste nicht uebernommen");
+  await set("act", "Space"); let b = await binds(); ok(b.act[0] === "Space" && b.up[0] === "KeyG" && b.play[0] === "KeyG" && /Getauscht/.test(await note()), `Tausch: ${b.act} ${b.up} ${b.play}`); ok(await page.evaluate(() => document.activeElement.dataset.act === "act" && !document.querySelector(".asking")), "die neue Leertaste loest den Knopf gleich wieder aus");
+  await set("fast", "Escape"); ok((await binds()).fast[0] === "KeyQ" && await page.isVisible("#keyMap"), "Esc bricht nicht ab oder schliesst die Einstellungen"); await set("fast", "F5"); ok((await binds()).fast[0] === "KeyQ" && /Browser/.test(await note()), "F5 angenommen"); await key.press("Delete"); ok((await binds()).fast[0] === "" && await text("fast") === "–", "Entf leert nicht");
+  await field("sound").click(); await key.press("Tab"); ok((await binds()).sound[0] === "KeyT" && await page.evaluate(() => document.activeElement.dataset.act === "sound" && document.activeElement.dataset.slot === "1" && !document.querySelector(".asking")), "Tab haelt im Feld fest");
+  // Hinweise im Spiel folgen, und die Taste tut, was dort steht
+  await page.click("#hidePanel"); await page.click("#startDive"); await page.waitForTimeout(200); const y0 = await page.evaluate(() => window.NiginWaterStudio.getSwim().position[1]); await key.press("g", { delay: 500 }); await page.waitForTimeout(120);
+  const dive = await page.evaluate(() => ({ y: window.NiginWaterStudio.getSwim().position[1], kbd: [...document.querySelectorAll(".action kbd")].map(k => k.dataset.k).join(), aria: document.getElementById("swimUp").getAttribute("aria-keyshortcuts"), toast: document.getElementById("toast").textContent }));
+  ok(dive.y > y0 + .3, "umbelegte Taste steigt nicht"); ok(dive.kbd.startsWith("G,") && dive.kbd.includes("Leertaste") && dive.aria === "G", `Hinweise auf den Knoepfen: ${dive.kbd}`); await key.press("Space"); await page.waitForTimeout(80); ok(/entfernt|Lichtkern/.test(await page.textContent("#toast")), "umbelegte Leertaste sammelt nicht");
+  await page.click("#swimReturn"); await page.click("#togglePanel"); await page.click("#keyReset"); b = await binds(); ok(b.act[0] === "KeyE" && b.up[0] === "Space" && b.fast[0] === "KeyQ", "Standard kommt nicht zurueck");
+  // Franzoesische Tastatur: Wo in Deutschland W liegt, liegt dort Z. Es zaehlt die Lage, angezeigt wird das Zeichen.
+  await page.evaluate(() => { document.activeElement.blur(); for (const type of ["keydown", "keyup"]) document.body.dispatchEvent(new KeyboardEvent(type, { code: "KeyW", key: "z", bubbles: true, cancelable: true })); }); ok(await text("forward") === "Z", "Beschriftung lernt die Tastatur nicht");
+  // Ohne Buchstabenkuerzel (WCAG 2.1.4) bleiben Pfeile, Leertaste und Esc
+  await page.uncheck("#keyLetters"); await page.click("#hidePanel"); const state = () => page.evaluate(() => { const s = window.NiginWaterStudio.getState(); return [s.camera, s.playing, window.NiginWaterStudio.getMenuOpen(), window.NiginWaterStudio.getSwim().active, s.radius.toFixed(3), document.getElementById("sidebar").classList.contains("closed")].join(); });
+  await page.evaluate(() => document.activeElement.blur()); const was = await state(); for (const k of ["v", "h", "c", "2", "w", "e", "t", "f"]) await key.press(k, { delay: 40 }); ok(await state() === was, "Buchstaben wirken trotz Schalter"); const yaw = () => page.evaluate(() => window.NiginWaterStudio.getState().yaw), a = await yaw(); await key.press("ArrowRight", { delay: 150 }); await page.waitForTimeout(60); ok(await yaw() < a - .05, "Pfeile wirken ohne Buchstabenkuerzel nicht"); await key.press("Space"); ok(await state() !== was, "Leertaste wirkt ohne Buchstabenkuerzel nicht");
+  report("U1", !bad.length && !errors.length, bad.length || errors.length ? `stimmt nicht: ${[...bad, ...errors.slice(0, 1)].join(" | ")}` : `${before.length} Tastenfelder beschriftet, Tausch, Leeren, Abbruch und Standard richtig, Hinweise folgen, Buchstaben abschaltbar`);
+  await browser.close();
+}
+
+async function keyboardOnly() {
+  const bad = [], ok = (c, text) => c || bad.push(text);
+  { const { browser, page, errors } = await open({ width: 640, height: 480 }, true);
+    // Virtuelle Uhr: 40 ms Druck muessen bei jedem Bildabstand und jeder Lage gleich weit drehen
+    const r = await page.evaluate(() => { const A = window.NiginWaterStudio, v = window.__v, out = [], el = document.body, turn = (code, ms, gap, at) => { const t0 = v.now() + 1000; v.frame(t0); const a = A.getState(); v.fire(el, "keydown", { code, key: "x" }, t0 + at); let t = t0; for (; t + gap <= t0 + at + ms; ) v.frame(t += gap); v.fire(el, "keyup", { code, key: "x" }, t0 + at + ms); for (let k = 0; k < 3; k++) v.frame(t += gap); const b = A.getState(); return [b.yaw - a.yaw, b.pitch - a.pitch, Math.log(b.radius / a.radius), b.camera]; };
+      A.pause(); for (const gap of [16, 50, 100]) for (const at of [1, 20, 45]) out.push(turn("ArrowLeft", 40, gap, at)[0]);
+      return { out, right: turn("ArrowRight", 200, 16, 1), up: turn("PageUp", 200, 16, 1), down: turn("PageDown", 100, 16, 1), near: turn("KeyW", 300, 16, 1), far: turn("ArrowDown", 300, 16, 1) }; });
+    const spread = Math.max(...r.out) / Math.min(...r.out) - 1; ok(r.out.every(d => d > 0) && spread < .001, `kurzer Druck dreht je nach Bildlage verschieden weit (${(spread * 100).toFixed(0)} %)`);
+    ok(Math.abs(r.right[0] + .3) < .01 && r.right[3] === "", `Pfeil rechts dreht ${r.right[0].toFixed(2)}`); ok(r.up[1] > .2 && r.down[1] < -.08, "Kamerahoehe"); ok(Math.abs(r.near[2] + .27) < .01 && Math.abs(r.far[2] - .27) < .01, `Zoom ${r.near[2].toFixed(2)} ${r.far[2].toFixed(2)}`); if (errors.length) bad.push(errors[0]); await browser.close(); }
+  const { browser, page, errors } = await open({ width: 1000, height: 700 }, false, { flat: true }), key = page.keyboard, get = () => page.evaluate(() => { const s = window.NiginWaterStudio.getState(), a = document.activeElement; return { cam: s.camera, ring: window.NiginWaterStudio.rippleAPI.energy(), dive: window.NiginWaterStudio.getSwim().active, menu: window.NiginWaterStudio.getMenuOpen(), open: !document.getElementById("sidebar").classList.contains("closed"), tab: a.getAttribute("role") === "tab", body: a === document.body }; });
+  const cams = []; for (const k of ["2", "3", "4", "1", "c", "c"]) { await key.press(k); cams.push((await get()).cam); } ok(cams.join() === "surface,bird,top,cinema,surface,bird", `Kameras: ${cams}`);
+  const e0 = (await get()).ring; await key.press("e"); ok((await get()).ring > e0, "E setzt keinen Ring"); await key.press("h"); ok((q => q.open && q.tab)(await get()), "H oeffnet die Einstellungen nicht mit Fokus"); await key.press("h"); ok((q => !q.open && q.body)(await get()), "H schliesst nicht"); await key.press("v"); ok((await get()).menu, "V oeffnet das Menue nicht"); await key.press("v"); ok(!(await get()).menu, "V schliesst das Menue nicht");
+  await key.press("h"); await key.press("ArrowRight"); await page.waitForTimeout(60); const c0 = await page.evaluate(() => window.NiginWaterStudio.getState().yaw); await key.press("ArrowRight", { delay: 80 }); await page.waitForTimeout(60); ok(await page.evaluate(() => window.NiginWaterStudio.getState().yaw) === c0, "Pfeile in den Reitern drehen auch die Kamera"); await key.press("h"); await key.press("f"); await page.waitForTimeout(100); ok((await get()).dive, "F taucht nicht ein"); await key.press("f"); await page.waitForTimeout(100); ok(!(await get()).dive, "F taucht nicht auf");
+  // In der Pause: Ruht das Bild, wird sparsam gezeichnet, beim Drehen in voller Rate
+  const rate = await page.evaluate(async () => { const A = window.NiginWaterStudio, wait = ms => new Promise(f => setTimeout(f, ms)), n = () => A.getMetrics().renderedFrames; A.pause(); await wait(300); const a = n(); await wait(1000); const b = n(); document.body.dispatchEvent(new KeyboardEvent("keydown", { code: "ArrowLeft", key: "ArrowLeft", bubbles: true })); await wait(1000); document.body.dispatchEvent(new KeyboardEvent("keyup", { code: "ArrowLeft", key: "ArrowLeft", bubbles: true })); return [b - a, n() - b]; });
+  ok(rate[0] <= 6 && rate[1] >= 3 * Math.max(1, rate[0]), `Bilder in der Pause: ruhig ${rate[0]}, beim Drehen ${rate[1]} je Sekunde`); if (errors.length) bad.push(errors[0]);
+  report("U2", !bad.length, bad.length ? `stimmt nicht: ${bad.join(" | ")}` : `Drehen, Hoehe, Zoom, Ring, vier Kameras, Menues und Tauchen nur mit Tasten; kurzer Druck auf 0,1 % genau, Pause ${rate[0]} und beim Drehen ${rate[1]} Bilder je Sekunde`);
+  await browser.close();
+}
+
+async function controlSave() {
+  const { browser, page, errors } = await open({ width: 900, height: 600 }, false, { flat: true }), bad = [], ok = (c, text) => c || bad.push(text);
+  const r = await page.evaluate(() => { const A = window.NiginWaterStudio, $ = id => document.getElementById(id), put = (id, v) => { const e = $(id); if (typeof v === "boolean") e.checked = v; else e.value = v; e.dispatchEvent(new Event(typeof v === "boolean" ? "change" : "input", { bubbles: true })); };
+    const key = (a, slot, code, k) => { document.querySelector(`.keybtn[data-act=${a}][data-slot="${slot}"]`).click(); document.activeElement.dispatchEvent(new KeyboardEvent("keydown", { code, key: k, bubbles: true, cancelable: true })); };
+    const now = () => JSON.stringify([A.getControls().binds, ["lookX", "lookY", "ctlSize"].map(id => +$(id).value), ["invertX", "invertY", "latchKeys", "swapSides", "keyLetters", "bigText"].map(id => $(id).checked), document.querySelector("[data-dead].active")?.dataset.dead]);
+    const plain = JSON.parse(A.exportSave()), start = now(); key("act", 0, "KeyG", "g"); key("up", 1, "Enter", "Enter"); put("lookX", 150); put("invertY", true); put("latchKeys", true); put("ctlSize", 115); put("keyLetters", false); document.querySelector("[data-dead=calm]")?.click(); const own = now(), save = A.exportSave(), data = JSON.parse(save);
+    const old = A.importSave(plain), kept = now(); $("keyReset").click(); for (const [id, v] of [["lookX", 100], ["invertY", false], ["latchKeys", false], ["ctlSize", 100], ["keyLetters", true]]) put(id, v); document.querySelector("[data-dead=normal]").click(); const again = JSON.parse(A.exportSave()), reset = now(); const loaded = A.importSave(save), back = now();
+    const forged = [], T = (name, f) => { const q = structuredClone(data); f(q, q.controls); const was = now(); if (A.importSave(q)) forged.push(name); else if (now() !== was) forged.push(name + " halb uebernommen"); };
+    T("Taste doppelt", (q, c) => { c.keys.sound = ["KeyG", ""]; }); T("fremde Aktion", (q, c) => { c.keys.hack = ["KeyX", ""]; }); T("fremde Taste", (q, c) => { c.keys.act = ["Escape", ""]; }); T("Tab", (q, c) => { c.keys.act = ["Tab", ""]; }); T("drei Plaetze", (q, c) => { c.keys.act = ["KeyG", "", ""]; }); T("Zahl als Taste", (q, c) => { c.keys.act = [71, ""]; }); T("__proto__", (q, c) => { c.keys = JSON.parse('{"__proto__":["KeyG",""],"constructor":["KeyX",""]}'); });
+    T("Empfindlichkeit 5000", (q, c) => { c.lookX = 5000; }); T("Empfindlichkeit als Text", (q, c) => { c.lookX = "150"; }); T("Schalter als Zahl", (q, c) => { c.invertY = 1; }); T("Ruhezone", (q, c) => { c.dead = "toString"; }); T("Feld zu viel", (q, c) => { c.extra = 1; }); T("Feld fehlt", (q, c) => { delete c.swapSides; }); T("ohne Steuerung", q => { delete q.controls; }); T("Fassung 1 mit Steuerung", q => { q.version = 1; }); T("Fassung 3", q => { q.version = 3; }); T("Welt ungueltig", q => { q.state.wave = 9; });
+    return { v: [plain.version, data.version, again.version], none: !("controls" in plain) && !("controls" in again), changed: own !== start, old, kept: kept === own, reset: reset === start, loaded, back: back === own, forged, size: save.length, diff: Object.keys(data.controls?.keys ?? {}) }; });
+  ok(r.v.join() === "1,2,1" && r.none, `Fassungen ${r.v}`); ok(r.changed && r.diff.sort().join() === "act,up", `gesichert: ${r.diff}`); ok(r.old && r.kept, "alter Spielstand aendert die Steuerung"); ok(r.reset, "Standard nicht erreicht"); ok(r.loaded && r.back, "Steuerung kommt nicht vollstaendig zurueck"); ok(!r.forged.length, `angenommen: ${r.forged.join(", ")}`); ok(r.size < 16000, `Datei zu gross: ${r.size}`);
+  report("S2", !bad.length && !errors.length, bad.length || errors.length ? `stimmt nicht: ${[...bad, ...errors.slice(0, 1)].join(" | ")}` : `Steuerung vollstaendig zurueck (${r.size} Zeichen), ohne Aenderung weiter Fassung 1, 17 Faelschungen abgelehnt`);
+  await browser.close();
+}
+
+async function tasks() {
+  // Eigene Bildschleife: Aufgabe und Spiel laufen nebeneinander, beide an der virtuellen Uhr
+  const init = `{ const wait = new Map(); let id = 0; window.requestAnimationFrame = f => { wait.set(++id, f); return id; }; window.cancelAnimationFrame = k => wait.delete(k); window.__v.frame = t => { window.__v.to(t); const list = [...wait.values()]; wait.clear(); for (const f of list) f(t); }; }`;
+  const { browser, page, errors } = await open({ width: 1100, height: 800 }, true, { init }), bad = [], ok = (c, text) => c || bad.push(text);
+  const r = await page.evaluate(() => { const A = window.NiginWaterStudio, v = window.__v, $ = id => document.getElementById(id), out = { waves: [], rings: [] }, world = () => JSON.stringify([A.exportSave(), A.getShallow?.().mass]);
+    document.getElementById("hydroQuick").click(); A.pause(); const was = world();
+    const go = (id, nr, guess) => { A.openTask(id, nr); if (typeof guess === "number") { const g = $("taskGuess"); g.value = guess; g.dispatchEvent(new Event("input", { bubbles: true })); } else { const c = document.querySelector(`#taskChoice input[value=${guess}]`); c.checked = true; c.dispatchEvent(new Event("change", { bubbles: true })); }
+      $("taskRun").click(); for (let i = 0; i < 4000 && A.getTask().phase !== "done"; i++) v.frame(v.now() + 40); return { ...A.getTask(), head: $("taskNote").textContent, rows: [...document.querySelectorAll("#taskRows tr")].map(t => t.textContent).join(" | "), why: $("taskWhy").textContent }; };
+    A.openTask("wave", 0); $("taskRun").click(); out.first = [A.getTask().phase, $("taskNote").textContent, document.activeElement.id];
+    for (const nr of [0, 1, 2]) out.waves.push([go("wave", nr, 14), go("wave", nr, .5)]); out.hit = go("wave", 0, Math.round(out.waves[0][0].values.hit * 10) / 10);
+    out.rock = ["A", "B", "C"].map(k => go("rock", 0, k)); for (const [nr, a, b] of [[0, 3.5, -4], [1, 0, -8], [2, 11, 6]]) out.rings.push([go("ring", nr, a), go("ring", nr, b)]); out.again = go("ring", 0, -4); out.danger = ["A", "B", "C", "D"].map(k => go("danger", 0, k)); out.same = world() === was;
+    // Gegenrechnung auf feinerem Gitter (48 statt 32 Felder) mit eigener Verfolgung der Ringe
+    const f = new window.NiginShallowFlow({ grid: 48 }); f.setManning(.027); f.configureTerrain("river"); f.resetBoundaries(); f.setBoundary("west", "stage", .35); f.setBoundary("east", "outflow"); f.seedCurrent(.35, 0); const at = (x, z) => { const q = f.sample(x, z); return q && !q.solid ? [q.vx, q.vz] : [0, 0]; }, mean = { A: 0, B: 0, C: 0 }, spot = { A: [4.5, -9], B: [11, -2.5], C: [18, -9] };
+    const paths = [[-4, 3.7], [-8, -.1], [6, 10.8]].map(([z, goal]) => ({ x: -4, z, goal, near: 99 })); for (let i = 0; i < 2700; i++) { f.step(1 / 60); if (i >= 600 && i < 1200) for (const k in spot) mean[k] += Math.hypot(...at(...spot[k])) / 600; if (i >= 1200) for (const p of paths) { const [a, b] = at(p.x, p.z); p.x += a / 60; p.z += b / 60; p.near = Math.min(p.near, Math.hypot(p.x - 11, p.z - p.goal)); } } out.fine = { mean, near: paths.map(p => p.near) }; return out; });
+  // Unabhaengig vom Spiel: Dammbruch ueber die Rankine-Hugoniot-Beziehung, geloest nach der Wellengeschwindigkeit S statt nach der Tiefe
+  const front = (hl, hr, g = 9.81) => { const c = Math.sqrt(g * hr); let lo = c, hi = 3 * Math.sqrt(g * hl); for (let i = 0; i < 80; i++) { const S = (lo + hi) / 2, h = hr / 2 * (Math.sqrt(1 + 8 * S * S / (c * c)) - 1), u = S * (1 - hr / h); u + 2 * Math.sqrt(g * h) < 2 * Math.sqrt(g * hl) ? lo = S : hi = S; } return lo; };
+  const waves = [[2.78, 1.62, 15.75], [1.4, .6, 15.75], [2.78, 1.62, 9.75]], off = waves.map(([a, b, x], i) => r.waves[i][0].values.hit / (x / front(a, b)) - 1); ok(r.first[0] !== "run" && /Erst vorhersagen/.test(r.first[1]) && r.first[2] === "taskGuess", "Beobachten ohne Vorhersage"); ok(off.every(d => Math.abs(d) < .02), `Welle kommt zur falschen Zeit: ${off.map(d => (d * 100).toFixed(1) + " %")}`);
+  ok(r.waves.every(([a, b]) => !a.ok && !b.ok && /schneller/.test(a.head) && /So schnell/.test(b.head)) && r.hit.ok, "Bewertung der Wellenvorhersage"); ok(/Welle eilt/.test(r.waves[0][0].why) && !/Welle eilt/.test(r.hit.why), "Hinweis auf die Verwechslung mit der Fliessgeschwindigkeit"); ok(new RegExp(front(2.78, 1.62).toFixed(1).replace(".", ",") + " m/s").test(r.hit.why), "Geschwindigkeit im Text");
+  const m = q => ["A", "B", "C"].map(k => q.values[k] / q.values.n), c = m(r.rock[0]), fine = Object.values(r.fine.mean); ok(r.rock.map(q => q.ok).join() === "false,true,false" && c[1] > 2 * c[0] && c[1] > 2 * c[2] && fine[1] > 2 * fine[0] && fine[1] > 2 * fine[2] && Math.abs(c[1] / fine[1] - 1) < .15, `Fels: ${c.map(x => x.toFixed(2))}, fein ${fine.map(x => x.toFixed(2))}`);
+  ok(r.rings.every(([a, b]) => !a.ok && b.ok) && r.fine.near.every(d => d < 1.5), `Ring: ${r.rings.map(q => q.map(x => x.ok + " " + x.values.best.toFixed(1)))}, fein ${r.fine.near.map(d => d.toFixed(1))}`); ok(r.again.values.best === r.rings[0][1].values.best, "zweiter Versuch mit demselben Startpunkt endet woanders"); ok(/unten/.test(r.rings[0][0].head), "Richtung des Fehlwurfs");
+  // Furt: Fliessformel von Manning, v = h^(2/3) * Wurzel(Gefaelle) / n; belegte Grenzen 0,4 und 0,6 m2/s (Cox u. a. 2010)
+  const ford = [20, 12, 4, -12].map(z => { const h = .05 + 1.15 * (.5 - z / 48); return h * h ** (2 / 3) * Math.sqrt(.003) / .027; }), got = ["A", "B", "C", "D"].map(k => r.danger[0].values[k].reduce((a, b) => a * b) / r.danger[0].values.n ** 2); ok(got.every((q, i) => Math.abs(q / ford[i] - 1) < .15) && got[1] < .4 && got[2] > .6 && ford[1] < .4 && ford[2] > .6, `Furt: ${got.map(q => q.toFixed(2))}, Formel ${ford.map(q => q.toFixed(2))}`); ok(r.danger.map(q => q.ok).join() === "false,false,true,false" && /nie in Hochwasser/.test(r.danger[2].why), "Bewertung der Furt");
+  ok(r.same, "Spielwelt veraendert"); report("H2", !bad.length && !errors.length, bad.length || errors.length ? `stimmt nicht: ${[...bad, ...errors.slice(0, 1)].join(" | ")}` : `Welle auf ${(Math.max(...off.map(Math.abs)) * 100).toFixed(1)} % genau, neben dem Fels ${(c[1] / c[0]).toFixed(1)}-mal so schnell, drei Ringe treffen auch auf feinerem Gitter, Furt ${got.map(q => q.toFixed(2)).join(" / ")} m2/s, Spielwelt unberuehrt`);
+  await browser.close();
+}
+
 async function gestures() {
   const { browser, page, errors } = await open({ width: 900, height: 600 }, false, { flat: true, hasTouch: true }), bad = [];
   const r = await page.evaluate(async () => {
@@ -896,7 +1019,8 @@ async function access() {
   const axe = readFileSync(createRequire(join(process.cwd(), "noop.js")).resolve("axe-core/axe.min.js"), "utf8"), bad = []; let states = 0, rules = 0;
   for (const [name, viewport, options] of [["Rechner", { width: 1280, height: 800 }, {}], ["Telefon", { width: 390, height: 844 }, { hasTouch: true }]]) {
     const { browser, page, errors } = await open(viewport, false, { flat: true, ...options }); await page.evaluate(axe + ";0");
-    for (const [state, go] of [["Start", () => {}], ["Einstellungen", () => document.getElementById("togglePanel").click()], ["Tauchgang", () => { window.NiginWaterStudio.enterDive(); window.NiginWaterStudio.pause(); }]]) {
+    for (const [state, go] of [["Start", () => {}], ["Einstellungen", () => document.getElementById("togglePanel").click()], ...["camera", "quality", "info", "hydro"].map(tab => [`Reiter ${tab}`, `document.querySelector("[data-tab=${tab}]").click()`]),
+      ["Aufgabe", async () => { const A = window.NiginWaterStudio, g = document.getElementById("taskGuess"); A.openTask?.("wave"); if (!g) return; g.value = 4; g.dispatchEvent(new Event("input", { bubbles: true })); document.getElementById("taskRun").click(); for (let i = 0; i < 200 && A.getTask().phase !== "done"; i++) await new Promise(f => setTimeout(f, 100)); }], ["Tauchgang", () => { window.NiginWaterStudio.enterDive(); window.NiginWaterStudio.pause(); }]]) {
       await page.evaluate(go); await page.waitForTimeout(350);
       const r = await page.evaluate(async () => { const q = await window.axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"], resultTypes: ["violations"] }); return { hits: q.violations.map(v => `${v.id} (${v.nodes[0].target})`), rules: q.passes.length }; });
       states++; rules = Math.max(rules, r.rules); if (r.hits.length) bad.push(`${name}, ${state}: ${r.hits.join(", ")}`);
@@ -909,7 +1033,7 @@ async function access() {
   const { browser, page } = await open({ width: 900, height: 600 }, false, { flat: true, forcedColors: "active" });
   const c = await page.evaluate(() => { // Die Auswahl muss die Auswahlfarbe des Systems tragen, alle anderen nicht
     const probe = document.body.appendChild(document.createElement("i")); probe.style.setProperty("background-color", "Highlight"); probe.style.setProperty("forced-color-adjust", "none");
-    const marked = getComputedStyle(probe).backgroundColor, list = [...document.querySelectorAll("[data-quality],[role=tab],[data-scene]")], is = b => getComputedStyle(b).backgroundColor === marked, on = b => b.classList.contains("active") || b.getAttribute("aria-selected") === "true";
+    const marked = getComputedStyle(probe).backgroundColor, list = (window.NiginWaterStudio.openTask?.("rock"), [...document.querySelectorAll("[data-quality],[role=tab],[data-scene],[data-task]")]), is = b => getComputedStyle(b).backgroundColor === marked, on = b => b.classList.contains("active") || b.getAttribute("aria-selected") === "true" || b.getAttribute("aria-pressed") === "true";
     return { forced: matchMedia("(forced-colors: active)").matches, same: list.length < 8 || !list.some(on) || list.some(b => on(b) !== is(b)), text: list.map(b => `${on(b) ? 1 : 0}${is(b) ? 1 : 0}`).join(" ") }; });
   if (c.forced && c.same) bad.push(`hoher Kontrast: Auswahl nicht erkennbar (${c.text})`); await browser.close();
   report("Y1", !bad.length, bad.length ? bad.join(" | ") : `axe-core ${states} Ansichten ohne Befund, bis ${rules} Regeln erfuellt, lange Meldung bleibt stehen, fremder Code und Netz blockiert${c.forced ? ", hoher Kontrast unterscheidbar" : ", hoher Kontrast hier nicht pruefbar"}`);
@@ -920,6 +1044,10 @@ await Promise.all([want("E1", "E2", "E3", "E4", "E6", "E7") && inputs(), want("E
   want("O1") && covered(), want("O2") && stats(), want("C1") && controls()]);
 await Promise.all([want("B1") && boot(), want("F1") && fields(), want("V1") && fullscreen(), want("D1", "H1") && rest(), want("K1") && sound()]);
 await Promise.all([want("N1") && shortcuts(), want("P1") && gamepad(), want("M1") && gestures(), want("W1") && physics(), want("Y1") && access()]);
+// Einer frueheren Fassung fehlen hier ganze Bedienelemente. Das ist ein Befund und kein Abbruch.
+const safely = (id, f) => want(id) && f().catch(e => report(id, false, `abgebrochen: ${String(e).split("\n")[0].slice(0, 200)}`));
+await Promise.all([safely("P2", padEverywhere), safely("U1", keymap), safely("S2", controlSave)]);
+await Promise.all([safely("U2", keyboardOnly), safely("H2", tasks)]);
 if (want("L1")) await loss();
 if (want("T1")) await device();       // allein: misst Bildabstaende
 if (want("O3")) await layout();

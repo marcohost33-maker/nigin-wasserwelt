@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#091d27"><title>NIGIN · Wasserwelt 5.2.3 – Wasser in 3D erleben</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; img-src 'none'; media-src 'none'; font-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'; script-src 'sha256-2uDwbqblW/M528N3WseyAOWU2GACoVZ8g3XNs8xff7s='; script-src-attr 'none'; style-src 'sha256-Ooc25+ePuKKX39GMNOETrNgZwInnLtHYgETMdcPxLLw='; style-src-attr 'none'">
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#091d27"><title>NIGIN · Wasserwelt 5.3.0 – Wasser in 3D erleben</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; img-src 'none'; media-src 'none'; font-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'; script-src 'sha256-Yht7LWSrKyncdNCYyryyVBvprsnx3dawIhguQxZ+GXo='; script-src-attr 'none'; style-src 'sha256-mUKajOe4GA9ZUXgXhCLEFUD/uETN/Qd97cUdqlEyafo='; style-src-attr 'none'">
 <style>
 :root{color-scheme:dark;--teal:#7ce1d4;--line:rgba(171,223,230,.24)}
 *{box-sizing:border-box}
@@ -103,6 +103,12 @@ button:disabled{opacity:.35;cursor:not-allowed}
 .tabpane{padding:17px 19px 30px}
 .lab-headline h3{font-size:25px;letter-spacing:-.055em;margin:7px 0 6px}
 .lab-headline p{font-size:13px;color:#c3dce1;line-height:1.55;margin:0 0 11px}
+/* Lange Wörter bei großer Schrift: umbrechen statt seitlich hinauslaufen */
+.hydro-metrics{grid-template-columns:minmax(0,1fr)}.lab-presets button[data-lab-experiment="open"]{grid-column:1/-1}.hydro-metrics>div,.techrow,#pane-hydro .control label{flex-wrap:wrap}.analytic418 small,.hydro-metrics span,#pane-hydro .control label,.lab-presets button,.lab-tool-grid button{min-width:0;overflow-wrap:break-word;hyphens:auto}.lab-presets,.lab-tool-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,118px),1fr))}
+.tasks{margin:0 0 20px}.tasks .lab-presets{margin-bottom:10px}.tasks .lab-presets button[aria-pressed=true]{background:rgba(134,240,223,.22);border-color:#8bf0df}.tasks .lab-presets button.done::after{content:'\00a0✓';content:'\00a0✓' / ', gelöst';color:#8bf5d7}
+#taskBox{border:1px solid rgba(143,250,225,.35);border-radius:13px;background:#071d29;padding:12px}#taskView{display:block;width:100%;height:auto;border-radius:8px;margin:10px 0}
+.task-text{font-size:13px;line-height:1.55;color:#d6e8ec;margin:0 0 10px}#taskChoice{border:0;margin:0;padding:0;min-width:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,118px),1fr));gap:0 12px}#taskChoice legend{grid-column:1/-1}#taskChoice[hidden]{display:none}#taskChoice legend{padding:0;font-size:13px;font-weight:650;color:#dff2f5}#taskChoice label{display:flex;align-items:center;gap:10px;min-height:44px;font-size:13px;color:#d6e8ec;border-bottom:1px solid var(--line)}#taskChoice input{width:20px;height:20px;flex:none;accent-color:#8bf0df}
+#taskResult table{width:100%;border-collapse:collapse;margin:8px 0 12px;font-size:13px;font-variant-numeric:tabular-nums}#taskResult :is(th,td){text-align:left;padding:7px 6px 7px 0;border-bottom:1px solid var(--line);font-weight:500;color:#c3dce1;vertical-align:top}#taskResult td{font-weight:680;color:#f1fbfc}#taskNote{font-weight:650}
 .lab-notice{font-size:12px;line-height:1.55;letter-spacing:.055em;border:1px solid rgba(102,225,204,.31);border-radius:11px;background:#0c394079;color:#ace5db;padding:12px;margin:0 0 20px}
 .lab-presets,.lab-tool-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0 22px}
 .lab-presets button,.lab-tool-grid button{min-height:45px;border:1px solid rgba(155,217,224,.25);border-radius:11px;background:#143944;color:#e3f4f4;padding:8px;font-weight:670;font-size:12.5px;touch-action:manipulation}
@@ -132,7 +138,7 @@ button:disabled{opacity:.35;cursor:not-allowed}
 .boundary-metrics strong{display:block;font-size:13px;color:#c4fff0;margin-top:5px;font-variant-numeric:tabular-nums}
 #boundaryMode{display:block;color:#a2f4e2;font-size:12.5px;letter-spacing:.03em;line-height:1.6}
 #boundaryEvidence{display:block;font-size:12px;color:#d4efec;line-height:1.6;margin-top:6px}
-.lab-presets button[data-lab-experiment="open"]{grid-column:span 2;border-color:rgba(128,242,215,.60);background:linear-gradient(105deg,rgba(22,100,103,.45),rgba(8,44,62,.65));font-weight:720}
+.lab-presets button[data-lab-experiment="open"]{border-color:rgba(128,242,215,.60);background:linear-gradient(105deg,rgba(22,100,103,.45),rgba(8,44,62,.65));font-weight:720}
 @media(max-width:420px){.boundary-metrics strong{font-size:12.5px}.boundary-panel{padding:11px}}
 .hydro-qa{margin:14px 0 20px;padding:14px;border:1px solid rgba(153,232,215,.32);background:linear-gradient(135deg,#102f3b,#09242f);border-radius:15px}
 .hydro-qa h3{margin:0 0 8px;font-size:14px;color:#d7fff5;letter-spacing:.02em}
@@ -375,6 +381,14 @@ kbd{display:inline-block;min-width:20px;padding:1px 6px;border-radius:6px;border
 .tab.active{background:rgba(134,240,223,.17);border-color:rgba(134,240,223,.42);color:#effffb}
 .tabpanes{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#4d8791 transparent;border-top:1px solid var(--edge)}
 .keylist{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:12px 0 4px;font-size:13px;color:#d6e8ec;align-items:center}
+.keylist.pad dt{color:#a9f4e6;font-weight:650;max-width:104px}
+.keymap .key-group{margin:16px 0 4px;color:#a9c3cb;font-size:12px;font-weight:650}
+.keyrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--line);font-size:13px;color:#d6e8ec}
+.keyrow>span{flex:1 1 130px;min-width:0}.keypair{flex:none;display:grid;grid-template-columns:84px 84px;gap:6px}
+.keybtn{min-width:0;min-height:40px;padding:4px 5px;border-radius:9px;border:1px solid rgba(205,240,246,.36);background:rgba(3,18,28,.55);color:#f1fbfc;font:600 12px/1.25 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere}
+.keybtn:hover{background:#17434f}.keybtn.empty{color:#9fbac2;border-style:dashed}.keybtn.asking{border-color:#a9f4e6;background:#17616b;border-style:solid}
+.key-note{min-height:20px;margin:6px 0 0;color:#a9f4e6;font-size:13px}
+#app.pad :is(button,input,select,summary,[tabindex]):focus{outline:3px solid #91fff2;outline-offset:3px}
 .keylist dt{display:flex;gap:4px;flex-wrap:wrap}.keylist dd{margin:0}
 .expert{margin-top:20px;border:1px solid var(--edge);border-radius:14px;padding:0 12px}
 .expert>summary{min-height:46px;display:flex;align-items:center;cursor:pointer;font-size:13px;font-weight:660;color:#dff2f5}
@@ -478,7 +492,7 @@ kbd{display:inline-block;min-width:20px;padding:1px 6px;border-radius:6px;border
 #app.f-three #swimActions{grid-template-columns:repeat(3,auto)}#app.f-mini #joy{width:76px;height:76px}#app.f-mini #swimActions{gap:3px}#app.f-mini .action{padding:1px;font-size:10px;letter-spacing:0!important}
 #app.f-now .now,#app.f-line :is([data-less],.vertical),#app.f-text .transport span,#app.f-intro .hero p,#app.f-brow .hero .eyebrow,#app.f-hero .hero,#app.f-icon .play svg{display:none}
 #app.f-title .hero h1{margin:0;padding-right:50px;font-size:clamp(24px,8vh,44px)}#app.f-title .hero h1 br{display:none}
-#app.f-dive #startDive{padding:0 10px;font-size:13px;min-height:44px}#app.f-icon .play{min-width:0;padding:0 10px}
+#app.f-dive #startDive{padding:0 10px;font-size:13px;min-height:44px}#app.f-icon .play{min-width:0;padding:0 10px}#app.f-play .play{min-width:44px}#app.f-play:not(.running) .play .i-play,#app.f-play.running .play .i-pause{display:block}
 @media(hover:none){.top-action:hover,.transport:hover,.quick-scenes button:not(.active):hover{background:var(--glass)}.transport:hover,.quick-scenes button:not(.active):hover{background:transparent}}
 @media(prefers-contrast:more){:root{--glass:rgba(2,16,25,.95);--edge:#aaf7ef}}
 @media(prefers-reduced-transparency:reduce){:root{--glass:#08222f;--glass2:#08222f}}
@@ -522,12 +536,12 @@ kbd{display:inline-block;min-width:20px;padding:1px 6px;border-radius:6px;border
 <symbol id="i-exit" viewBox="0 0 24 24"><path d="M10 5H5v14h5M20 12H10M16 8l4 4-4 4"/></symbol>
 </defs></svg>
 <main id="app" aria-label="NIGIN Wasserstudio"><canvas id="fallbackCanvas" aria-label="2D-Wasseroberfläche"></canvas><canvas id="gl" aria-label="Animierte Wasseroberfläche. Tippen für Wellen, ziehen zum Drehen, Mausrad oder Pinch zum Zoomen"></canvas><canvas id="weatherOverlay" aria-hidden="true"></canvas><div id="grain"></div><span id="fitProbe" aria-hidden="true">Auftauchen 100 %</span>
-<header class="top"><div class="logo"><div class="logo-square" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M3 21c5-8 8-8 13 0s8 8 13 0" stroke="#8DF7E6" stroke-width="2.1" stroke-linecap="round"/><path d="M3 13c5-8 8-8 13 0s8 8 13 0" stroke="#8DF7E6" opacity=".5" stroke-width="2.1" stroke-linecap="round"/></svg></div><div><strong>NIGIN / WELTEN</strong><small>Wasserwelt 5.2.3</small></div></div><div class="status-row"><div class="status"><span class="dot"></span><b id="runStatus">Pausiert</b></div><div class="status" id="gpuStatus">GPU · INITIALISIERUNG</div><button id="hydroQuick" class="top-action hydro-quick" type="button" aria-label="Hydro-Lab öffnen" title="Hydro-Lab: Strömungsmodell und Messungen"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-lab"/></svg><span>Hydro-Lab</span></button><button id="focusToggle" class="top-action" type="button" aria-pressed="false" aria-label="Fokus: nur das Wasser zeigen" title="Nur das Wasser zeigen (Esc zurück)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-focus"/></svg><span>Fokus</span></button><button id="windowToggle" class="top-action" type="button" aria-expanded="false" aria-controls="windowMenu" aria-haspopup="true" aria-label="Fenster ein- oder ausblenden" title="Fenster ein- oder ausblenden (V)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-win"/></svg><span>Fenster</span></button><button id="soundToggle" class="top-action" type="button" aria-pressed="false" aria-label="Ton" title="Ton ein- oder ausschalten (T)"><svg class="ico i-off" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mute"/></svg><svg class="ico i-on" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sound"/></svg><span>Ton</span></button><button id="fullscreen" class="top-action" type="button" aria-label="Vollbild umschalten" title="Vollbild umschalten"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-full"/></svg><span>Vollbild</span></button><button id="togglePanel" class="top-action" type="button" aria-controls="sidebar" aria-expanded="true" aria-label="Einstellungen" title="Einstellungen (H)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-set"/></svg><span>Einstellungen</span></button></div></header>
+<header class="top"><div class="logo"><div class="logo-square" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M3 21c5-8 8-8 13 0s8 8 13 0" stroke="#8DF7E6" stroke-width="2.1" stroke-linecap="round"/><path d="M3 13c5-8 8-8 13 0s8 8 13 0" stroke="#8DF7E6" opacity=".5" stroke-width="2.1" stroke-linecap="round"/></svg></div><div><strong>NIGIN / WELTEN</strong><small>Wasserwelt 5.3.0</small></div></div><div class="status-row"><div class="status"><span class="dot"></span><b id="runStatus">Pausiert</b></div><div class="status" id="gpuStatus">GPU · INITIALISIERUNG</div><button id="hydroQuick" class="top-action hydro-quick" type="button" aria-label="Hydro-Lab öffnen" title="Hydro-Lab: Strömungsmodell und Messungen"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-lab"/></svg><span>Hydro-Lab</span></button><button id="focusToggle" class="top-action" type="button" aria-pressed="false" aria-label="Fokus: nur das Wasser zeigen" title="Nur das Wasser zeigen (Esc zurück)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-focus"/></svg><span>Fokus</span></button><button id="windowToggle" class="top-action" type="button" aria-expanded="false" aria-controls="windowMenu" aria-haspopup="true" aria-label="Fenster ein- oder ausblenden" title="Fenster ein- oder ausblenden (V)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-win"/></svg><span>Fenster</span></button><button id="soundToggle" class="top-action" type="button" aria-pressed="false" aria-label="Ton" title="Ton ein- oder ausschalten (T)"><svg class="ico i-off" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mute"/></svg><svg class="ico i-on" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sound"/></svg><span>Ton</span></button><button id="fullscreen" class="top-action" type="button" aria-label="Vollbild umschalten" title="Vollbild umschalten"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-full"/></svg><span>Vollbild</span></button><button id="togglePanel" class="top-action" type="button" aria-controls="sidebar" aria-expanded="true" aria-label="Einstellungen" title="Einstellungen (H)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-set"/></svg><span>Einstellungen</span></button></div></header>
 <section class="hero" id="hero"><div class="eyebrow">NIGIN · Interaktive Wasserwelt</div><h1>Wasser. <br>Erleben.</h1><p>Erkunde die Wasseroberfläche. Tauche ab in eine lebendige Unterwasserwelt, schwimme frei und finde verborgene Lichtkerne – ganz ohne Internet.</p></section>
 <div id="visualStudioLabel" aria-live="off"><b id="visualScene">LEICHTE BRISE</b><small>PROZEDURALE WASSERWELT · OFFLINE</small></div><div class="now" aria-label="Live-Parameter"><div class="stat"><b id="statWave">28 %</b><span>Wellen</span></div><div class="stat"><b id="statWind">32 %</b><span>Wind</span></div><div class="stat"><b id="statRain">0 %</b><span>Regen</span></div><div class="stat"><b id="statFPS">– FPS</b><span>Bildrate</span></div></div>
 <div class="quick-scenes" role="group" aria-label="Schnelle Szenenauswahl"><button type="button" data-quick="calm">Spiegelstille</button><button type="button" data-quick="breeze">Brise</button><button type="button" data-quick="river">Aare</button><button type="button" data-quick="sunset">Abendlicht</button><button type="button" data-quick="rain">Regen</button><button type="button" data-quick="storm">Sturm</button></div>
 <nav class="controls" aria-label="Simulation"><button id="play" class="play" type="button" aria-label="Play – Simulation starten"><svg class="ico fill i-play" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-play"/></svg><svg class="ico fill i-pause" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pause"/></svg><span id="playText">Play</span></button><button id="reset" class="transport" type="button" aria-label="Reset – Simulation zurücksetzen" title="Simulation zurücksetzen"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-reset"/></svg><span>Reset</span></button><div class="vertical"></div><button class="transport" data-less="true" type="button" data-view="surface" aria-label="Wasserlinie – Kamera an die Wasserlinie setzen" title="Kamera an die Wasserlinie setzen"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-line"/></svg><span>Wasserlinie</span></button><div class="vertical"></div><div class="simclock"><strong id="time">00:00</strong><span>Sim.-Zeit</span></div></nav><div class="bottom-caption">ZIEHEN = KAMERA · TIPPEN = WASSERRING · SCROLL / PINCH = ZOOM</div>
-<aside class="side" id="sidebar" aria-label="Steuerzentrale"><div class="side-head"><div><div class="kicker">NIGIN Wasserwelt 5.2.3</div><h2>Wasserstudio</h2><p>Simulation, Atmosphäre und Perspektive</p></div><button id="hidePanel" class="close" type="button" aria-label="Einstellungen ausblenden">×</button></div><div class="tabs" role="tablist" aria-label="Einstellungsbereiche der Wasserwelt"><button class="tab active" type="button" data-tab="scene" role="tab" aria-selected="true">Szene</button><button class="tab" type="button" data-tab="camera" role="tab" aria-selected="false">Steuerung</button><button class="tab" type="button" data-tab="quality" role="tab" aria-selected="false">Grafik</button><button class="tab" type="button" data-tab="info" role="tab" aria-selected="false">Info</button><button class="tab" type="button" data-tab="hydro" role="tab" aria-selected="false">Hydro-Lab</button></div>
+<aside class="side" id="sidebar" aria-label="Steuerzentrale"><div class="side-head"><div><div class="kicker">NIGIN Wasserwelt 5.3.0</div><h2>Wasserstudio</h2><p>Simulation, Atmosphäre und Perspektive</p></div><button id="hidePanel" class="close" type="button" aria-label="Einstellungen ausblenden">×</button></div><div class="tabs" role="tablist" aria-label="Einstellungsbereiche der Wasserwelt"><button class="tab active" type="button" data-tab="scene" role="tab" aria-selected="true">Szene</button><button class="tab" type="button" data-tab="camera" role="tab" aria-selected="false">Steuerung</button><button class="tab" type="button" data-tab="quality" role="tab" aria-selected="false">Grafik</button><button class="tab" type="button" data-tab="info" role="tab" aria-selected="false">Info</button><button class="tab" type="button" data-tab="hydro" role="tab" aria-selected="false">Hydro-Lab</button></div>
 <div class="tabpanes"><div id="pane-scene" class="tabpane active" role="tabpanel"><div class="sect">Atmosphäre</div><div class="preset-grid" aria-label="Szenen-Presets"><button class="preset" type="button" data-preset="calm"><strong>Spiegelstille</strong><small>Feine Wasseradern</small></button><button class="preset" type="button" data-preset="breeze"><strong>Leichte Brise</strong><small>Natürlicher Wellengang</small></button><button class="preset active" type="button" data-preset="sunset"><strong>Goldene Stunde</strong><small>Warm &amp; reflektierend</small></button><button class="preset" type="button" data-preset="rain"><strong>Regenfront</strong><small>Tropfen &amp; Ringwellen</small></button><button class="preset" type="button" data-preset="storm"><strong>Sturm über Wasser</strong><small>Starke Dünung &amp; Schaum</small></button><button class="preset" type="button" data-preset="river"><strong>Aare · Flussoberfläche</strong><small>Drift, Sonnenlicht &amp; feinere Wellen</small></button></div><hr class="section-gap"><div class="sect">Wasser und Wetter</div>
 <div class="control"><label for="wave">Wellenhöhe <output id="waveVal" for="wave">22 %</output></label><input autocomplete="off" id="wave" type="range" min="0" max="100" value="28"></div><div class="control"><label for="wind">Wind / Oberflächenstruktur <output id="windVal" for="wind">20 %</output></label><input autocomplete="off" id="wind" type="range" min="0" max="100" value="32"></div><div class="control"><label for="rain">Regenintensität <output id="rainVal" for="rain">0 %</output></label><input autocomplete="off" id="rain" type="range" min="0" max="100" value="0"></div><div class="control"><label for="sun">Sonnenhöhe <output id="sunVal" for="sun">17 %</output></label><input autocomplete="off" id="sun" type="range" min="0" max="100" value="58"></div><hr class="section-gap"><div class="sect">Feineinstellung</div><div class="control"><label for="clarity">Wasserfarbe / Klarheit <output id="clarityVal" for="clarity">68 %</output></label><input autocomplete="off" id="clarity" type="range" min="0" max="100" value="64"></div><div class="control"><label for="foam">Schaumbildung <output id="foamVal" for="foam">10 %</output></label><input autocomplete="off" id="foam" type="range" min="0" max="100" value="18"></div><div class="control"><label for="flow">Strömung (Spielmodell) <output id="flowVal" for="flow">2 %</output></label><input autocomplete="off" id="flow" type="range" min="0" max="100" value="5"></div><hr class="section-gap"><div class="sect">Ton</div><label class="switchrow" for="soundOn">Wellen, Wind, Regen und Tauchgeräusche <input autocomplete="off" type="checkbox" id="soundOn"></label><div class="control"><label for="soundVol">Lautstärke <output id="soundVolVal" for="soundVol">60 %</output></label><input autocomplete="off" id="soundVol" type="range" min="0" max="100" step="5" value="60"></div><p class="hint">Der Ton wird auf deinem Gerät berechnet und folgt Wellen und Wetter. Er bleibt aus, bis du ihn einschaltest, auch mit der Taste T. Kein Ton? Dann den Stummschalter am Gerät prüfen.</p></div>
 <div id="pane-camera" class="tabpane" role="tabpanel"><div class="sect">Blickwinkel über Wasser</div><div class="view-grid"><button type="button" class="view active" data-view="cinema"><span>◈</span>Kinoperspektive</button><button type="button" class="view" data-view="surface"><span>≋</span>Wasserlinie</button><button type="button" class="view" data-view="bird"><span>⌁</span>Schräg von oben</button><button type="button" class="view" data-view="top"><span>◎</span>Senkrecht</button></div><hr class="section-gap"><div class="sect">Umsehen</div>
@@ -543,11 +557,16 @@ kbd{display:inline-block;min-width:20px;padding:1px 6px;border-radius:6px;border
 <p class="hint">Ruhig hilft, wenn der Taucher schon bei leichtem Zittern oder ohne Berührung losschwimmt.</p>
 <label class="switchrow" for="latchKeys">Auf und Ab einrasten: antippen statt halten <input autocomplete="off" type="checkbox" id="latchKeys"></label>
 <label class="switchrow" for="swapSides">Seiten tauschen: Joystick rechts, Tasten links <input autocomplete="off" type="checkbox" id="swapSides"></label>
-<p class="hint">Diese Einstellungen gelten, bis die Seite geschlossen wird. Sie werden weder im Browser noch im Spielstand gespeichert.</p>
+<p class="hint">Alles auf dieser Seite gilt, bis die Seite geschlossen wird. Mitnehmen kannst du es unter <b>Info → Spielstand sichern</b>.</p>
 <hr class="section-gap"><div class="sect">Tastatur</div>
-<dl class="keylist"><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>schwimmen</dd><dt><kbd>Leertaste</kbd></dt><dd>aufwärts; über Wasser: Play und Pause</dd><dt><kbd>Shift</kbd></dt><dd>abwärts</dd><dt><kbd>Q</kbd></dt><dd>gedrückt halten: schneller</dd><dt><kbd>E</kbd></dt><dd>Lichtkern aufsammeln</dd><dt><kbd>R</kbd></dt><dd>automatisch auftauchen</dd><dt><kbd>C</kbd></dt><dd>Ich- oder Verfolgerkamera</dd><dt><kbd>F</kbd></dt><dd>eintauchen oder zurück ins Studio</dd><dt><kbd>M</kbd></dt><dd>Maus einfangen</dd><dt><kbd>1</kbd>–<kbd>4</kbd></dt><dd>Blickwinkel über Wasser</dd><dt><kbd>H</kbd> <kbd>V</kbd> <kbd>T</kbd></dt><dd>Einstellungen, Fenster, Ton</dd></dl>
+<p class="hint" id="keyHelp">Auf eine Taste klicken oder tippen, dann die neue drücken. Esc bricht ab, Entf leert den Platz. War die neue Taste schon vergeben, tauschen beide.</p>
+<div id="keyNote" class="key-note" role="status" aria-live="polite"></div>
+<div id="keyMap" class="keymap"></div>
+<button id="keyReset" class="wide-btn" type="button">Alle Tasten auf Standard</button>
+<label class="switchrow" for="keyLetters">Buchstaben, Ziffern und Zeichen als Kürzel <input autocomplete="off" type="checkbox" id="keyLetters" checked></label>
+<p class="hint">Ausschalten hilft beim Diktieren oder wenn Tasten oft versehentlich gedrückt werden. Pfeile, Leertaste, Bildtasten, Shift und Strg wirken weiter. Esc schließt Menüs immer.</p>
 <hr class="section-gap"><div class="sect">Maus, Touch und Gamepad</div>
-<p class="hint">Ziehen dreht den Blick. Mausrad oder zwei Finger zoomen über Wasser. Ein Tipp auf die Oberfläche löst Ringwellen aus.</p><p class="hint">Gamepad (Standardbelegung): linker Stick schwimmen, rechter Stick umsehen, A aufwärts, B abwärts, X sammeln, Y Kamera, LB schneller.</p></div>
+<p class="hint">Ziehen dreht den Blick. Mausrad oder zwei Finger zoomen über Wasser. Ein Tipp auf die Oberfläche löst Ringwellen aus.</p><dl class="keylist pad"><dt>Linker Stick</dt><dd>schwimmen; über Wasser: Kamera drehen</dd><dt>Rechter Stick</dt><dd>umsehen</dd><dt>A</dt><dd>aufwärts; über Wasser: Play und Pause</dd><dt>B</dt><dd>abwärts; in Menüs: schließen</dd><dt>X</dt><dd>sammeln; über Wasser: Wasserring</dd><dt>Y</dt><dd>Kamera wechseln</dd><dt>LB</dt><dd>schneller; über Wasser mit RB: Stimmung wechseln</dd><dt>LT, RT</dt><dd>über Wasser: Zoom</dd><dt>Steuerkreuz</dt><dd>oben auftauchen, seitlich drehen; in Menüs: auswählen und verstellen, A bestätigt</dd><dt>Ansicht (⧉)</dt><dd>eintauchen und zurück</dd><dt>Menü (☰)</dt><dd>Einstellungen</dd><dt>Rechten Stick drücken</dt><dd>Fenster-Menü</dd></dl><p class="hint">Gilt für Gamepads, die der Browser mit Standardbelegung meldet. Ihre Knöpfe lassen sich hier noch nicht ändern.</p></div>
 <div id="pane-quality" class="tabpane" role="tabpanel"><div class="sect">Bildqualität</div><div class="choice" role="group" aria-label="Grafikqualität"><button class="active" type="button" data-quality="auto">Auto</button><button type="button" data-quality="high">Hoch</button><button type="button" data-quality="ultra">Ultra</button><button type="button" data-quality="eco">Eco</button></div><div class="techrow"><span>Auflösung</span><strong id="renderSize">–</strong></div><div class="techrow"><span>Bildrate</span><strong id="fpsNow">–</strong></div><p class="hint"><b>Auto</b> zeigt das Bild in Displayauflösung und senkt nur die gerechnete Auflösung, wenn die Bildrate unter etwa 45 fällt. <b>Hoch</b> und <b>Ultra</b> rechnen mehr Bildpunkte und ein feineres Wellennetz, brauchen dafür aber eine kräftige Grafikkarte. <b>Eco</b> spart Akku.</p>
 <hr class="section-gap"><div class="sect">Gerätetest</div><button id="deviceRun" class="wide-btn" type="button">Gerät prüfen (rund 45 Sekunden)</button>
 <p class="hint">Spielt vier Szenen ab und misst, wie flüssig sie laufen. Du bekommst einen kurzen Text zum Weitergeben, mit Messwerten und Bildschirmmaßen, ohne Gerätenamen. Es wird nichts gesendet, deine Szene bleibt erhalten.</p>
@@ -599,14 +618,24 @@ kbd{display:inline-block;min-width:20px;padding:1px 6px;border-radius:6px;border
  <p>Alle Tests verwenden getrennte Modellinstanzen. PASS gilt ausschließlich für den jeweils beschriebenen Testfall. RELEASE_HOLD.</p>
 </section></details></div>
 <div id="pane-info" class="tabpane" role="tabpanel"><div class="sect">Spielstand</div>
-<p class="hint">Der Spielstand wird als Datei auf deinem Gerät gesichert und von dort wieder geladen. Es gibt keine automatische Speicherung im Browser oder in der Cloud. Das Hydro-Lab gehört nicht zum Spielstand.</p>
+<p class="hint">Der Spielstand wird als Datei auf deinem Gerät gesichert und von dort wieder geladen. Es gibt keine automatische Speicherung im Browser oder in der Cloud. Geänderte Steuerung und Schriftgröße sind mit dabei, das Hydro-Lab nicht.</p>
 <div class="save-actions"><button id="saveExport" type="button">Spielstand sichern</button><button id="saveImport" type="button">Spielstand laden</button></div>
 <input autocomplete="off" id="saveFile" type="file" accept=".json,application/json" hidden>
 <div id="saveFeedback" role="status" aria-live="polite" class="save-feedback">Noch kein Spielstand geladen.</div><hr class="section-gap"><div class="sect">Wie es funktioniert</div><ul class="info-list"><li><b>Wellen</b>Sieben gerichtete Gerstner-nahe Wellen mit tiefenabhängiger Gravitations-Kapillar-Dispersion formen die Oberfläche, 24 kurze Wellen geben die feine Struktur. Das ist eine Echtzeitnäherung, keine Strömungsberechnung.</li><li><b>Licht auf dem Wasser</b>Fresnel-Reflexion von Himmel und Bergen, Sonnenglitzer nach der gemessenen Neigungsstatistik windbewegter Wasserflächen (Cox und Munk) und Lichtbrechung bis zum Seeboden.</li><li><b>Himmel und Berge</b>Beides wird beim Start auf deinem Gerät berechnet: Lichtstreuung in der Luft, Wolken und ein Bergpanorama aus einem Höhenmodell. Es gibt keine Fotos und keine echten Geodaten.</li><li><b>Unter Wasser</b>Rot wird schneller verschluckt als Blau, Schwebstoffe streuen das Licht, und die Lichtnetze am Boden entstehen aus der Brechung an den kurzen Wellen. Von unten siehst du den Himmel nur in einem hellen Kreis, außerhalb spiegelt die Oberfläche.</li><li><b>Regen und Berührung</b>Ein gedämpftes Wellenfeld löst lokale Störungen zeitlich auf. Tropfenringe sind reine Optik.</li><li><b>Grenzen</b>Keine Volumensimulation, kein Raytracing und keine gemessenen Wasserwerte. Kaustik und Trübung sind nicht kalibriert. Die Aare-Szene ist ein visueller Vorschlag, die Unterwasserwelt eine erfundene Spielwelt.</li><li><b>Datenschutz</b>Alles wird auf deinem Gerät berechnet. Keine Telemetrie, keine Netzwerkanfragen, keine fremden Bibliotheken oder Bilder.</li></ul><div class="sect save-title">Physikalische Referenzwerte</div>
 <div class="hydro-metrics" aria-live="off"><div><span>Phasengeschwindigkeit (λ 15,4 m)</span><strong id="hydroPhase">–</strong></div><div><span>Normal-Reflexion (Fresnel)</span><strong id="hydroFresnel">2,04 %</strong></div><div><span>Wassertiefen-Profil</span><strong id="hydroDomain">–</strong></div><div><span>Lokale Wellenenergie (RMS)</span><strong id="hydroRippleEnergy">0,000 m</strong></div></div>
 <p class="hint">Rechenannahmen: g = 9,81 m/s², ρ = 997 kg/m³, σ = 0,072 N/m, n = 1,333. Farb-Absorptionskoeffizienten sind nicht als lokale Gewässermessungen validiert.</p>
-<div class="sect save-title">Numerische Nachweise</div><p class="hint">Das Hydro-Lab enthält zwölf isolierte Regressionen und separat aufrufbare analytische Thacker-2D-Validierung mit JSON-Evidenzexport. Die Prüfungen testen numerische Verträge; externe Ground-Truth und Hardwarefreigabe bleiben offen.</p><div class="techrow"><span>Version</span><strong>5.2.3</strong></div><div class="techrow"><span>Projektstand</span><strong>LOCAL_ENGINEERING · RELEASE_HOLD</strong></div></div>
-<div id="pane-hydro" class="tabpane" role="tabpanel"><div class="lab-headline"><div class="kicker">NIGIN / HYDRO-LAB · 4.16</div><h3>Strömung erleben</h3><p>Miss Froude-Zahl, setze passive Tracer, erzeuge reine Wellen oder führe bewusst Wasser zu.</p></div>
+<div class="sect save-title">Numerische Nachweise</div><p class="hint">Das Hydro-Lab enthält zwölf isolierte Regressionen und separat aufrufbare analytische Thacker-2D-Validierung mit JSON-Evidenzexport. Die Prüfungen testen numerische Verträge; externe Ground-Truth und Hardwarefreigabe bleiben offen.</p><div class="techrow"><span>Version</span><strong>5.3.0</strong></div><div class="techrow"><span>Projektstand</span><strong>LOCAL_ENGINEERING · RELEASE_HOLD</strong></div></div>
+<div id="pane-hydro" class="tabpane" role="tabpanel"><div class="lab-headline"><div class="kicker">NIGIN / HYDRO-LAB · 4.16</div><h3>Strömung erleben</h3><p>Sage vorher, was das Wasser tut, und sieh nach. Darunter kannst du frei messen, Wellen auslösen und Wasser zuführen.</p></div>
+<section class="tasks" aria-label="Aufgaben"><div class="sect">Aufgaben</div>
+<div class="lab-presets" role="group" aria-label="Aufgabe wählen"><button data-task="wave" type="button">Wann kommt die Welle?</button><button data-task="rock" type="button">Wo ist es am schnellsten?</button><button data-task="ring" type="button">Triff die Boje</button><button data-task="danger" type="button">Wo wird es gefährlich?</button></div>
+<div id="taskBox" hidden><p id="taskText" class="task-text"></p>
+<div id="taskPick" class="control"><label for="taskGuess"><span id="taskGuessName"></span> <output id="taskGuessValue" for="taskGuess"></output></label><input autocomplete="off" id="taskGuess" type="range"></div>
+<fieldset id="taskChoice"><legend>Deine Vorhersage</legend></fieldset>
+<button id="taskRun" class="wide-btn" type="button">Beobachten</button>
+<canvas id="taskView" width="512" height="512" role="img" aria-label=""></canvas>
+<div id="taskNote" class="key-note" role="status" aria-live="polite"></div>
+<div id="taskResult" hidden><table aria-label="Vergleich"><tbody id="taskRows"></tbody></table><p id="taskWhy" class="task-text"></p><button id="taskNext" class="wide-btn" type="button">Andere Werte ausprobieren</button></div></div>
+<p class="hint">Gerechnet wird auf einem eigenen Gitter mit 32 × 32 Feldern. Deine Wasserwelt bleibt, wie sie ist.</p></section>
 <div class="lab-notice">EXPERIMENT · synthetische Bathymetrie · geschlossene oder kontrollierte offene Randbedingungen · keine echte Pegelprognose</div>
 <div class="sect">Versuchsaufbau</div><div class="lab-presets" role="group" aria-label="Hydraulische Versuche"><button data-lab-experiment="lake" type="button">Ruhender See</button><button data-lab-experiment="river" type="button">Kanaldrift</button><button data-lab-experiment="dam" type="button">Dammbruch</button><button data-lab-experiment="wetdry" type="button">Uferzone</button><button data-lab-experiment="open" type="button">⇥ Offener Fluss · Durchströmung</button></div>
 <div class="sect">Werkzeug wählen</div><div class="lab-tool-grid" role="group" aria-label="Karten-Werkzeuge"><button type="button" data-lab-tool="inspect" class="active" aria-pressed="true">◎ Messen</button><button type="button" data-lab-tool="ripple" aria-pressed="false">≋ Welle</button><button type="button" data-lab-tool="tracer" aria-pressed="false">⟿ Tracer</button><button type="button" data-lab-tool="water" aria-pressed="false">＋ Zufluss</button></div>
@@ -663,13 +692,13 @@ kbd{display:inline-block;min-width:20px;padding:1px 6px;border-radius:6px;border
 <div id="swimLayer" aria-label="Tauchsteuerung"><div id="swimCompass"><div class="comp-body"><span class="tape" aria-hidden="true"><span id="tapeStrip"></span><span id="tapeTarget"></span></span><div class="comp-line"><strong id="heading">N</strong><span><strong id="targetArrow">↑</strong> <span id="targetDistance">Lichtkern – 0 m</span></span></div></div></div><div id="gameCrosshair" aria-hidden="true"></div><div id="joy" class="interactive" role="group" aria-label="Virtueller Joystick für Vorwärts-, Rückwärts- und Seitwärtsbewegung"><div id="stick"></div></div><div id="swimActions">
 <button id="swimUp" class="action interactive" type="button" aria-keyshortcuts="Space" aria-label="Auf – aufwärts schwimmen"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-up"/></svg><kbd data-k="Leertaste"></kbd>Auf</button><button id="swimDown" class="action interactive" type="button" aria-keyshortcuts="Shift" aria-label="Ab – abwärts tauchen"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-down"/></svg><kbd data-k="Shift"></kbd>Ab</button>
 <button id="swimCollect" class="action primary interactive" type="button" aria-keyshortcuts="E" aria-label="Sammeln – Lichtkern aufsammeln"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-core"/></svg><kbd data-k="E"></kbd>Sammeln</button><button id="swimView" class="action interactive" type="button" aria-keyshortcuts="C" aria-label="Kamera wechseln"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cam"/></svg><kbd data-k="C"></kbd>Kamera</button>
-<button id="swimSurface" class="action interactive" type="button" aria-keyshortcuts="R" aria-label="Auftauchen – automatisch zur Wasseroberfläche schwimmen"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-surf"/></svg><kbd data-k="R"></kbd>Auftauchen</button><button id="swimReturn" class="action interactive" type="button" aria-keyshortcuts="F" aria-label="Studio – Tauchmodus verlassen und zum Wasserstudio zurückkehren"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-exit"/></svg><kbd data-k="F"></kbd>Studio</button></div><div id="swimHint"><span><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> schwimmen</span><span>Ziehen oder <kbd>M</kbd> umsehen</span></div></div>
+<button id="swimSurface" class="action interactive" type="button" aria-keyshortcuts="R" aria-label="Auftauchen – automatisch zur Wasseroberfläche schwimmen"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-surf"/></svg><kbd data-k="R"></kbd>Auftauchen</button><button id="swimReturn" class="action interactive" type="button" aria-keyshortcuts="F" aria-label="Studio – Tauchmodus verlassen und zum Wasserstudio zurückkehren"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-exit"/></svg><kbd data-k="F"></kbd>Studio</button></div><div id="swimHint"><span id="hintSwim"></span><span id="hintLook"></span></div></div>
 <div id="modalBackdrop" hidden aria-hidden="true"></div>
 <section id="windowMenu" role="dialog" aria-modal="true" aria-label="Fenster verwalten" hidden>
  <div class="window-menu-head"><div><strong>Fenster &amp; Einblendungen</strong><small>Jedes Fenster einzeln schließen oder wieder anzeigen.</small></div><button id="windowClose" type="button" aria-label="Fensterverwaltung schließen">×</button></div>
  <div id="windowRows" role="group" aria-label="Sichtbarkeit der Fenster"></div>
  <div class="window-actions"><button id="windowHideAll" type="button">Alle ausblenden</button><button id="windowShowAll" type="button">Alle anzeigen</button></div>
- <p class="window-note">Fensterverwaltung bleibt erreichbar. Tastatur: V = Fenster · Esc = Schließen · H = Einstellungen. Bewegungssteuerung funktioniert auch bei ausgeblendeten Instrumenten.</p>
+ <p class="window-note">Fensterverwaltung bleibt erreichbar. <span id="menuKeys"></span> Bewegungssteuerung funktioniert auch bei ausgeblendeten Instrumenten.</p>
 </section>
 <div id="deviceShield" hidden></div><div id="deviceCard" role="group" aria-label="Gerätetest" hidden><strong id="deviceStep" role="status">Gerätetest</strong><div class="device-track"><i id="deviceBar"></i></div><button id="deviceCancel" type="button">Abbrechen</button></div>
 <div id="toast" role="status" aria-live="polite"></div><div id="error" role="alert"><article><h2>Darstellung nicht verfügbar</h2><p id="errorMsg">Auf diesem Browser konnte weder die GPU- noch die 2D-Darstellung gestartet werden.</p><button type="button" id="uiErrorClose" aria-label="Fehlerfenster schließen">×</button><button type="button" id="reload">Neu laden</button></article></div>
@@ -1069,7 +1098,7 @@ const Hydro=NiginHydroCore;
 const $=id=>document.getElementById(id);
 const canvas=$('gl'),fallbackCanvas=$('fallbackCanvas'),overlay=$('weatherOverlay'),cx=overlay.getContext('2d',{alpha:true});
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), mix=(a,b,t)=>a+(b-a)*t;
-const APP_VERSION='5.2.3';
+const APP_VERSION='5.3.0';
 const s={playing:false,t:0,lastPinchDist:0,autoSurface:false,wave:.31,wind:.34,rain:0,sun:.61,clarity:.72,foam:.12,flow:.035,yaw:.80,pitch:.115,radius:15,quality:'auto',landscape:1,showStreaks:true,scene:'breeze',camera:'cinema',qualityScale:1,explore:false,swimCam:'first',player:[0,-1.7,0],velocity:[0,0,0],oxygen:100,collected:0,hydroOptics:true,hydroCaustics:true};
 const presets={calm:{wave:.07,wind:.10,rain:0,sun:.69,clarity:.85,foam:.02,flow:.01},breeze:{wave:.31,wind:.34,rain:0,sun:.61,clarity:.72,foam:.12,flow:.035},sunset:{wave:.20,wind:.17,rain:0,sun:.16,clarity:.70,foam:.05,flow:.02},rain:{wave:.32,wind:.42,rain:.78,sun:.31,clarity:.48,foam:.17,flow:.06},storm:{wave:.89,wind:.92,rain:.95,sun:.10,clarity:.27,foam:.82,flow:.19},river:{wave:.24,wind:.30,rain:0,sun:.66,clarity:.57,foam:.13,flow:.62}};
 const cameras={cinema:{yaw:.80,pitch:.115,radius:15},surface:{yaw:-.16,pitch:.028,radius:12},bird:{yaw:-.50,pitch:.64,radius:24},top:{yaw:-.23,pitch:1.42,radius:25}};
@@ -1115,7 +1144,123 @@ function updateLabReadout(){const el=$('labReading');if(!el)return;const sel=lab
  const st=$('labToolStatus');if(st)st.textContent={inspect:'MESSEN',ripple:'RINGWELLE · 0 m³',water:'WASSERZUFUHR · +0,30 m³',tracer:'PASSIVER TRACER'}[lab.tool];
 }
 function paintTracerOverlay(ctx,d){ctx.save();ctx.fillStyle='#ffd889';ctx.strokeStyle='#26352c';ctx.lineWidth=1.25;for(const p of lab.tracers){const x=(p.x/shallowFlow.extent+.5)*shallowFlow.grid*d,z=(p.z/shallowFlow.extent+.5)*shallowFlow.grid*d;ctx.beginPath();ctx.arc(x,z,2.8,0,Math.PI*2);ctx.fill();ctx.stroke();}ctx.restore();}
+/* Aufgaben: vorhersagen, beobachten, vergleichen. Alles läuft auf einem eigenen Gitter in festen Schritten von 1/60 s,
+   deshalb kommt auf jedem Gerät dasselbe heraus, auch wenn es langsamer rechnet. */
+// Dammbruch über nassem Grund (Stoker 1957): Tiefe und Geschwindigkeit hinter der Welle, Geschwindigkeit der Welle selbst.
+function damFront(hl,hr,g=9.81){if(!(hl>hr&&hr>0))throw RangeError('DAM_FRONT');let lo=hr,hi=hl;
+ for(let i=0;i<60;i++){const h=(lo+hi)/2;if(2*(Math.sqrt(g*hl)-Math.sqrt(g*h))>(h-hr)*Math.sqrt(g/2*(1/h+1/hr)))lo=h;else hi=h}
+ const h=(lo+hi)/2,u=2*(Math.sqrt(g*hl)-Math.sqrt(g*h));return {h,u,front:h*u/(h-hr)}}
+const de=(v,n=1)=>v.toFixed(n).replace('.',',').replace('-','−');
+const flowAt=(f,x,z)=>{const q=f.sample(x,z);return q&&!q.solid&&q.depth>1e-6?q:null};
+const speedAt=(f,x,z)=>{const q=flowAt(f,x,z);return q?Math.hypot(q.vx,q.vz):0};
+// Ein Schritt mit der Strömung (Mittelpunktregel). Am Fels und am Rand bleibt der Punkt liegen.
+function driftPoint(f,p,dt){const a=flowAt(f,p.x,p.z);if(!a)return false;const b=flowAt(f,p.x+a.vx*dt*.5,p.z+a.vz*dt*.5)||a,x=p.x+b.vx*dt,z=p.z+b.vz*dt;if(!flowAt(f,x,z))return false;p.x=x;p.z=z;return true}
+const openRiver=f=>{f.configureTerrain('river');f.resetBoundaries();f.setBoundary('west','stage',.35);f.setBoundary('east','outflow');f.seedCurrent(.35,0)};
+const FORD={slope:.003,rough:.027,depth:z=>.05+1.15*(.5-z/48)};
+const TASKS={
+ wave:{variants:[{base:2.2,step:.58,x:15.75},{base:1,step:.4,x:15.75},{base:2.2,step:.58,x:9.75}],speed:1,range:[.5,16,.1,' s'],guess:'Die Welle kommt nach',
+  text:v=>'Ein Damm trennt '+de(v.base+v.step)+' m tiefes von '+de(v.base-v.step)+' m tiefem Wasser. Dann verschwindet er. Nach wie vielen Sekunden steigt das Wasser am roten Messpunkt, '+de(v.x,0)+' m hinter dem Damm?',
+  view:'Längsschnitt: links hohes, rechts flaches Wasser, dazwischen der Damm, rechts davon der Messpunkt',
+  setup(f,v){f.setManning(.027);f.setTerrain(new Float64Array(f.grid**2).fill(-v.base),null,0);for(let i=0;i<f.h.length;i++)f.h[i]+=i%f.grid<f.grid/2?v.step:-v.step;f.resetBoundaries()},
+  // Die Front ist im Gitter über einige Felder verschmiert. Als Ankunft zählt die halbe Höhe des Anstiegs.
+  step(f,v,q,t){const ref=damFront(v.base+v.step,v.base-v.step),mid=(v.base-v.step+ref.h)/2,h=f.sample(v.x,0).depth,was=q.h??h;q.h=h;if(q.hit===undefined&&h>=mid)q.hit=t-(h-mid)/(h-was||1)/60;return q.hit!==undefined&&t>q.hit+.6},
+  result(q,v,guess){const ref=damFront(v.base+v.step,v.base-v.step),off=Math.abs(guess/q.hit-1),slow=guess>.6*v.x/ref.u;return {ok:off<=.2,
+   head:off<=.2?'Getroffen!':off<=.5?'Nah dran.':guess>q.hit?'Die Welle war viel schneller.':'So schnell ist sie nicht.',
+   rows:[['Deine Vorhersage',de(guess)+' s'],['Beobachtet im Modell',de(q.hit)+' s'],['Formel für den Dammbruch (Stoker)',de(v.x/ref.front)+' s']],
+   why:'Die Welle läuft mit '+de(ref.front)+' m/s. Das Wasser dahinter fließt nur mit '+de(ref.u)+' m/s.'+(slow?' Deine Zeit passt eher zum fließenden Wasser: Die Welle eilt ihm weit voraus.':'')+' Wie schnell eine lange Welle ist, bestimmt die Tiefe, ungefähr √(9,81 · Tiefe). In flacherem Wasser wird sie langsamer.'}}},
+ rock:{variants:[{}],speed:2,prep:600,places:{A:[4.5,-9,'vor dem Fels'],B:[11,-2.5,'neben dem Fels'],C:[18,-9,'hinter dem Fels']},
+  text:()=>'Der Fluss strömt von links nach rechts um zwei Felsen. An welcher Stelle fließt das Wasser am schnellsten?',
+  view:'Karte des Flusses mit zwei Felsen. A liegt vor, B neben und C hinter dem großen Fels',
+  setup:f=>{f.setManning(.027);openRiver(f)},
+  step(f,v,q,t){for(const k in this.places){const [x,z]=this.places[k];q[k]=(q[k]||0)+speedAt(f,x,z)}q.n=(q.n||0)+1;return t>=10},
+  result(q,v,guess){const m=k=>q[k]/q.n;return {ok:guess==='B',head:guess==='B'?'Richtig: neben dem Fels.':'Es ist B, neben dem Fels.',
+   rows:Object.keys(this.places).map(k=>[k+' · '+this.places[k][2],de(m(k),2)+' m/s']),
+   why:'Durch die engere Stelle muss je Sekunde gleich viel Wasser. Deshalb wird es dort schneller. '+(guess==='A'?'Vor dem Fels staut es sich und wird langsam.':guess==='C'?'Hinter dem Fels liegt ruhiges Wasser im Schutz des Hindernisses.':'Vor dem Fels staut es sich, dahinter liegt ruhiges Wasser.')}}},
+ ring:{variants:[{z:3.7},{z:-.1},{z:10.8}],speed:3,prep:1200,range:[-20,20,.5,' m'],guess:'Startpunkt (minus = weiter oben)',start:-4,goal:11,near:1.5,
+  text:()=>'Ein Rettungsring soll zur roten Boje treiben. Wo auf der gestrichelten Linie lässt du ihn ins Wasser? Er treibt nur mit der Strömung.',
+  view:'Karte des Flusses. Links die gestrichelte Startlinie, rechts neben dem großen Fels die Boje',
+  setup:f=>{f.setManning(.027);openRiver(f)},
+  step(f,v,q,t,guess){q.p??={x:this.start,z:guess};q.path??=[[this.start,guess]];const on=driftPoint(f,q.p,1/60);if(q.path.length<t*4)q.path.push([q.p.x,q.p.z]);q.best=Math.min(q.best??99,Math.hypot(q.p.x-this.goal,q.p.z-v.z));return !on||q.p.x>=this.goal+4||t>=30},
+  result(q,v,guess){const at=q.path.find(a=>a[0]>=this.goal)||[q.p.x,q.p.z],ok=q.best<=this.near;return {ok,head:ok?'Getroffen!':'Vorbei, '+de(q.best)+' m zu weit '+(at[1]>v.z?'unten.':'oben.'),
+   rows:[['Dein Startpunkt',de(guess)+' m'],['Ring auf Höhe der Boje',q.p.x<this.goal?'nicht angekommen':de(at[1])+' m'],['Boje',de(v.z)+' m']],
+   why:'Der große Fels drängt den Fluss zur Seite. Ein treibender Ring folgt dieser Kurve, nicht der geraden Linie.'+(ok?' Du hast die Kurve richtig eingeplant.':' Versuch es '+(at[1]>v.z?'weiter oben':'weiter unten')+'. Die alte Bahn bleibt sichtbar.')}}},
+ danger:{variants:[{}],speed:2,prep:300,deep:1.6,places:{A:[0,20,'ganz flach'],B:[0,12,'knietief'],C:[0,4,'halber Meter'],D:[0,-12,'hüfttief']},
+  text:()=>'Ein Fluss strömt über eine schräge Furt, unten flach, oben tief. Du gehst von unten hinein. An welcher Stelle wird es für Erwachsene zuerst gefährlich?',
+  view:'Karte einer Furt, unten flach, oben tief. Die Stellen A bis D liegen von unten nach oben immer tiefer',
+  setup(f){const n=f.grid,bed=new Float64Array(n*n);f.setManning(FORD.rough);
+   const at=i=>[((i%n)+.5)*f.dx-24,(Math.floor(i/n)+.5)*f.dx-24];for(let i=0;i<bed.length;i++){const [x,z]=at(i);bed[i]=-FORD.depth(z)-FORD.slope*x}
+   f.setTerrain(bed,null,0);for(let i=0;i<bed.length;i++){const h=FORD.depth(at(i)[1]);f.h[i]=h;f.mx[i]=h**(5/3)*Math.sqrt(FORD.slope)/FORD.rough}
+   f.resetBoundaries();f.setBoundary('west','stage',FORD.slope*24);f.setBoundary('east','outflow')},
+  step(f,v,q,t){for(const k in this.places){const [x,z]=this.places[k],a=q[k]??=[0,0],w=f.sample(x,z);a[0]+=w.depth;a[1]+=speedAt(f,x,z)}q.n=(q.n||0)+1;return t>=10},
+  result(q,v,guess){const m=k=>[q[k][0]/q.n,q[k][1]/q.n],[h,u]=m('C');return {ok:guess==='C',head:guess==='C'?'Richtig: schon bei C.':guess==='D'?'Schon früher: bei C.':'Erst bei C.',
+   rows:Object.keys(this.places).map(k=>{const [a,b]=m(k);return [k+' · '+de(a,2)+' m tief, '+de(b,2)+' m/s',de(a*b,2)+' m²/s'+(a*b>.6?' · gefährlich':'')]}),
+   why:'Es zählt Tiefe mal Geschwindigkeit. Als geringe Gefahr gelten nach Versuchen im Strömungskanal bis 0,6 m²/s für Erwachsene und 0,4 für Kinder (Cox u. a. 2010). Bei C ist das Wasser nur '+de(h,2)+' m tief, das Produkt aber schon '+de(h*u,2)+'. Das ist ein Modell, keine Entscheidungshilfe: Geh nie in Hochwasser. Draußen können schon 15 cm schnelles Wasser Erwachsene umwerfen.'}}}};
+const lab2={id:'',nr:0,phase:'',flow:null,guess:null,steps:0,prep:0,q:null,dots:[],old:[],raf:0,last:0,debt:0,done:new Set(),warm:null};
+const taskNow=()=>TASKS[lab2.id],taskVariant=()=>taskNow().variants[lab2.nr];
+function openTask(id,nr=0){
+ if(!Object.hasOwn(TASKS,id))return false;Object.assign(lab2,{id,nr,guess:null,old:[]});const k=taskNow(),v=taskVariant();
+ for(const b of document.querySelectorAll('[data-task]'))b.setAttribute('aria-pressed',String(b.dataset.task===id));
+ $('taskBox').hidden=false;$('taskText').textContent=k.text(v);$('taskPick').hidden=!k.range;$('taskChoice').hidden=!k.places;
+ $('taskView').height=id==='wave'?256:512;$('taskView').setAttribute('aria-label',k.view);
+ if(k.range){const g=$('taskGuess');[g.min,g.max,g.step]=k.range;g.value=(k.range[0]+k.range[1])/2;$('taskGuessName').textContent=k.guess;$('taskGuessValue').textContent='?'}
+ if(k.places){const box=$('taskChoice');box.querySelectorAll('label').forEach(e=>e.remove());for(const n in k.places){const l=document.createElement('label'),i=document.createElement('input');i.type='radio';i.name='taskPlace';i.value=n;i.autocomplete='off';l.append(i,n+' · '+k.places[n][2]);box.append(l)}}
+ prepareTask();return true}
+// Ausgangslage herstellen. Der Vorlauf der Strömung wird in kleinen Stücken gerechnet, damit die Seite dabei bedienbar bleibt.
+function prepareTask(note=''){const k=taskNow();cancelAnimationFrame(lab2.raf);lab2.flow??=new NiginShallowFlow({grid:32});k.setup(lab2.flow,taskVariant());
+ // Zweiter Versuch: Der fertige Vorlauf liegt noch bereit.
+ const keep=lab2.warm?.id===lab2.id?lab2.warm:null;if(keep)for(const a of ['h','mx','mz'])lab2.flow[a].set(keep[a]);
+ Object.assign(lab2,{phase:'prep',prep:keep?0:k.prep||0,steps:0,q:{},debt:0,dots:[]});$('taskResult').hidden=true;$('taskNote').textContent=note;$('taskRun').textContent='Beobachten';lab2.raf=requestAnimationFrame(taskFrame)}
+function taskFrame(now){
+ const k=taskNow(),v=taskVariant(),end=performance.now()+8;
+ try{
+  if(lab2.phase==='prep'||lab2.phase==='wait'){while(lab2.prep>0&&performance.now()<end){lab2.flow.step(1/60);if(--lab2.prep===0)lab2.warm={id:lab2.id,h:lab2.flow.h.slice(),mx:lab2.flow.mx.slice(),mz:lab2.flow.mz.slice()}}
+   if(lab2.prep<=0){if(lab2.phase==='wait')startTask();else{lab2.phase='ready';paintTask();return}}}
+  else if(lab2.phase==='run'){lab2.debt=Math.min(30,lab2.debt+Math.min(.25,(now-lab2.last)/1000)*60*k.speed);lab2.last=now;let over=false;
+   while(lab2.debt>=1&&!over&&performance.now()<end){lab2.debt--;lab2.flow.step(1/60);lab2.steps++;moveDots();over=k.step(lab2.flow,v,lab2.q,lab2.steps/60,lab2.guess)}
+   if(over){finishTask();return}}
+ }catch(err){lastError=String(err);lab2.phase='';$('taskNote').textContent='Das Modell hat angehalten. Wähle die Aufgabe noch einmal.';return}
+ paintTask();lab2.raf=requestAnimationFrame(taskFrame)}
+function startTask(){lab2.phase='run';lab2.last=performance.now();lab2.debt=0;lab2.dots=lab2.id==='wave'?[]:Array.from({length:48},(_,i)=>({x:-23+(i*17%46),z:-22+(i*11%45)}));$('taskNote').textContent='Läuft'+(taskNow().speed>1?' ('+taskNow().speed+'-fache Geschwindigkeit)':'')+' …';$('taskRun').textContent='Abbrechen';$('taskView').scrollIntoView({block:'nearest'})}
+function moveDots(){for(const [i,p] of lab2.dots.entries())if(!driftPoint(lab2.flow,p,1/60)||p.x>23){p.x=-23.5;p.z=-22+(i*11%45)}}
+function runTask(){
+ if(lab2.phase==='run'||lab2.phase==='wait'){prepareTask('Abgebrochen.');return}
+ if(lab2.guess===null){$('taskNote').textContent='Erst vorhersagen, dann beobachten.';(taskNow().range?$('taskGuess'):$('taskChoice').querySelector('input')).focus();return}
+ if(lab2.phase==='done'||lab2.phase==='')prepareTask();
+ // Klickt jemand, bevor der Vorlauf fertig ist, startet die Beobachtung von selbst.
+ cancelAnimationFrame(lab2.raf);lab2.phase='wait';$('taskNote').textContent=lab2.prep>0?'Die Strömung baut sich auf …':'';$('taskRun').textContent='Abbrechen';lab2.raf=requestAnimationFrame(taskFrame)}
+function finishTask(){const k=taskNow(),r=k.result(lab2.q,taskVariant(),lab2.guess);lab2.phase='done';lab2.result=r;if(lab2.q.path)lab2.old=[...lab2.old,lab2.q.path].slice(-3);
+ if(r.ok){lab2.done.add(lab2.id);document.querySelector('[data-task='+lab2.id+']').classList.add('done')}
+ $('taskRows').replaceChildren(...r.rows.map(([a,b])=>{const tr=document.createElement('tr'),th=document.createElement('th'),td=document.createElement('td');th.scope='row';th.textContent=a;td.textContent=b.replace(/ (?=(s|m|m\/s|m²\/s)( |$))/g,'\u00a0');tr.append(th,td);return tr}));
+ $('taskWhy').textContent=r.why;$('taskNext').hidden=k.variants.length<2;$('taskResult').hidden=false;$('taskNote').textContent=r.head;$('taskRun').textContent='Noch einmal';paintTask();$('taskResult').scrollIntoView({block:'nearest'});$('taskNote').scrollIntoView({block:'nearest'})}
+function setTaskGuess(v){lab2.guess=v;if(lab2.phase==='run'||lab2.phase==='wait')prepareTask('Neue Vorhersage. Drücke „Beobachten“.');else{if(lab2.phase==='done')prepareTask();$('taskNote').textContent=''}
+ const k=taskNow();if(k.range)$('taskGuessValue').textContent=de(v)+k.range[3];paintTask()}
+function paintTask(){
+ const c=$('taskView'),ctx=c.getContext('2d'),k=taskNow(),v=taskVariant(),f=lab2.flow;if(!ctx)return;const W=c.width,H=c.height,X=x=>(x/48+.5)*W,Z=z=>(z/48+.5)*H,ink='#ffd889';
+ ctx.clearRect(0,0,W,H);ctx.textAlign='center';ctx.textBaseline='middle';
+ const tag=(t,x,y,color=ink)=>{ctx.font='700 26px system-ui,sans-serif';ctx.lineWidth=6;ctx.strokeStyle='#062029';ctx.strokeText(t,x,y);ctx.fillStyle=color;ctx.fillText(t,x,y)};
+ if(lab2.id==='wave'){
+  const top=v.base+v.step,y=h=>H-18-h/top*(H-86);ctx.fillStyle='#0b2a38';ctx.fillRect(0,0,W,H);
+  ctx.beginPath();ctx.moveTo(0,H-18);for(let i=0;i<f.grid;i++)ctx.lineTo((i+.5)*W/f.grid,y(f.h[f.i(i,16)]));ctx.lineTo(W,y(f.h[f.i(f.grid-1,16)]));ctx.lineTo(W,H-18);ctx.closePath();
+  const g=ctx.createLinearGradient(0,y(top),0,H);g.addColorStop(0,'#3fb4c4');g.addColorStop(1,'#0e4a60');ctx.fillStyle=g;ctx.fill();ctx.fillStyle='#6b6a58';ctx.fillRect(0,H-18,W,18);
+  if(lab2.phase!=='run'&&lab2.phase!=='done'){ctx.fillStyle='#c9d4d2';ctx.fillRect(W/2-5,y(top)-14,10,H-18-y(top)+14)}
+  ctx.strokeStyle='#ff9d86';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(X(v.x),y(top)-6);ctx.lineTo(X(v.x),H-18);ctx.stroke();tag('Messpunkt',Math.min(X(v.x),W-72),30,'#ffb7a5');tag(de(lab2.phase==='done'?lab2.q.hit:lab2.steps/60)+' s',62,30);return}
+ paintFlow(ctx,c,f,k.deep||4);ctx.fillStyle='rgba(255,245,214,.9)';for(const p of lab2.dots){ctx.beginPath();ctx.arc(X(p.x),Z(p.z),3.4,0,7);ctx.fill()}
+ for(const n in k.places||{}){const [x,z]=k.places[n];ctx.beginPath();ctx.arc(X(x),Z(z),19,0,7);ctx.fillStyle='rgba(6,32,41,.82)';ctx.fill();ctx.lineWidth=3;ctx.strokeStyle=ink;ctx.stroke();ctx.font='700 26px system-ui,sans-serif';ctx.fillStyle=ink;ctx.fillText(n,X(x),Z(z)+1)}
+ if(lab2.id==='ring'){
+  ctx.setLineDash([9,8]);ctx.lineWidth=3;ctx.strokeStyle='rgba(255,216,137,.75)';ctx.beginPath();ctx.moveTo(X(k.start),Z(-20));ctx.lineTo(X(k.start),Z(20));ctx.stroke();ctx.setLineDash([]);
+  const line=(path,color)=>{ctx.strokeStyle=color;ctx.lineWidth=3;ctx.beginPath();for(const [x,z] of path)ctx.lineTo(X(x),Z(z));ctx.stroke()};
+  for(const o of lab2.old)line(o,'rgba(255,255,255,.45)');if(lab2.q.path)line([...lab2.q.path,[lab2.q.p.x,lab2.q.p.z]],'#fff1c4');
+  ctx.beginPath();ctx.arc(X(k.goal),Z(v.z),11,0,7);ctx.fillStyle='#ff6f59';ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#fff';ctx.stroke();tag('Boje',X(k.goal),Z(v.z)+34,'#ffb7a5');
+  const at=lab2.q.p||(lab2.guess===null?null:{x:k.start,z:lab2.guess});if(at){ctx.beginPath();ctx.arc(X(at.x),Z(at.z),11,0,7);ctx.lineWidth=7;ctx.strokeStyle='#fff';ctx.stroke();ctx.lineWidth=3;ctx.strokeStyle='#ff8a5c';ctx.stroke()}}
+}
+function setupTasks(){
+ for(const b of document.querySelectorAll('[data-task]')){b.setAttribute('aria-pressed','false');b.addEventListener('click',()=>openTask(b.dataset.task))}
+ $('taskGuess').addEventListener('input',e=>setTaskGuess(Number(e.target.value)));$('taskChoice').addEventListener('change',e=>setTaskGuess(e.target.value));
+ $('taskRun').addEventListener('click',runTask);
+ $('taskNext').addEventListener('click',()=>{openTask(lab2.id,(lab2.nr+1)%taskNow().variants.length);$('taskRun').focus({preventScroll:true});$('taskText').scrollIntoView({block:'nearest'})});
+}
 function setupLabUI(){
+ setupTasks();
  document.querySelectorAll('[data-lab-tool]').forEach(b=>b.addEventListener('click',()=>setLabTool(b.dataset.labTool)));
  document.querySelectorAll('[data-lab-experiment]').forEach(b=>b.addEventListener('click',()=>setLabExperiment(b.dataset.labExperiment)));
  $('manning').addEventListener('input',e=>{const n=Number(e.target.value);shallowFlow.setManning(n);$('manningValue').textContent=n.toFixed(3);updateShallowMetrics();});
@@ -1153,32 +1298,31 @@ function updateShallowMetrics(){
  if($('shallowWet'))$('shallowWet').textContent=String(d.wetCells)+' / '+(shallowFlow.grid**2); if($('labFroude'))$('labFroude').textContent=d.maxFroude.toFixed(2); if($('labDissipation'))$('labDissipation').textContent=(d.frictionJ/1000).toFixed(2)+' kJ'; if($('labTracerCount'))$('labTracerCount').textContent=String(lab.tracers.length); if($('labMassDock'))$('labMassDock').textContent=(d.massError*1e6).toFixed(3)+' ppm'; if($('labRoughnessDock'))$('labRoughnessDock').textContent=d.manning.toFixed(3);
  paintShallowMap();
 }
-function paintShallowMap(){
- const c=$('shallowMap');if(!c)return;const ctx=c.getContext('2d');if(!ctx)return;
- const n=shallowFlow.grid,d=c.width/n;
+function paintShallowMap(){const c=$('shallowMap'),ctx=c?.getContext('2d');if(!ctx)return;paintFlow(ctx,c,shallowFlow,4);paintTracerOverlay(ctx,c.width/shallowFlow.grid)}
+function paintFlow(ctx,c,shallowFlow,deep){
+ const n=shallowFlow.grid,d=c.width/n,q=d/8;
  ctx.clearRect(0,0,c.width,c.height);
  for(let z=0;z<n;z++)for(let x=0;x<n;x++){
   const k=shallowFlow.i(x,z);const h=shallowFlow.h[k];
   const m=shallowFlow.solid[k],speed=h>1e-8?Math.hypot(shallowFlow.mx[k],shallowFlow.mz[k])/h:0;
-  const l=clamp(h/4,0,1),v=clamp(speed/1.4,0,1);
+  const l=clamp(h/deep,0,1),v=clamp(speed/1.4,0,1);
   ctx.fillStyle=m?'#263b46':h<1e-5?'#7c8174':'rgb('+Math.round(9+37*v)+','+Math.round(42+93*l+67*v)+','+Math.round(76+79*l+20*v)+')';
   ctx.fillRect(x*d,z*d,d+.4,d+.4);
  }
- ctx.strokeStyle='rgba(180,255,226,.81)';ctx.lineWidth=1.25;
+ ctx.strokeStyle='rgba(180,255,226,.81)';ctx.lineWidth=1.25*q;
  for(let z=3;z<n;z+=5)for(let x=3;x<n;x+=5){
   const k=shallowFlow.i(x,z),h=shallowFlow.h[k];if(h<.02||shallowFlow.solid[k])continue;
   const u=shallowFlow.mx[k]/h,v=shallowFlow.mz[k]/h,mag=Math.hypot(u,v);if(mag<.08)continue;
-  const x0=(x+.5)*d,z0=(z+.5)*d,dx=u/mag*4,dz=v/mag*4;
+  const x0=(x+.5)*d,z0=(z+.5)*d,dx=u/mag*4*q,dz=v/mag*4*q;
   ctx.beginPath();ctx.moveTo(x0-dx,z0-dz);ctx.lineTo(x0+dx,z0+dz);
   ctx.lineTo(x0+dx-dx*.48+dz*.42,z0+dz-dz*.48-dx*.42);ctx.moveTo(x0+dx,z0+dz);
   ctx.lineTo(x0+dx-dx*.48-dz*.42,z0+dz-dz*.48+dx*.42);ctx.stroke();
  }
- paintTracerOverlay(ctx,d);
 }
 
 const ids=['wave','wind','rain','sun','clarity','foam','flow'];const impacts=Array.from({length:8},()=>[0,0,-100,0]),impactBuffer=new Float32Array(32);let hitIndex=0,gl=null,ctx2d=null,r=null,lastFrame=0,lastDraw=0,fpsSum=0,avgFrame=16.7,fpsSamples=0,qualityCheck=0,frame=0,lastSky=-1,skyDirty=true,wasContextLost=false,forced2D=false,drag=new Map(),wasDrag=false,toastTimer=0,raf=0,lastError='';
 const V=(x,y,z)=>[x,y,z],add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],scale=(a,k)=>[a[0]*k,a[1]*k,a[2]*k],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],normalize=a=>scale(a,1/Math.max(1e-9,Math.hypot(...a)));
-let clockWidth=5;
+let clockWidth=5,lastSeen='';
 // Die Uhr wird nach 100 Minuten eine Stelle länger, dann wird neu gemessen.
 function showTime(){const text=timeText(s.t);$('time').textContent=text;if(text.length!==clockWidth){clockWidth=text.length;fitLayout()}}
 function timeText(t){const a=Math.floor(t);return String(Math.floor(a/60)).padStart(2,'0')+':'+String(a%60).padStart(2,'0');}
@@ -1215,14 +1359,78 @@ const windowVisibility=Object.fromEntries(windowDefs.map(d=>[d.key,true]));
    vollen Ausschlag. Kreisförmig gerechnet, damit Schrägen nicht einrasten. */
 const DEAD={fine:[.05,.10],normal:[.12,.18],calm:[.22,.28]};
 function radialDead(x,y,d){const m=Math.hypot(x,y);if(!(m>d))return[0,0];const k=Math.min(1,(m-d)/(1-d))/m;return[x*k,y*k]}
-const ctl={dead:'normal',x:1,y:1,invX:false,invY:false,latch:false,mouse:false};
+const ctl={dead:'normal',x:1,y:1,invX:false,invY:false,latch:false,mouse:false,letters:true};
 const lookBy=(dx,dy)=>{s.yaw-=dx*ctl.x*(ctl.invX?-1:1);s.pitch=clamp(s.pitch+dy*ctl.y*(ctl.invY?-1:1),s.explore?-1.24:.012,s.explore?1.24:1.54)};
+const zoomBy=k=>{if(!s.explore)s.radius=clamp(s.radius*k,2.9,70)};
+/* Tastenbelegung. Jede Aktion hat zwei Plätze. Gemerkt wird die Lage der Taste (KeyboardEvent.code), angezeigt ihre Beschriftung.
+   Ort: t = Tauchgang, o = Oberfläche, b = beides. In t und o darf dieselbe Taste Verschiedenes tun (Leertaste), sonst nur eines. */
+const ACTIONS={
+ forward:['b','Vorwärts; über Wasser: näher heran','KeyW','ArrowUp'],back:['b','Rückwärts; über Wasser: weiter weg','KeyS','ArrowDown'],
+ left:['t','Nach links schwimmen','KeyA',''],right:['t','Nach rechts schwimmen','KeyD',''],
+ up:['t','Aufwärts','Space',''],down:['t','Abwärts','ShiftLeft','ShiftRight'],fast:['t','Schneller, solange gedrückt','KeyQ','ControlLeft'],
+ lookLeft:['b','Blick nach links','ArrowLeft','KeyJ'],lookRight:['b','Blick nach rechts','ArrowRight','KeyL'],
+ lookUp:['b','Blick nach oben; über Wasser: Kamera höher','PageUp','KeyI'],lookDown:['b','Blick nach unten; über Wasser: Kamera tiefer','PageDown','KeyK'],
+ view:['b','Kamera wechseln','KeyC',''],mouse:['t','Maus einfangen und freigeben','KeyM',''],
+ cam1:['o','Kinoperspektive','Digit1','Numpad1'],cam2:['o','Wasserlinie','Digit2','Numpad2'],cam3:['o','Schräg von oben','Digit3','Numpad3'],cam4:['o','Senkrecht','Digit4','Numpad4'],
+ act:['b','Lichtkern sammeln; über Wasser: Wasserring','KeyE',''],dive:['b','Eintauchen und zurück ins Studio','KeyF',''],rise:['t','Automatisch auftauchen','KeyR',''],play:['o','Play und Pause','Space',''],
+ panel:['b','Einstellungen','KeyH',''],windows:['b','Fenster-Menü','KeyV',''],sound:['b','Ton','KeyT','']};
+const KEY_GROUPS=[['Bewegen',['forward','back','left','right','up','down','fast']],['Umsehen',['lookLeft','lookRight','lookUp','lookDown','view','mouse','cam1','cam2','cam3','cam4']],['Handeln',['act','dive','rise','play']],['Fenster und Ton',['panel','windows','sound']]];
+const SWIM_ACTIONS=['forward','back','left','right','up','down','fast'],TURN_ACTIONS=['lookLeft','lookRight','lookUp','lookDown','forward','back'];
+const KEY_CODE=/^(Key[A-Z]|Digit\d|Numpad(\d|Add|Subtract|Multiply|Divide|Decimal|Comma|Enter|Equal)|Arrow(Up|Down|Left|Right)|(Shift|Control)(Left|Right)|Space|Enter|Backspace|Insert|Home|End|PageUp|PageDown|Minus|Equal|Bracket(Left|Right)|Semicolon|Quote|Backquote|Backslash|Intl(Backslash|Ro|Yen)|Comma|Period|Slash)$/;
+const KEY_NAMES={Space:'Leertaste',ShiftLeft:'Shift',ShiftRight:'Shift rechts',ControlLeft:'Strg',ControlRight:'Strg rechts',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',PageUp:'Bild ↑',PageDown:'Bild ↓',Home:'Pos 1',End:'Ende',Insert:'Einfg',Backspace:'Rücktaste',
+ NumpadAdd:'Num +',NumpadSubtract:'Num −',NumpadMultiply:'Num ×',NumpadDivide:'Num ÷',NumpadDecimal:'Num ,',NumpadComma:'Num ,',NumpadEqual:'Num =',NumpadEnter:'Num Enter',Minus:'ß',Equal:'´',BracketLeft:'Ü',BracketRight:'+',Semicolon:'Ö',Quote:'Ä',Backquote:'^',Backslash:'#',IntlBackslash:'<',Comma:',',Period:'.',Slash:'-'};
+let keyAsk=null;
+const keyLabels=new Map(),defaultBinds=()=>Object.fromEntries(Object.entries(ACTIONS).map(([a,q])=>[a,[q[2],q[3]]]));
+let binds=defaultBinds();
+const keyName=c=>keyLabels.get(c)||KEY_NAMES[c]||c.replace(/^(Key|Digit)/,'').replace(/^Numpad/,'Num ');
+const keyText=a=>keyName(binds[a][0]||binds[a][1])||'–';
+const together=(a,b)=>ACTIONS[a][0]==='b'||ACTIONS[b][0]==='b'||ACTIONS[a][0]===ACTIONS[b][0];
+const actionOf=code=>code?Object.keys(ACTIONS).find(a=>binds[a].includes(code)&&(ACTIONS[a][0]==='b'||ACTIONS[a][0]===(s.explore?'t':'o'))):undefined;
+// Legt eine Taste auf einen Platz. Wer sie bisher hatte, bekommt dafür die alte, sofern die dort nichts anderes auslöst. Gibt die Betroffenen zurück.
+function bindKey(action,slot,code){
+ if(!Object.hasOwn(ACTIONS,action)||slot!==0&&slot!==1||code!==''&&!KEY_CODE.test(code))return null;
+ const old=binds[action][slot],moved=[];if(old===code)return moved;
+ binds[action][slot]=code;
+ if(code)for(const a in ACTIONS)for(const i of [0,1])if(binds[a][i]===code&&!(a===action&&i===slot)&&together(a,action)){
+  binds[a][i]='';if(old&&!Object.keys(ACTIONS).some(b=>binds[b].includes(old)&&together(a,b)))binds[a][i]=old;if(a!==action)moved.push(a)}
+ resetActiveControls();showKeys();return moved;
+}
+// Hinweise auf Knöpfen und in Texten folgen der Belegung und dem zuletzt benutzten Gerät.
+const PAD_NAMES={up:'A',down:'B',act:'X',view:'Y',rise:'▲',dive:'⧉'};let padShown=false;
+const hintText=a=>padShown?PAD_NAMES[a]:keyText(a);
+function showKeys(){
+ for(const [id,a] of [['swimUp','up'],['swimDown','down'],['swimCollect','act'],['swimView','view'],['swimSurface','rise'],['swimReturn','dive']]){
+  const b=$(id),c=binds[a][0]||binds[a][1];b.querySelector('kbd').dataset.k=hintText(a);
+  if(c)b.setAttribute('aria-keyshortcuts',/^(Shift|Control|Arrow|Page|Home|End|Space|Enter)/.test(c)?c.replace(/^(Shift|Control)(Left|Right)$/,'$1'):keyName(c));else b.removeAttribute('aria-keyshortcuts')}
+ $('menuKeys').textContent='Tasten: '+[['windows','Fenster'],['panel','Einstellungen']].filter(([a])=>binds[a].some(Boolean)).map(([a,n])=>keyText(a)+' = '+n+' · ').join('')+'Esc = Schließen.';
+ const caps=(el,list,text,lead)=>{el.replaceChildren(lead||'');for(const n of list){const k=document.createElement('kbd');k.textContent=n;el.append(k,' ')}el.append(text)};
+ if(padShown){caps($('hintSwim'),['L-Stick'],'schwimmen');caps($('hintLook'),['R-Stick'],'umsehen')}
+ else{caps($('hintSwim'),['forward','left','back','right'].map(keyText),'schwimmen');if(binds.mouse.some(Boolean))caps($('hintLook'),[keyText('mouse')],'umsehen','Ziehen oder ');else $('hintLook').textContent='Ziehen zum Umsehen'}
+ $('mouseLook').textContent='Maus zum Umsehen einfangen'+(binds.mouse.some(Boolean)?' ('+keyText('mouse')+')':'');
+ for(const b of document.querySelectorAll('.keybtn')){if(keyAsk&&keyAsk.btn===b)continue;const c=binds[b.dataset.act][b.dataset.slot],name=c?keyName(c):'–';b.textContent=name;b.classList.toggle('empty',!c);
+  b.setAttribute('aria-label',ACTIONS[b.dataset.act][1]+', '+(b.dataset.slot==='0'?'erste':'zweite')+' Taste: '+(c?name:'keine')+'. Ändern')}
+ syncWindowManager();
+}
+// Beschriftung der Tasten lernen: Auf deutschen, französischen und anderen Tastaturen liegen an derselben Stelle andere Zeichen.
+function learnKey(code,key){if(!KEY_CODE.test(code)||/^Numpad/.test(code)||typeof key!=='string'||[...key].length!==1||key.trim()==='')return;
+ const up=key.toLocaleUpperCase('de'),name=[...up].length===1?up:key;if(keyName(code)===name)return;keyLabels.set(code,name);if(Object.values(binds).some(q=>q.includes(code)))showKeys()}
+/* Umsehen und Zoomen mit Tasten. Gezählt wird die Zeit zwischen Druck und Loslassen, ein kurzer Druck geht so auch bei langsamen Bildern nicht verloren. */
+const steer={held:new Map(),ms:{},
+ stamp:e=>{const now=performance.now();return e&&e.timeStamp>0&&e.timeStamp<=now?e.timeStamp:now},
+ book(h,t){if(t>h.since){this.ms[h.a]=(this.ms[h.a]||0)+t-h.since;h.since=t}},
+ press(e,a){if(!this.held.has(e.code))this.held.set(e.code,{a,since:this.stamp(e)})},
+ release(e){const h=this.held.get(e.code);if(h){this.book(h,this.stamp(e));this.held.delete(e.code)}},
+ clear(){this.held.clear();this.ms={}},
+ frame(now){for(const h of this.held.values())this.book(h,now);const m=this.ms;this.ms={};if(gameInputBlocked())return;
+  const t=a=>Math.min(500,m[a]||0)*.001,x=t('lookRight')-t('lookLeft'),y=t('lookUp')-t('lookDown'),z=t('back')-t('forward');
+  if(x||y){s.yaw-=x*1.5*ctl.x;s.pitch=clamp(s.pitch+y*1.1*ctl.y,s.explore?-1.24:.012,s.explore?1.24:1.54)}
+  if(z)zoomBy(Math.exp(z*.9));if((x||y||z)&&s.camera){s.camera='';markActive('view','')}}};
 let joystickChosen=false;
 const touchResetHooks={joystick:null,up:null,down:null};
 let gamepadPrimed=false,gamepadConnected=false,gamepadPressed=[false,false,false,false],gamepadActiveIndex=null;
 function clearGamepadTracking(){gamepadPrimed=false;gamepadConnected=false;gamepadPressed=[false,false,false,false];gamepadActiveIndex=null;}
 function resetActiveControls(){
- clearGamepadTracking();swimKeys.clear();
+ clearGamepadTracking();swimKeys.clear();steer.clear();
  touchResetHooks.joystick?.();touchResetHooks.up?.();touchResetHooks.down?.();
  swimTouch.x=0;swimTouch.y=0;swimTouch.up=false;swimTouch.down=false;swimInput.clear();
  for(const [pid,p] of drag){try{if(p.surface?.hasPointerCapture(pid))p.surface.releasePointerCapture(pid)}catch{}}
@@ -1266,7 +1474,7 @@ function setMenu(open){
    Gemessen wird mit den längsten möglichen Texten, damit sich beim Spielen nichts verschiebt. */
 const FIT={top:['status','labels','name','tight','menu','full','logo'],
  dive:['hint','flow','mission','clock','close','cap1','tape','cap2','x','play','hud','act','o2','cap3','three','comp','reset','cap4','mini'],
- studio:['now','line','text','clock','close','intro','brow','dive','icon','title','hero']};
+ studio:['now','line','text','clock','close','intro','brow','dive','icon','title','hero','play']};
 const overlap=(a,b,air=0)=>a.left<b.right+air-.5&&a.right>b.left-air+.5&&a.top<b.bottom+air-.5&&a.bottom>b.top-air+.5;
 const visible=e=>!!e&&e.getClientRects().length>0;
 function spills(box){ // Text läuft aus seinem Knopf oder Feld, oder ein Knopf liegt auf fremdem Text
@@ -1337,7 +1545,6 @@ function setupWindowManager(){
  document.addEventListener('keydown',e=>{
   if(e.key==='Tab'&&menuVisible()){const menu=$('windowMenu');const focusable=[...menu.querySelectorAll('button,input:not([disabled])')].filter(x=>x.getClientRects().length>0&&!x.closest('[hidden]'));if(focusable.length){const first=focusable[0],last=focusable[focusable.length-1];if(e.shiftKey&&(document.activeElement===first||!menu.contains(document.activeElement))){e.preventDefault();last.focus()}else if(!e.shiftKey&&(document.activeElement===last||!menu.contains(document.activeElement))){e.preventDefault();first.focus()}}}
   if(e.key==='Escape'){if(menuVisible()){setMenu(false);$('windowToggle').focus();e.preventDefault()}else if($('error').classList.contains('show')){$('error').classList.remove('show');$('windowToggle').focus();e.preventDefault()}else if(!$('sidebar').classList.contains('closed')){panel(false);$('windowToggle').focus();e.preventDefault()}}
-  if((e.key==='v'||e.key==='V')&&!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!['INPUT','TEXTAREA','SELECT'].includes(e.target?.tagName)&&!e.target?.isContentEditable){setMenu(!menuVisible());e.preventDefault()}
  });
  document.addEventListener('click',e=>{
   if(!menuVisible()||$('windowMenu').contains(e.target)||$('windowToggle').contains(e.target))return;
@@ -2631,7 +2838,9 @@ const qualityGov={late:false,t:0,n:0,skip:1,good:0,ceil:1,hold:0,before:null,fut
   if(++this.good%30===0)this.ceil=Math.min(1,this.ceil*1.06);
   if(this.good>=3&&s.qualityScale<this.ceil-.01){if(this.set(Math.min(this.ceil,s.qualityScale*1.07)))this.skip=1;this.good=0}
  }};
-function loop(now){raf=requestAnimationFrame(loop);const rawDt=lastFrame?Math.max(0,(now-lastFrame)*.001):0,dt=Math.min(rawDt,.05);lastFrame=now;if(!s.playing||gameInputBlocked())swimInput.since=now;if(document.hidden)return;if((!s.playing||gameInputBlocked())&&now-lastDraw<250)return;lastDraw=now;let simDt=0;if(s.playing&&!gameInputBlocked()){
+function loop(now){raf=requestAnimationFrame(loop);const rawDt=lastFrame?Math.max(0,(now-lastFrame)*.001):0,dt=Math.min(rawDt,.05);lastFrame=now;if(!s.playing||gameInputBlocked())swimInput.since=now;if(document.hidden)return;if(!deviceTest.running||!$('deviceCard').hidden)padFrame(now,dt);steer.frame(now);
+ // In der Pause genügen vier Bilder je Sekunde, außer jemand dreht, zoomt oder verstellt gerade etwas.
+ const seen=[s.yaw,s.pitch,s.radius,s.swimCam,s.landscape,...ids.map(k=>s[k])].join();if((!s.playing||gameInputBlocked())&&now-lastDraw<250&&seen===lastSeen)return;lastSeen=seen;lastDraw=now;let simDt=0;if(s.playing&&!gameInputBlocked()){
  swimAccumulator=Math.min(.10,swimAccumulator+Math.min(rawDt,.10));
  let steps=0;for(let a=swimAccumulator;a+1e-9>=1/60&&steps<6;a-=1/60)steps++;
  swimInput.frame(now,rawDt*1000,steps);
@@ -2689,9 +2898,9 @@ const swimKeys=new Set();const swimTouch={x:0,y:0,up:false,down:false};
 // wurden; sie zaehlen erst nach Loslassen und neuem Druck wieder.
 const swimInput={value:[0,0,0,0],sum:[0,0,0,0],owed:[0,0,0,0,0,0],lo:[0,0,0,0],hi:[0,0,0,0],before:null,late:0,ms:0,at:0,since:0,changed:false,muted:new Set(),
  held(k){return k==='up'||k==='down'?swimTouch[k]:swimKeys.has(k)},
- axes(){const on=k=>swimKeys.has(k)?1:0,lift=k=>this.held(k)&&!this.muted.has(k);for(const k of this.muted)if(!this.held(k))this.muted.delete(k);
-  return [on('KeyD')-on('KeyA')+swimTouch.x,(on('KeyW')||on('ArrowUp'))-(on('KeyS')||on('ArrowDown'))+swimTouch.y,
-   (lift('Space')||lift('up')?1:0)-(lift('ShiftLeft')||lift('ShiftRight')||lift('down')?1:0),on('KeyQ')||on('ControlLeft')]},
+ axes(){const on=a=>binds[a].some(k=>swimKeys.has(k))?1:0,lift=k=>this.held(k)&&!this.muted.has(k);for(const k of this.muted)if(!this.held(k))this.muted.delete(k);
+  return [on('right')-on('left')+swimTouch.x,on('forward')-on('back')+swimTouch.y,
+   (binds.up.some(lift)||lift('up')?1:0)-(binds.down.some(lift)||lift('down')?1:0),on('fast')]},
  speed(fast){return 3.2+2.2*fast},
  target(){const [x,z,y,fast]=this.axes(),v=this.speed(fast)/Math.max(1,Math.hypot(x,z));return [x*v,z*v,y,fast]},
  add(from,to){const t=this.target(),ms=to-from;if(!(ms>0))return;this.ms+=ms;
@@ -2705,7 +2914,7 @@ const swimInput={value:[0,0,0,0],sum:[0,0,0,0],owed:[0,0,0,0,0,0],lo:[0,0,0,0],h
  // Nach einer verspaeteten Aenderung: Diese Zeit wurde schon mit dem alten statt mit dem neuen Zustand gerechnet.
  settle(){const b=this.before,ms=this.late;this.late=0;if(ms)this.target().slice(0,3).forEach((t,i)=>{
   this.owed[i]+=(Math.max(0,t)-Math.max(0,b[i]))*ms;this.owed[i+3]+=(Math.max(0,-t)-Math.max(0,-b[i]))*ms})},
- muteVertical(e){this.mark(e);this.sum[2]=this.owed[2]=this.owed[5]=0;if(this.before)this.before[2]=0;for(const k of ['Space','ShiftLeft','ShiftRight','up','down'])if(this.held(k))this.muted.add(k)},
+ muteVertical(e){this.mark(e);this.sum[2]=this.owed[2]=this.owed[5]=0;if(this.before)this.before[2]=0;for(const k of [...binds.up,...binds.down,'up','down'])if(this.held(k))this.muted.add(k)},
  frame(now,rawMs,steps){this.settle();this.add(Math.max(this.at,now-rawMs),now);this.at=Math.max(this.at,now);if(!steps)return;
   const span=Math.min(this.ms,steps*1000/60),held=this.target(),due=[0,0,0],{owed}=this;
   if(this.changed||owed.some(d=>d>0)){
@@ -2734,7 +2943,7 @@ function enterWater(){
  if(!s.explore){
   setMenu(false);s.explore=true;s.player=[0,-4.1,0];s.velocity=[0,0,0];s.autoSurface=false;s.yaw=-.06;s.pitch=-.31;s.swimCam='first';s.oxygen=100;
   $('app').classList.add('exploring');$('startDive').setAttribute('aria-pressed','true');panel(false);
-  if(!s.playing)setPlaying(true);say($('app').classList.contains('keys')?'Tauchgang gestartet: schwimmen mit W A S D':'Tauchgang gestartet: schwimmen mit dem Joystick');
+  if(!s.playing)setPlaying(true);say($('app').classList.contains('keys')&&!padShown?'Tauchgang gestartet: schwimmen mit '+['forward','left','back','right'].map(keyText).join(' '):'Tauchgang gestartet: schwimmen mit dem '+(padShown?'linken Stick':'Joystick'));
  }else{
   leaveWater();
  }
@@ -2752,13 +2961,57 @@ function tryCollect(){if(!s.explore)return false;const r=nearestRelic();if(!r){s
 // Standard Gamepad mapping only. Inactive if no device, hidden tab, or a modal/error blocks gameplay.
 // A=up B=down X=collect Y=camera, left stick movement, right stick view, LB=sprint.
 // Newly connected/returned gamepads have their button edges primed: held buttons must not fire actions.
+function findPad(){
+ let list;try{list=navigator.getGamepads?.()||[];}catch(_){list=[];}
+ const candidates=Array.from(list),slot=candidates.findIndex(g=>g&&g.connected===true&&g.mapping==='standard'&&Array.isArray(g.axes)&&Array.isArray(g.buttons)),gp=candidates[slot];
+ return gp?[gp,Number.isInteger(gp.index)&&gp.index>=0?gp.index:slot]:[null,-1];
+}
+/* Gamepad außerhalb des Schwimmens: Kamera und Aktionen über Wasser, Menüs, Ein- und Auftauchen. Läuft je Bild, auch in der Pause.
+   Wechselt der Ort (Menü auf, Tauchgang an), zählt ein noch gehaltener Knopf erst nach dem nächsten Druck. */
+const padMenuOpen=()=>!$('sidebar').classList.contains('closed');
+const pad={was:null,where:'',index:-1,dir:'',next:0};
+function padFrame(now,dt){
+ const [gp,index]=document.hasFocus()?findPad():[null,-1];if(!gp){pad.was=null;return}
+ const box=!$('deviceCard').hidden?$('deviceCard'):$('error').classList.contains('show')?$('error'):menuVisible()?$('windowMenu'):padMenuOpen()?$('sidebar'):null,where=(box?box.id:'')+(s.explore?'t':'o');
+ const down=gp.buttons.map(b=>b?.pressed===true),fresh=pad.where!==where||pad.index!==index||!pad.was,was=pad.was,hit=i=>!fresh&&!!down[i]&&!was[i];
+ Object.assign(pad,{was:down,where,index});
+ const axis=i=>{const q=gp.axes[i];return Number.isFinite(q)?clamp(q,-1,1):0},stick=(i)=>radialDead(axis(i),axis(i+1),DEAD[ctl.dead][1]),[lx,ly]=stick(0),[rx,ry]=stick(2);
+ if((down.some(Boolean)||lx||ly||rx||ry)&&!padShown){padShown=true;$('app').classList.add('keys');showKeys()}
+ if(box&&padMenu(box,down,hit,now)||box&&box!==$('sidebar'))return;
+ if(hit(11)){setMenu(true);return}
+ if(s.explore){
+  const side=(down[15]?1:0)-(down[14]?1:0);if(!box){if(side)lookBy(side*dt*1.5,0);if(hit(12))ascend()}
+  if(!s.playing&&(rx||ry))lookBy(rx*dt*1.75,-ry*dt*1.25);
+  if(hit(8))leaveWater();else if(hit(9)&&!box)openPanel();return}
+ const x=clamp(lx+rx,-1,1),y=clamp(ly+ry,-1,1),pull=i=>{const v=gp.buttons[i]?.value;return Number.isFinite(v)&&v>.08?clamp(v,0,1):0},z=pull(6)-pull(7);
+ if(x||y)lookBy(x*dt*1.75,-y*dt*1.25);if(z)zoomBy(Math.exp(z*dt*1.1));if((x||y||z)&&s.camera){s.camera='';markActive('view','')}
+ if(hit(8)){enterWater();return}if(box)return;
+ if(hit(0))setPlaying(!s.playing);if(hit(2))ringAhead();if(hit(3))runAction('view');if(hit(9))openPanel();
+ const step=(hit(5)?1:0)-(hit(4)?1:0);if(step){const list=[...document.querySelectorAll('[data-quick]')].map(b=>b.dataset.quick),i=list.indexOf(s.scene);makePreset(list[(i<0?(step>0?0:list.length-1):i+step+list.length)%list.length])}
+}
+function padMenu(box,down,hit,now){
+ if(hit(1)||box===$('sidebar')&&hit(9)){if(box===$('sidebar'))closePanel();else if(box===$('windowMenu')){setMenu(false);if(s.explore)document.activeElement?.blur?.()}else if(box===$('deviceCard'))$('deviceCancel').click();else $('uiErrorClose').click();return true}
+ const list=[...box.querySelectorAll('button,input,select,summary')].filter(e=>!e.disabled&&visible(e)&&!e.closest('[inert]')&&(e.getAttribute('role')!=='tab'||e.getAttribute('aria-selected')==='true')),cur=document.activeElement,at=list.indexOf(cur);
+ const focus=e=>{if(!e)return;$('app').classList.add('pad');e.focus({preventScroll:true,focusVisible:true});e.scrollIntoView({block:'nearest'})};
+ const tabStep=d=>{const tabs=[...document.querySelectorAll('.tabs [role=tab]')],i=tabs.findIndex(t=>t.getAttribute('aria-selected')==='true'),t=tabs[(i+d+tabs.length)%tabs.length];t.click();focus(t)};
+ if(box===$('sidebar')&&(hit(4)||hit(5))){tabStep(hit(5)?1:-1);return true}
+ if(hit(0)){if(at<0){focus(list[0]);return true}
+  // Vollbild, Dateiauswahl und Ton verlangen eine echte Berührung oder Taste, das Gamepad zählt für Browser nicht.
+  if(/^(fullscreen|saveImport)$/.test(cur.id)&&navigator.userActivation&&!navigator.userActivation.isActive)say('Das erlaubt der Browser nur nach Klick, Tipp oder Tastendruck');else cur.click();return true}
+ const dir=down[12]?'up':down[13]?'down':down[14]?'left':down[15]?'right':'';
+ if(!dir){pad.dir='';return false}
+ if(pad.dir===dir&&now<pad.next)return true;pad.next=now+(pad.dir===dir?110:420);pad.dir=dir;
+ const d=dir==='down'||dir==='right'?1:-1,flat=dir==='left'||dir==='right';
+ if(flat&&cur.type==='range'&&at>=0){const step=Number(cur.step)||1,n=Math.max(1,Math.round((cur.max-cur.min)/20/step));cur.value=Number(cur.value)+d*n*step;cur.dispatchEvent(new Event('input',{bubbles:true}));cur.dispatchEvent(new Event('change',{bubbles:true}))}
+ else if(flat&&cur.tagName==='SELECT'){const i=clamp(cur.selectedIndex+d,0,cur.options.length-1);if(i!==cur.selectedIndex){cur.selectedIndex=i;cur.dispatchEvent(new Event('change',{bubbles:true}))}}
+ else if(flat&&at>=0&&cur.getAttribute('role')==='tab')tabStep(d);
+ else focus(at<0?list[d>0?0:list.length-1]:list[(at+d+list.length)%list.length]);
+ return true;
+}
 function readGamepad(dt){
  const neutral={x:0,z:0,up:0,down:0,fast:false};
  if(!s.explore||gameInputBlocked()||!document.hasFocus()){clearGamepadTracking();return neutral;}
- let list;try{list=navigator.getGamepads?.()||[];}catch(_){list=[];}
- const candidates=Array.from(list);const slot=candidates.findIndex(g=>g&&g.connected===true&&g.mapping==='standard'&&Array.isArray(g.axes)&&Array.isArray(g.buttons));
- if(slot<0){clearGamepadTracking();return neutral;}
- const gp=candidates[slot];const activeIndex=Number.isInteger(gp.index)&&gp.index>=0?gp.index:slot;
+ const [gp,activeIndex]=findPad();if(!gp){clearGamepadTracking();return neutral;}
  if(gamepadActiveIndex!==activeIndex){clearGamepadTracking();gamepadActiveIndex=activeIndex;}
  gamepadConnected=true;
  const axis=i=>{const q=gp.axes[i];return typeof q==='number'&&Number.isFinite(q)?clamp(q,-1,1):0};
@@ -2770,11 +3023,13 @@ function readGamepad(dt){
  lookBy(lx*dt*1.75,-ly*dt*1.25);
  if(Math.abs(lx)+Math.abs(ly)>.01){s.camera='';markActive('view','');}
  const now=[pressed(0),pressed(1),pressed(2),pressed(3)];
- if(gamepadPrimed){
+ if(gamepadPrimed&&!padMenuOpen()){
   if(now[2]&&!gamepadPressed[2])tryCollect();
   if(now[3]&&!gamepadPressed[3])switchSwimCamera();
  }
  gamepadPressed=now;gamepadPrimed=true;
+ // Bei offenen Einstellungen gehören die Knöpfe dem Menü, die Sticks schwimmen weiter.
+ if(padMenuOpen())return {x:mx,z:-my,up:0,down:0,fast:false};
  return {x:mx,z:-my,up:now[0]?1:0,down:now[1]?1:0,fast:pressed(4)};
 }
 function swimStep(dt){if(!s.explore||!s.playing||gameInputBlocked())return;
@@ -2821,14 +3076,14 @@ function updateSwimHUD(){guardLeave();
  let angle=(((-s.yaw*180/Math.PI)%360)+360)%360;const dirs=['N','NO','O','SO','S','SW','W','NW'];$('heading').textContent=dirs[Math.round(angle/45)%8]+' '+String(Math.round(angle)%360).padStart(3,'0')+'°';
  $('tapeStrip').style.transform='translateX('+(-(angle+180)*1.4).toFixed(1)+'px)';$('tapeTarget').hidden=!next;if(next){const q=clamp(-turnTo*180/Math.PI*1.4,-108,108);$('tapeTarget').style.transform='translateX('+q.toFixed(1)+'px) rotate(45deg)'}
  $('swimCollect').classList.toggle('ready',!!next&&next.distance<=2.7);
- $('mission').textContent=next?(next.distance<=2.7?targetNames[next.i]+' ist in Reichweite: '+($('app').classList.contains('keys')?'E drücken':'„Sammeln“ antippen')+'.':'Nächstes Ziel: '+targetNames[next.i]+'. Folge der Raute im Kompass.'):'Alle vier Lichtkerne gesammelt. Erkunde weiter oder kehre zurück.';
+ $('mission').textContent=next?(next.distance<=2.7?targetNames[next.i]+' ist in Reichweite: '+($('app').classList.contains('keys')?hintText('act')+' drücken':'„Sammeln“ antippen')+'.':'Nächstes Ziel: '+targetNames[next.i]+'. Folge der Raute im Kompass.'):'Alle vier Lichtkerne gesammelt. Erkunde weiter oder kehre zurück.';
 }
 // Atomic versioned local JSON save game; no network, no auto-storage, no execution.
 const SAVE_KIND='nigin-waterworld-save';
 const SAVE_KEYS=Object.freeze(['kind','version','state']);
 const STATE_KEYS=Object.freeze(['t','wave','wind','rain','sun','clarity','foam','flow','yaw','pitch','quality','explore','swimCam','player','oxygen','collected']);
 function exactKeys(obj,keys){if(!obj||typeof obj!=='object'||Array.isArray(obj))return false;const actual=Object.keys(obj);return actual.length===keys.length&&keys.every(key=>Object.prototype.hasOwnProperty.call(obj,key))}
-function snapshotGame(){const top=waterHeightAt(s.player[0],s.player[2],s.t,s.wave,s.flow)+.95;return {kind:SAVE_KIND,version:1,state:{t:s.t,wave:s.wave,wind:s.wind,rain:s.rain,sun:s.sun,clarity:s.clarity,foam:s.foam,flow:s.flow,yaw:s.yaw,pitch:s.pitch,quality:s.quality,explore:s.explore,swimCam:s.swimCam,player:[s.player[0],Math.min(s.player[1],top),s.player[2]],oxygen:s.oxygen,collected:s.collected}}}
+function snapshotGame(){const top=waterHeightAt(s.player[0],s.player[2],s.t,s.wave,s.flow)+.95,controls=snapshotControls();return {kind:SAVE_KIND,version:controls?2:1,...(controls?{controls}:{}),state:{t:s.t,wave:s.wave,wind:s.wind,rain:s.rain,sun:s.sun,clarity:s.clarity,foam:s.foam,flow:s.flow,yaw:s.yaw,pitch:s.pitch,quality:s.quality,explore:s.explore,swimCam:s.swimCam,player:[s.player[0],Math.min(s.player[1],top),s.player[2]],oxygen:s.oxygen,collected:s.collected}}}
 function validateUniqueJsonKeys(text){
  // The JSON parser checks grammar; this scanner only checks repeated object keys.
  // A quoted field followed by ':' can only be an object key in well-formed JSON.
@@ -2858,7 +3113,8 @@ function importGame(input){
  try{
  if(typeof input==='string'&&(input.length>65536||!validateUniqueJsonKeys(input)))return false;
  const obj=typeof input==='string'?JSON.parse(input):input;
- if(!exactKeys(obj,SAVE_KEYS)||obj.kind!==SAVE_KIND||obj.version!==1)return false;
+ const own=!!obj&&obj.version===2;   // Fassung 2 bringt die Steuerung mit, Fassung 1 lässt sie, wie sie ist
+ if(!exactKeys(obj,own?[...SAVE_KEYS,'controls']:SAVE_KEYS)||obj.kind!==SAVE_KIND||!own&&obj.version!==1||own&&!validControls(obj.controls))return false;
  const a=obj.state;if(!exactKeys(a,STATE_KEYS))return false;
  const num=(v,l,h)=>typeof v==='number'&&Number.isFinite(v)&&v>=l&&v<=h;
  if(!num(a.t,0,604800)||!num(a.yaw,-1e5,1e5)||!num(a.pitch,-1.24,1.54))return false;
@@ -2876,6 +3132,7 @@ function importGame(input){
  swimAccumulator=0;localRipples.clear();resetActiveControls();s.scene='';s.camera='';resetShallow();
  $('app').classList.toggle('exploring',s.explore);$('app').classList.toggle('underwater',false);
  $('startDive').setAttribute('aria-pressed',String(s.explore));
+ if(own)applyControls(obj.controls);
  updateNumbers();skyDirty=true;
  updateSwimHUD();return true;
  }catch(e){return false}
@@ -2883,7 +3140,7 @@ function importGame(input){
 function setupSaveUI(){
  $('saveExport').addEventListener('click',()=>{
   const text=JSON.stringify(snapshotGame(),null,2)+'\n';const blob=new Blob([text],{type:'application/json'}),url=URL.createObjectURL(blob);
-  const a=document.createElement('a');a.href=url;a.download='nigin-wasserwelt-spielstand-v1.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),8000);
+  const a=document.createElement('a');a.href=url;a.download='nigin-wasserwelt-spielstand-v'+JSON.parse(text).version+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),8000);
   $('saveFeedback').textContent='Spielstand exportiert – Datei bleibt lokal.';
  });
  $('saveImport').addEventListener('click',()=>$('saveFile').click());
@@ -2896,6 +3153,25 @@ function setupSaveUI(){
  });
 }
 
+const CAMERAS=['cinema','surface','bird','top'];
+// Ein Wasserring ohne Zeiger: in der Bildmitte oder, wenn dort Himmel ist, so weit darunter wie nötig.
+function ringAhead(){const b=(ctx2d?fallbackCanvas:canvas).getBoundingClientRect();
+ for(const y of [.5,.6,.7,.8,.9])if(rippleScreen(b.left+b.width/2,b.top+b.height*y)){if(soundOn)sound.play('drop',.9,.85+.4*Math.random());if(!s.playing)say('Wasserring gesetzt. Mit Play breitet er sich aus');return true}
+ say('Hier ist kein Wasser im Bild');return false}
+function openPanel(){panel(true);document.querySelector('.tabs [aria-selected=true]')?.focus({preventScroll:true})}
+function closePanel(){const inside=$('sidebar').contains(document.activeElement);panel(false);if(inside)document.activeElement?.blur?.()}
+function runAction(a,e){
+ if(a==='dive'){if(s.explore)leaveWater();else enterWater()}
+ else if(a==='act'){if(s.explore)tryCollect();else ringAhead()}
+ else if(a==='rise')ascend(e);
+ else if(a==='view'){if(s.explore)switchSwimCamera();else setCamera(CAMERAS[(CAMERAS.indexOf(s.camera)+1)%4])}
+ else if(a==='mouse')mouseLook(!ctl.mouse);
+ else if(a==='play')setPlaying(!s.playing);
+ else if(a==='panel'){if($('sidebar').classList.contains('closed'))openPanel();else closePanel()}
+ else if(a==='windows')setMenu(!menuVisible());
+ else if(a==='sound')setSound(!soundOn);
+ else if(a.startsWith('cam'))setCamera(CAMERAS[a[3]-1]);
+}
 function initSwimmingUI(){
  $('startDive').addEventListener('click',enterWater);$('swimReturn').addEventListener('click',leaveWater);$('swimSurface').addEventListener('click',ascend);$('swimCollect').addEventListener('click',tryCollect);$('swimView').addEventListener('click',switchSwimCamera);
  for(const [id,name] of [['swimUp','up'],['swimDown','down']]){
@@ -2920,21 +3196,26 @@ function initSwimmingUI(){
  window.addEventListener('gamepadconnected',clearGamepadTracking);
  window.addEventListener('gamepaddisconnected',clearGamepadTracking);
  document.addEventListener('keydown',e=>{
-   const tag=e.target?.tagName;if(gameInputBlocked()||['INPUT','TEXTAREA','SELECT'].includes(tag)||e.target?.isContentEditable)return;
-   // Space/Enter belong to focused UI controls, not the underwater movement controller.
-   if(['Space','Enter','ArrowUp','ArrowDown'].includes(e.code)&&e.target?.closest?.('button,[role=button],a,[role=checkbox],[role=tab],[role=slider]'))return;
-   // Kürzel von Browser und System (Suchen, Neuladen, Cmd+S) bleiben dort. Strg links heißt beim Tauchen weiter „schneller".
-   if(e.metaKey||e.altKey||e.ctrlKey&&(!s.explore||e.code==='KeyF'||e.code==='KeyR'))return;
-   if(e.code==='KeyF'&&!e.repeat){e.preventDefault();if(s.explore)leaveWater();else enterWater();return}
-   if(!s.explore)return;
-   if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ShiftLeft','ShiftRight','Space','KeyQ','ControlLeft'].includes(e.code)){e.preventDefault();keyDive=true;if(!swimKeys.has(e.code)){swimInput.mark(e);swimKeys.add(e.code)}}
-   if(e.ctrlKey&&(e.code==='KeyE'||e.code==='KeyC'||e.code==='KeyM'))e.preventDefault();
-   if(e.code==='KeyM'&&!e.repeat)mouseLook(!ctl.mouse);if(e.code==='KeyE'&&!e.repeat)tryCollect();if(e.code==='KeyC'&&!e.repeat)switchSwimCamera();if(e.code==='KeyR'&&!e.repeat)ascend(e);
+   const at=e.target,tag=at?.tagName,a=actionOf(e.code),isControl=/^Control/.test(e.code);
+   if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.shiftKey)learnKey(e.code,e.key);
+   // Das Fenster-Menü lässt sich mit seiner Taste auch wieder schließen, alles andere ruht solange.
+   if(!a||gameInputBlocked()&&!(a==='windows'&&menuVisible())||['INPUT','TEXTAREA','SELECT'].includes(tag)||at?.isContentEditable)return;
+   // Leertaste und Eingabe gehören dem Knopf mit dem Fokus, Pfeile und Bildtasten den Reitern und dem Blättern in Einstellungen und Menü.
+   if(/^(Space|Enter|NumpadEnter)$/.test(e.code)&&at?.closest?.('button,[role=button],a,summary,[role=checkbox],[role=tab],[role=slider]'))return;
+   if(/^(Arrow|Page|Home|End)/.test(e.code)&&at?.closest?.('#sidebar,#windowMenu,[role=tab],[role=slider]'))return;
+   // Kürzel von Browser und System (Suchen, Neuladen, Cmd+S) bleiben dort. Strg heißt beim Tauchen weiter „schneller".
+   if(e.metaKey||e.altKey||e.ctrlKey&&!isControl&&(!s.explore||e.code==='KeyF'||e.code==='KeyR'||!SWIM_ACTIONS.includes(a)&&!TURN_ACTIONS.includes(a)&&!['act','view','mouse'].includes(a)))return;
+   // WCAG 2.1.4: Wer diktiert oder leicht danebentippt, schaltet Buchstaben, Ziffern und Zeichen als Kürzel ab.
+   if(!ctl.letters&&e.key?.length===1&&e.key!==' ')return;
+   e.preventDefault();
+   if(s.explore&&SWIM_ACTIONS.includes(a)){keyDive=true;if(!swimKeys.has(e.code)){swimInput.mark(e);swimKeys.add(e.code)}return}
+   if(TURN_ACTIONS.includes(a)){steer.press(e,a);return}
+   if(!e.repeat)runAction(a,e);
  },true);
  document.addEventListener('keyup',e=>{
-   if(swimKeys.has(e.code)){swimInput.mark(e);swimKeys.delete(e.code)}
+   steer.release(e);if(swimKeys.has(e.code)){swimInput.mark(e);swimKeys.delete(e.code)}
    // macOS verschluckt das Loslassen anderer Tasten, solange Cmd gedrückt ist. Wirklich gehaltene melden sich durch Wiederholung zurück.
-   if(e.key==='Meta'&&swimKeys.size){swimInput.mark(e);swimKeys.clear()}
+   if(e.key==='Meta'){steer.clear();if(swimKeys.size){swimInput.mark(e);swimKeys.clear()}}
  },true);
 }
 
@@ -2968,7 +3249,7 @@ for(const tab of settingTabs){
 }
 activateSettingsTab(settingTabs.find(x=>x.classList.contains('active'))||settingTabs[0]);
 for(const surface of [canvas,fallbackCanvas]){surface.addEventListener('pointerdown',e=>{if(menuVisible())return;surface.setPointerCapture(e.pointerId);drag.set(e.pointerId,{x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,move:0,surface});wasDrag=false;});surface.addEventListener('pointermove',e=>{const p=drag.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;p.move+=Math.abs(dx)+Math.abs(dy);if(drag.size>=2){const others=Array.from(drag.values());let a=others[0],b=others[1];const nd=Math.hypot(a.x-b.x,a.y-b.y);if(s.lastPinchDist&&!s.explore){s.radius=clamp(s.radius*s.lastPinchDist/Math.max(8,nd),2.9,70)}s.lastPinchDist=nd;wasDrag=true;return}if(p.move>5){lookBy(dx*.0053,dy*.0045);s.camera='';markActive('view','');wasDrag=true;}});surface.addEventListener('pointerup',e=>{const p=drag.get(e.pointerId);if(p&&!s.explore&&!wasDrag&&p.move<8&&drag.size===1){if(rippleScreen(e.clientX,e.clientY)&&soundOn)sound.play('drop',.9,.85+.4*Math.random())}drag.delete(e.pointerId);if(drag.size<2)s.lastPinchDist=0;});surface.addEventListener('pointercancel',e=>{drag.delete(e.pointerId);s.lastPinchDist=0});surface.addEventListener('lostpointercapture',e=>{drag.delete(e.pointerId);if(drag.size<2)s.lastPinchDist=0});surface.addEventListener('wheel',e=>{e.preventDefault();if(!s.explore)s.radius=clamp(s.radius*Math.exp(e.ctrlKey?clamp(e.deltaY,-25,25)*.01:e.deltaY*.00075),2.9,70);s.camera='';markActive('view','');},{passive:false});}
-document.addEventListener('keydown',e=>{const tag=e.target&&e.target.tagName;if(e.ctrlKey||e.metaKey||e.altKey||gameInputBlocked()||['INPUT','TEXTAREA','SELECT'].includes(tag)||e.target?.isContentEditable||(tag==='BUTTON'&&e.code==='Space'))return;if(e.code==='Space'&&!s.explore){e.preventDefault();setPlaying(!s.playing)}if(!s.explore){if(e.key==='1')setCamera('cinema');if(e.key==='2')setCamera('surface');if(e.key==='3')setCamera('bird');if(e.key==='4')setCamera('top');}if(e.key.toLowerCase()==='h')panel($('sidebar').classList.contains('closed'));});window.addEventListener('resize',resize);document.addEventListener('visibilitychange',()=>{lastFrame=0;swimAccumulator=0;if(document.hidden){resetActiveControls();diagStop417('hidden')}});
+window.addEventListener('resize',resize);document.addEventListener('visibilitychange',()=>{lastFrame=0;swimAccumulator=0;if(document.hidden){resetActiveControls();diagStop417('hidden')}});
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(horizon423.active)horizonFinish423('GPU_CONTEXT_LOST');horizonTripletReset427('GPU-Kontext verloren');horizonProbe425=0;horizonPairBaseline425=null;horizonPairLast425=null;if($('horizonProbe425'))$('horizonProbe425').value='0';diagOnContextLost417();wasContextLost=true;r=null;resetActiveControls();ctx2d=fallbackCanvas.getContext('2d');fallbackCanvas.classList.add('fallback-show');canvas.classList.add('fallback-hidden');$('gpuStatus').textContent='2D · GPU-KONTEXT VERLOREN';say('2D-Ersatzmodus aktiv – GPU wird wiederhergestellt')});canvas.addEventListener('webglcontextrestored',()=>{wasContextLost=false;gl=null;r=null;try{if(!initGL())throw Error('WebGL2 nicht verfügbar');if(!forced2D){fallbackCanvas.classList.remove('fallback-show');canvas.classList.remove('fallback-hidden');ctx2d=null;$('gpuStatus').textContent='WEBGL2 · WIEDERHERGESTELLT';}else{$('gpuStatus').textContent='CANVAS2D · SICHERER MODUS';}diagOnContextRestored417(true)}catch(e){console.error(e);startFallback();diagOnContextRestored417(false)}});
 updateNumbers();updateShallowMetrics();panel(false);}
 function setSafe2D(enabled){
@@ -3171,16 +3452,63 @@ function setupSound(){
  if(sound.state().fault){$('soundToggle').hidden=true;$('soundOn').disabled=$('soundVol').disabled=true;return}
  $('soundToggle').addEventListener('click',()=>setSound(!soundOn));$('soundOn').addEventListener('change',e=>setSound(e.target.checked));
  $('soundVol').addEventListener('input',e=>{const v=Number(e.target.value);$('soundVolVal').textContent=v+' %';sound.setVolume(v/100)});$('soundVol').addEventListener('change',()=>sound.play('drop',1));
- document.addEventListener('keydown',e=>{if(e.code!=='KeyT'||e.repeat||e.ctrlKey||e.metaKey||e.altKey||gameInputBlocked()||['INPUT','TEXTAREA','SELECT'].includes(e.target?.tagName))return;setSound(!soundOn)});
+}
+/* Tasten ändern: Der nächste Tastendruck gilt dem gewählten Platz. Tab bleibt frei, damit niemand hier festhängt. */
+let keySwallow=null;
+function stopKeyAsk(note){if(!keyAsk)return;const {btn}=keyAsk;keyAsk=null;btn.classList.remove('asking');$('keyNote').textContent=note||'';showKeys()}
+function askKey(btn){stopKeyAsk();const name=ACTIONS[btn.dataset.act][1];keyAsk={btn};btn.classList.remove('empty');btn.classList.add('asking');btn.textContent='Taste …';btn.focus({preventScroll:true});$('keyNote').textContent='Neue Taste für „'+name+'“ drücken.'}
+function setupKeyMap(){
+ const map=$('keyMap');
+ for(const [title,list] of KEY_GROUPS){
+  const head=document.createElement('div');head.className='key-group';head.textContent=title;map.append(head);
+  for(const a of list){const row=document.createElement('div'),text=document.createElement('span'),pair=document.createElement('div');row.className='keyrow';pair.className='keypair';text.textContent=ACTIONS[a][1];row.append(text,pair);
+   for(const slot of [0,1]){const b=document.createElement('button');b.type='button';b.className='keybtn';b.dataset.act=a;b.dataset.slot=slot;
+    b.addEventListener('click',()=>{if(keyAsk&&keyAsk.btn===b)stopKeyAsk();else askKey(b)});b.addEventListener('blur',()=>{if(keyAsk&&keyAsk.btn===b)stopKeyAsk()});pair.append(b)}
+   map.append(row)}}
+ window.addEventListener('keydown',e=>{
+  if(!keyAsk||e.key==='Tab')return;e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;keySwallow=e.code;
+  const {btn}=keyAsk,a=btn.dataset.act,slot=Number(btn.dataset.slot),name=ACTIONS[a][1];
+  if(e.key==='Escape'){stopKeyAsk('Nichts geändert.');return}
+  if(e.code==='Delete'){bindKey(a,slot,'');stopKeyAsk('„'+name+'“: Platz geleert.');return}
+  if(e.metaKey||e.altKey||!KEY_CODE.test(e.code)){$('keyNote').textContent='Diese Taste gehört dem Browser oder dem System. Bitte eine andere drücken.';return}
+  if(!e.shiftKey&&!e.ctrlKey)learnKey(e.code,e.key);
+  const moved=bindKey(a,slot,e.code)||[],lost=moved.filter(m=>!binds[m].some(Boolean));
+  stopKeyAsk('„'+name+'“ liegt jetzt auf '+keyName(e.code)+'.'+(lost.length?' Ohne Taste: '+lost.map(m=>'„'+ACTIONS[m][1]+'“').join(', ')+'.':moved.length?' Getauscht mit '+moved.map(m=>'„'+ACTIONS[m][1]+'“').join(', ')+'.':''));
+ },true);
+ // Firefox löst Knöpfe erst beim Loslassen der Leertaste aus: Die gerade vergebene Taste darf hier nichts mehr bewirken.
+ window.addEventListener('keyup',e=>{if(keySwallow!==e.code)return;keySwallow=null;e.preventDefault();e.stopImmediatePropagation()},true);
+ $('keyReset').addEventListener('click',()=>{binds=defaultBinds();resetActiveControls();showKeys();$('keyNote').textContent='Alle Tasten stehen auf Standard.'});
+ $('keyLetters').addEventListener('change',e=>{ctl.letters=e.target.checked;resetActiveControls()});
+ navigator.keyboard?.getLayoutMap?.().then(m=>{for(const [code,key] of m)learnKey(code,key)}).catch(()=>{});
+ showKeys();
+}
+/* Steuerung im Spielstand: nur wenn etwas vom Standard abweicht, sonst bleibt die Datei auch für ältere Fassungen lesbar. */
+const CONTROL_FIELDS={lookX:[25,250],lookY:[25,250],ctlSize:[85,130],invertX:0,invertY:0,latchKeys:0,swapSides:0,keyLetters:0,bigText:0};
+const controlValue=id=>CONTROL_FIELDS[id]?Number($(id).value):$(id).checked;
+const controlDefault=id=>CONTROL_FIELDS[id]?100:id==='keyLetters';
+function snapshotControls(){const keys={},base=defaultBinds(),out={keys,dead:ctl.dead};
+ for(const a in binds)if(binds[a].join()!==base[a].join())keys[a]=[...binds[a]];
+ for(const id in CONTROL_FIELDS)out[id]=controlValue(id);
+ return Object.keys(keys).length||ctl.dead!=='normal'||Object.keys(CONTROL_FIELDS).some(id=>out[id]!==controlDefault(id))?out:null}
+function validControls(c){
+ if(!exactKeys(c,['keys','dead',...Object.keys(CONTROL_FIELDS)])||!Object.hasOwn(DEAD,c.dead)||!c.keys||typeof c.keys!=='object'||Array.isArray(c.keys))return false;
+ for(const id in CONTROL_FIELDS){const q=CONTROL_FIELDS[id];if(q?!(Number.isInteger(c[id])&&c[id]>=q[0]&&c[id]<=q[1]&&c[id]%5===0):typeof c[id]!=='boolean')return false}
+ const next=defaultBinds();for(const [a,q] of Object.entries(c.keys)){if(!Object.hasOwn(ACTIONS,a)||!Array.isArray(q)||q.length!==2||!q.every(k=>k===''||typeof k==='string'&&KEY_CODE.test(k)))return false;next[a]=[...q]}
+ // Keine Taste darf am selben Ort zwei Aktionen auslösen.
+ const all=Object.entries(next).flatMap(([a,q])=>q.filter(Boolean).map(k=>[a,k]));
+ return !all.some(([a,k],i)=>all.some(([b,m],j)=>j>i&&k===m&&together(a,b)))&&next}
+function applyControls(c){
+ for(const id in CONTROL_FIELDS){const e=$(id),q=CONTROL_FIELDS[id],v=c?c[id]:controlDefault(id);if(controlValue(id)===v)continue;if(q)e.value=v;else e.checked=v;e.dispatchEvent(new Event(q?'input':'change'))}
+ ctl.dead=c?c.dead:'normal';markActive('dead',ctl.dead);binds=c?validControls(c):defaultBinds();resetActiveControls();showKeys();
 }
 function setupControls(){
  const app=$('app'),strip=$('tapeStrip');
  for(let a=-180;a<=900;a+=45){const i=document.createElement('i'),k=((a/45)%8+8)%8;i.textContent=['N','NO','O','SO','S','SW','W','NW'][k];if(!k)i.className='n';i.style.left=((a+180)*1.4)+'px';strip.appendChild(i)}
  const autoJoystick=on=>{if(joystickChosen||windowVisibility.joystick===on)return;setWindow('joystick',on);joystickChosen=false};
  const fine=matchMedia('(hover:hover) and (pointer:fine)').matches;app.classList.toggle('keys',fine);autoJoystick(!fine);
- const keysShown=on=>{if(app.classList.contains('keys')===on)return;app.classList.toggle('keys',on);syncWindowManager()};
+ const keysShown=on=>{const same=app.classList.contains('keys')===on&&!padShown;padShown=false;if(same)return;app.classList.toggle('keys',on);showKeys()};
  document.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'){keysShown(false);autoJoystick(true)}},true);
- document.addEventListener('keydown',e=>{if(s.explore&&/^(Key[WASDERCM]|Space|Shift)/.test(e.code))keysShown(true)},true);
+ document.addEventListener('keydown',e=>{app.classList.remove('pad');if(s.explore&&actionOf(e.code))keysShown(true)},true);
  const pct=(id,f)=>$(id).addEventListener('input',()=>{const v=Number($(id).value);$(id+'Val').textContent=v+' %';f(v/100)});
  pct('lookX',v=>ctl.x=v);pct('lookY',v=>ctl.y=v);pct('ctlSize',v=>{app.style.setProperty('--want',v);syncWindowManager()});
  $('invertY').addEventListener('change',e=>ctl.invY=e.target.checked);$('invertX').addEventListener('change',e=>ctl.invX=e.target.checked);
@@ -3190,8 +3518,9 @@ function setupControls(){
  $('swapSides').addEventListener('change',e=>{app.classList.toggle('swap',e.target.checked);syncWindowManager()});
  // Schriftart, Schriftgröße und Schriftabstand kann auch der Browser ändern, die Aussparungen ändern sich beim Drehen: dann neu messen.
  if(window.ResizeObserver){const watch=new ResizeObserver(syncWindowManager);watch.observe(app);watch.observe($('fitProbe'))}
+ setupKeyMap();
  $('mouseLook').addEventListener('click',()=>mouseLook(!ctl.mouse));
- document.addEventListener('pointerlockchange',()=>{ctl.mouse=!!document.pointerLockElement;$('mouseLook').setAttribute('aria-pressed',String(ctl.mouse));say(ctl.mouse?'Maus eingefangen: Esc oder M gibt sie frei':'Maus wieder frei')});
+ document.addEventListener('pointerlockchange',()=>{ctl.mouse=!!document.pointerLockElement;$('mouseLook').setAttribute('aria-pressed',String(ctl.mouse));say(ctl.mouse?'Maus eingefangen: Esc'+(binds.mouse.some(Boolean)?' oder '+keyText('mouse'):'')+' gibt sie frei':'Maus wieder frei')});
  document.addEventListener('mousemove',e=>{if(!ctl.mouse||!s.explore||gameInputBlocked())return;lookBy(e.movementX*.0026,e.movementY*.0022)});
 }
 setupWindowManager();setWindow('gpu',false);setup();initSwimmingUI();setupControls();setupSound();setupDeviceTest();setupSaveUI();setupLabUI();/* Erst die Oberfläche zeichnen lassen, dann die Grafik starten: sonst wartet das erste sichtbare Bild auf die Shader. */
@@ -4288,6 +4617,6 @@ window.NiginWaterStudio=Object.freeze({
 shallowAPI:shallowFlow,getShallow:()=>({...shallowFlow.diagnostics(),enabled:shallowActive}),
 setShallowEnabled:(enabled)=>{shallowActive=!!enabled;$('shallowEnabled').checked=shallowActive;return shallowActive;},
 shallowPulse:(x,z,volume)=>shallowActive?shallowFlow.addWater(x,z,volume):false,labAttempt,setLabTool,setLabExperiment,getLab:()=>({tool:lab.tool,samples:lab.samples.size,tracers:lab.tracers.map(p=>({...p})),selected:lab.selected?{...lab.selected}:null}),
-rippleAt,getWindows:()=>({...windowVisibility}),toggleWindow:setWindow,getMenuOpen:menuVisible,getState:()=>({...s,player:[...s.player],velocity:[...s.velocity]}),getError:()=>gl?gl.getError():-1,getSwim:()=>({active:s.explore,position:[...s.player],velocity:[...s.velocity],depth:Math.max(0,waterHeight(s.player[0],s.player[2],s.t)-s.player[1]),autoSurface:s.autoSurface,currentSpeed:(()=>{const f=waterVelocity(s.player[0],s.player[2]);return shallowActive?(f?Math.hypot(f.vx,f.vz):0):Math.hypot(.56,.83)*s.flow})(),oxygen:s.oxygen,collected:s.collected,view:s.swimCam,nearest:nearestRelic()}),enterDive:enterWater,leaveDive:leaveWater,ascend,collect:tryCollect,exportSave:()=>JSON.stringify(snapshotGame()),importSave:importGame,getWaterHeight:(x,z,t=s.t)=>{if(![x,z,t].every(v=>typeof v==='number'&&Number.isFinite(v))||Math.abs(x)>500||Math.abs(z)>500||t<0||t>604800)return null;const y=waterHeight(x,z,t);return Number.isFinite(y)?y:null;},getRocks:()=>rockColliders.map(({x,z,r,h,y})=>({x,z,r,h,y})),getControls:()=>({keys:[...swimKeys],touch:{...swimTouch},gamepadConnected}),setPlayer:(pos)=>{if(!Array.isArray(pos)||pos.length!==3||!pos.every(x=>typeof x==='number'&&Number.isFinite(x)))return false;if(Math.abs(pos[0])>100||Math.abs(pos[2])>100)return false;let floor=seaFloor(pos[0],pos[2])+1.3,surf=waterHeight(pos[0],pos[2],s.t)+.95;if(pos[1]<floor||pos[1]>surf||insideRock(...pos))return false;s.player=[...pos];s.velocity=[0,0,0];return true},isInsideRock:(pos)=>Array.isArray(pos)&&pos.length===3&&pos.every(Number.isFinite)?insideRock(...pos):null,setFocus:setFocus416,getVisualOptions:()=>({reducedMotion:!!s.visualReduced,focus:$(`app`).classList.contains(`focus-view`)}),getRenderer:()=>gl&&r&&!wasContextLost&&!forced2D?'webgl2':ctx2d?'2d':'none',setSafe2D,getSafe2D:()=>forced2D,getLastError:()=>lastError,play:()=>setPlaying(true),pause:()=>setPlaying(false),ripple:rippleAt,setWeather,setQuality,usePreset:id=>{if(!Object.prototype.hasOwnProperty.call(presets,id))return false;makePreset(id);return true},useCamera:id=>setCamera(id),getDiagnostics417:diagEvidence417,startDiagnostic417:diagStart417,stopDiagnostic417:diagStop417,requestPixelTest417:diagRequestPixels417,runContextTest417:diagTestContext417,getMetrics:()=>({gameTime:s.t,flowSpeed:shallowFlow.diagnostics().meanSpeed,meshVertices:r?.mesh?.vertices||0,renderSize:[canvas.width,canvas.height],webgl:!!(gl&&r&&!wasContextLost&&!forced2D),renderedFrames:frame,quality:s.quality,skySize:[r?.sky?.width||0,r?.sky?.height||0],sceneSize:[r?.scene?.width||0,r?.scene?.height||0],sceneSamples:r?.scene?.samples||0,panorama:r?.panoFine?r.panoW:0,hdr:!!(gl&&glHDR),simulationTime:s.t})});
+rippleAt,getWindows:()=>({...windowVisibility}),toggleWindow:setWindow,getMenuOpen:menuVisible,getState:()=>({...s,player:[...s.player],velocity:[...s.velocity]}),getError:()=>gl?gl.getError():-1,getSwim:()=>({active:s.explore,position:[...s.player],velocity:[...s.velocity],depth:Math.max(0,waterHeight(s.player[0],s.player[2],s.t)-s.player[1]),autoSurface:s.autoSurface,currentSpeed:(()=>{const f=waterVelocity(s.player[0],s.player[2]);return shallowActive?(f?Math.hypot(f.vx,f.vz):0):Math.hypot(.56,.83)*s.flow})(),oxygen:s.oxygen,collected:s.collected,view:s.swimCam,nearest:nearestRelic()}),enterDive:enterWater,leaveDive:leaveWater,ascend,collect:tryCollect,exportSave:()=>JSON.stringify(snapshotGame()),importSave:importGame,getWaterHeight:(x,z,t=s.t)=>{if(![x,z,t].every(v=>typeof v==='number'&&Number.isFinite(v))||Math.abs(x)>500||Math.abs(z)>500||t<0||t>604800)return null;const y=waterHeight(x,z,t);return Number.isFinite(y)?y:null;},getRocks:()=>rockColliders.map(({x,z,r,h,y})=>({x,z,r,h,y})),damFront,openTask,getTask:()=>({id:lab2.id,nr:lab2.nr,phase:lab2.phase,guess:lab2.guess,steps:lab2.steps,ok:lab2.phase==='done'&&lab2.result.ok,done:[...lab2.done],values:lab2.phase==='done'?structuredClone(lab2.q):null}),getControls:()=>({keys:[...swimKeys],binds:structuredClone(binds),touch:{...swimTouch},gamepadConnected}),setPlayer:(pos)=>{if(!Array.isArray(pos)||pos.length!==3||!pos.every(x=>typeof x==='number'&&Number.isFinite(x)))return false;if(Math.abs(pos[0])>100||Math.abs(pos[2])>100)return false;let floor=seaFloor(pos[0],pos[2])+1.3,surf=waterHeight(pos[0],pos[2],s.t)+.95;if(pos[1]<floor||pos[1]>surf||insideRock(...pos))return false;s.player=[...pos];s.velocity=[0,0,0];return true},isInsideRock:(pos)=>Array.isArray(pos)&&pos.length===3&&pos.every(Number.isFinite)?insideRock(...pos):null,setFocus:setFocus416,getVisualOptions:()=>({reducedMotion:!!s.visualReduced,focus:$(`app`).classList.contains(`focus-view`)}),getRenderer:()=>gl&&r&&!wasContextLost&&!forced2D?'webgl2':ctx2d?'2d':'none',setSafe2D,getSafe2D:()=>forced2D,getLastError:()=>lastError,play:()=>setPlaying(true),pause:()=>setPlaying(false),ripple:rippleAt,setWeather,setQuality,usePreset:id=>{if(!Object.prototype.hasOwnProperty.call(presets,id))return false;makePreset(id);return true},useCamera:id=>setCamera(id),getDiagnostics417:diagEvidence417,startDiagnostic417:diagStart417,stopDiagnostic417:diagStop417,requestPixelTest417:diagRequestPixels417,runContextTest417:diagTestContext417,getMetrics:()=>({gameTime:s.t,flowSpeed:shallowFlow.diagnostics().meanSpeed,meshVertices:r?.mesh?.vertices||0,renderSize:[canvas.width,canvas.height],webgl:!!(gl&&r&&!wasContextLost&&!forced2D),renderedFrames:frame,quality:s.quality,skySize:[r?.sky?.width||0,r?.sky?.height||0],sceneSize:[r?.scene?.width||0,r?.scene?.height||0],sceneSamples:r?.scene?.samples||0,panorama:r?.panoFine?r.panoW:0,hdr:!!(gl&&glHDR),simulationTime:s.t})});
 raf=requestAnimationFrame(loop);
 })();</script></body></html>

@@ -13,17 +13,25 @@ Alle nennenswerten Änderungen an diesem Repository stehen hier. Die Form folgt 
 
 - *Herunterladen* auf der Startseite liefert die Datei direkt von der Seite, nicht mehr aus dem Release.
 
-## [5.2.3]
+## [5.3.0]
 
-Noch ohne Release-Tag. Neue Datei `NIGIN_Wasserwelt_v5_2_3.html`; 4.27.1 und 5.2.1 bleiben unverändert liegen. Am Spiel selbst ändert sich nichts, Spielstände laden weiterhin.
+Noch ohne Release-Tag. Neue Datei `NIGIN_Wasserwelt_v5_3_0.html`; 4.27.1 und 5.2.1 bleiben unverändert liegen. Alle bisherigen Spielstände laden weiterhin.
 
 ### Hinzugefügt
 
+- Tasten umbelegen: Unter *Einstellungen → Steuerung* bekommt jede Aktion bis zu zwei frei wählbare Tasten. Ist eine Taste schon vergeben, tauschen beide. Beschriftungen und Hinweise folgen der Belegung und der eigenen Tastatur.
+- Alles geht ohne Maus: Kamera drehen (**← →**, **J L**), höher und tiefer (**Bild ↑ ↓**, **I K**), Zoom (**W S**, **↑ ↓**), Wasserring (**E**), Kamera weiterschalten (**C**), Umsehen beim Tauchen mit denselben Tasten.
+- Gamepad auch an der Oberfläche und in den Einstellungen: Kamera, Zoom, Wasserring, Stimmung, Play, Ein- und Auftauchen, Regler und Reiter.
+- Buchstaben, Ziffern und Zeichen als Kürzel abschaltbar, für Diktat und bei Zittern (WCAG 2.1.4).
+- Hydro-Lab: vier Aufgaben zum Vorhersagen, Beobachten und Vergleichen (Dammbruch, Engstelle, treibender Rettungsring, gefährliche Furt). Sie rechnen auf einem eigenen Gitter und lassen die Spielwelt unberührt.
+- Der Spielstand nimmt eine geänderte Steuerung und die Schriftgröße mit. Solche Dateien tragen die Formatnummer 2 und laden erst ab 5.3.0; ohne Änderung bleibt das bisherige Format.
 - Oberfläche: Das Spiel misst nach, ob alle Bedienfelder wirklich passen, auch mit anderer Schrift, weiten Schriftabständen, großen Tasten oder Aussparungen am Bildschirmrand. Ist zu wenig Platz, blendet es zuerst das Entbehrlichste aus. Knöpfe zum Spielen und für die Einstellungen bleiben immer da.
 - *Größe von Joystick und Tasten* zeigt an, wenn im aktuellen Fenster nur eine kleinere Größe passt.
 
 ### Behoben
 
+- In der Pause ruckelten Kameradrehen und Zoom mit vier Bildern je Sekunde. Jetzt zeichnet das Spiel dabei in voller Rate und spart nur, solange nichts passiert.
+- *Info* und *Hydro-Lab* liefen auf schmalen Handys mit größerer Schrift seitlich aus dem Fenster.
 - Handy im Hochformat (406 bis 431 px breit, das trifft viele große Geräte): Der Knopf *Einstellungen* ragte bis zu 20 px aus dem Bild, der Knopf *Hydro-Lab* lag auf dem Schriftzug.
 - Tauchgang: In niedrigen Fenstern lag der Kompass auf dem Fadenkreuz, vor allem mit breiten Schriften.
 - Offene Einstellungen: In Fenstern um 821 und 1000 px Breite ragte die Kopfzeile aus dem Bild. In niedrigen Fenstern wurden Meldungen auf einen schmalen Streifen gedrückt.
@@ -95,7 +103,7 @@ Zwischenstand ohne Release, die Datei liegt nur im Verlauf (Commit e391ff6). Ebe
 - Erste Fassung in diesem Repository.
 
 [Unreleased]: https://github.com/marcohost33-maker/nigin-wasserwelt/compare/v4.27.1...HEAD
-[5.2.3]: https://github.com/marcohost33-maker/nigin-wasserwelt/compare/3f25c17...HEAD
+[5.3.0]: https://github.com/marcohost33-maker/nigin-wasserwelt/compare/3f25c17...HEAD
 [5.2.1]: https://github.com/marcohost33-maker/nigin-wasserwelt/compare/v4.27.1...3f25c17
 [5.0.1]: https://github.com/marcohost33-maker/nigin-wasserwelt/commit/e391ff6
 [4.27.1]: https://github.com/marcohost33-maker/nigin-wasserwelt/releases/tag/v4.27.1
