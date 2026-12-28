@@ -15,7 +15,7 @@ Alle nennenswerten Änderungen an diesem Repository stehen hier. Die Form folgt 
 
 ## [5.5.0]
 
-Entwurf, noch nicht veröffentlicht. Neue Datei `NIGIN_Wasserwelt_v5_5_0.html`; 4.27.1, 5.2.1, 5.3.0 und 5.4.0 bleiben unverändert liegen. Alle bisherigen Spielstände laden weiterhin. Anlass waren Rückmeldungen und Bildschirmfotos vom Handy zu 5.4.0.
+Ohne Release-Tag, seit dem 28. Dezember 2026 auf der Webseite. Neue Datei `NIGIN_Wasserwelt_v5_5_0.html`; 4.27.1, 5.2.1, 5.3.0 und 5.4.0 bleiben unverändert liegen. Alle bisherigen Spielstände laden weiterhin. Anlass waren Rückmeldungen und Bildschirmfotos vom Handy zu 5.4.0.
 
 ### Hinzugefügt
 
