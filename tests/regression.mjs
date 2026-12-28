@@ -490,10 +490,14 @@ async function boot() {
 
 async function fields() {
   const { browser, page, errors } = await open({ width: 900, height: 600 }, false, { flat: true }), bad = [];
-  const unmarked = await page.evaluate(() => [...document.querySelectorAll("#app input, #app select, #app textarea")].filter(e => e.autocomplete !== "off").map(e => e.id));
+  // Das Attribut, nicht die Eigenschaft: Firefox meldet element.autocomplete bei Kontrollkaestchen immer leer.
+  const unmarked = await page.evaluate(() => [...document.querySelectorAll("#app input, #app select, #app textarea")].filter(e => e.getAttribute("autocomplete") !== "off").map(e => e.id));
   if (unmarked.length) bad.push(`${unmarked.length} Felder merkt sich der Browser, z. B. ${unmarked.slice(0, 3).join(", ")}`);
-  const read = () => page.evaluate(() => { const x = JSON.parse(window.NiginWaterStudio.exportSave()).state; return ["wave", "wind", "rain", "clarity"].filter(k => Math.abs(document.getElementById(k).value / 100 - x[k]) > .011); });
-  const spoil = () => page.evaluate(() => { for (const [k, v] of [["wave", 88], ["wind", 77], ["rain", 66], ["clarity", 11]]) { const e = document.getElementById(k); e.value = v; e.dispatchEvent(new Event("input", { bubbles: true })); } });
+  const read = () => page.evaluate(() => { const x = JSON.parse(window.NiginWaterStudio.exportSave()).state; return ["wave", "wind", "rain", "clarity"].filter(k => Math.abs(document.getElementById(k).value / 100 - x[k]) > .011)
+    // Frisch geladen ist das Bergpanorama an. Kommt die Seite unveraendert aus dem Speicher (window.__left), gilt weiter der letzte Stand.
+    .concat(!window.__left && !document.getElementById("landscape").checked ? ["landscape"] : []); });
+  const spoil = () => page.evaluate(() => { for (const [k, v] of [["wave", 88], ["wind", 77], ["rain", 66], ["clarity", 11]]) { const e = document.getElementById(k); e.value = v; e.dispatchEvent(new Event("input", { bubbles: true })); }
+    document.getElementById("landscape").click(); window.__left = true; });
   const ready = () => page.waitForFunction(() => !!window.NiginWaterStudio, null, { polling: 50 });
   await spoil(); await page.reload(); await ready(); await page.waitForTimeout(300); const a = await read(); if (a.length) bad.push("nach Neuladen falsch: " + a.join(", "));
   await spoil(); await page.goto("about:blank"); await page.goBack(); await ready(); await page.waitForTimeout(300); const b = await read(); if (b.length) bad.push("nach Zurueck falsch: " + b.join(", "));
