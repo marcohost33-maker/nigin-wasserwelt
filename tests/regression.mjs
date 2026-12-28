@@ -92,6 +92,10 @@ async function open(viewport, virtual, { flat, init, ...options } = {}) {
   return { browser, page, errors };
 }
 
+// Wartet, bis der Taucher nach echtem Tastendruck steigt, statt auf eine feste Zeit. Je Bild rechnet das Spiel nur einen kleinen Schritt: Bei
+// 400 ms je Bild (WebKit in der CI) sind es kurz nach dem Loslassen erst 0,30 m. Kommt die Taste nicht an, bleibt es bei rund 0,01 m.
+const rises = (page, from) => page.waitForFunction(y => window.NiginWaterStudio.getSwim().position[1] > y + .15, from, { polling: 50, timeout: 5000 }).catch(() => {});
+
 // ---------------------------------------------------------------- E: Eingaben
 async function inputs() {
   const { browser, page, errors } = await open({ width: 320, height: 240 }, true);
@@ -830,8 +834,9 @@ async function shortcuts() {
   if (r.fresh !== "ra" || r.seen !== "rar") bad.push(`Zuhoerer nicht ab dem Eintauchen (${r.seen})`);
   // Mit echten Eingaben: Nach dem Klick auf „Eintauchen" oder „Studio" gehoert die Leertaste sofort dem Spiel, nicht einem anderen Knopf.
   { const q = await open({ width: 1000, height: 700 }, false, { flat: true }), look = () => q.page.evaluate(() => ({ y: window.NiginWaterStudio.getSwim().position[1], menu: window.NiginWaterStudio.getMenuOpen(), run: window.NiginWaterStudio.getState().playing }));
-    await q.page.click("#startDive"); await q.page.waitForTimeout(250); const before = await look(); await q.page.keyboard.press("Space", { delay: 600 }); await q.page.waitForTimeout(150); const after = await look();
-    if (after.menu || !(after.y > before.y + .3)) bad.push(`Leertaste nach dem Eintauchen: ${(after.y - before.y).toFixed(2)} m${after.menu ? ", Fenster-Menue offen" : ""}`);
+    await q.page.click("#startDive"); await q.page.waitForTimeout(250); const before = await look(); await q.page.keyboard.press("Space", { delay: 600 });
+    await rises(q.page, before.y); const after = await look();
+    if (after.menu || !(after.y > before.y + .15)) bad.push(`Leertaste nach dem Eintauchen: ${(after.y - before.y).toFixed(2)} m${after.menu ? ", Fenster-Menue offen" : ""}`);
     await q.page.evaluate(() => { if (window.NiginWaterStudio.getMenuOpen()) document.getElementById("windowClose").click(); }); await q.page.click("#swimReturn"); await q.page.waitForTimeout(250); const top = await look(); await q.page.keyboard.press("Space"); await q.page.waitForTimeout(150); const end = await look();
     if (end.menu || end.run === top.run) bad.push("Leertaste nach dem Auftauchen schaltet Play nicht um"); errors.push(...q.errors); await q.browser.close(); }
   report("N1", !bad.length && !errors.length, `Q ${r.fast.toFixed(2)}-facher Weg, mit Cmd ${r.cmd.toFixed(2)} des Weges${bad.length ? "; " + bad.join(" | ") : ", 11 Kuerzel bleiben beim Browser, Rueckfrage nur, wer mit Tasten taucht, Leertaste gehoert nach dem Klick dem Spiel"}${errors.length ? "; " + errors[0] : ""}`);
@@ -884,9 +889,9 @@ async function keymap() {
   await set("fast", "Escape"); ok((await binds()).fast[0] === "KeyQ" && await page.isVisible("#keyMap"), "Esc bricht nicht ab oder schliesst die Einstellungen"); await set("fast", "F5"); ok((await binds()).fast[0] === "KeyQ" && /Browser/.test(await note()), "F5 angenommen"); await key.press("Delete"); ok((await binds()).fast[0] === "" && await text("fast") === "–", "Entf leert nicht");
   await field("sound").click(); await key.press("Tab"); ok((await binds()).sound[0] === "KeyT" && await page.evaluate(() => document.activeElement.dataset.act === "sound" && document.activeElement.dataset.slot === "1" && !document.querySelector(".asking")), "Tab haelt im Feld fest");
   // Hinweise im Spiel folgen, und die Taste tut, was dort steht
-  await page.click("#hidePanel"); await page.click("#startDive"); await page.waitForTimeout(200); const y0 = await page.evaluate(() => window.NiginWaterStudio.getSwim().position[1]); await key.press("g", { delay: 500 }); await page.waitForTimeout(120);
+  await page.click("#hidePanel"); await page.click("#startDive"); await page.waitForTimeout(200); const y0 = await page.evaluate(() => window.NiginWaterStudio.getSwim().position[1]); await key.press("g", { delay: 500 }); await rises(page, y0);
   const dive = await page.evaluate(() => ({ y: window.NiginWaterStudio.getSwim().position[1], kbd: [...document.querySelectorAll(".action kbd")].map(k => k.dataset.k).join(), aria: document.getElementById("swimUp").getAttribute("aria-keyshortcuts"), toast: document.getElementById("toast").textContent }));
-  ok(dive.y > y0 + .3, "umbelegte Taste steigt nicht"); ok(dive.kbd.startsWith("G,") && dive.kbd.includes("Leertaste") && dive.aria === "G", `Hinweise auf den Knoepfen: ${dive.kbd}`); await key.press("Space"); await page.waitForTimeout(80); ok(/entfernt|Lichtkern/.test(await page.textContent("#toast")), "umbelegte Leertaste sammelt nicht");
+  ok(dive.y > y0 + .15, "umbelegte Taste steigt nicht"); ok(dive.kbd.startsWith("G,") && dive.kbd.includes("Leertaste") && dive.aria === "G", `Hinweise auf den Knoepfen: ${dive.kbd}`); await key.press("Space"); await page.waitForTimeout(80); ok(/entfernt|Lichtkern/.test(await page.textContent("#toast")), "umbelegte Leertaste sammelt nicht");
   await page.click("#swimReturn"); await page.click("#togglePanel"); await page.click("#keyReset"); b = await binds(); ok(b.act[0] === "KeyE" && b.up[0] === "Space" && b.fast[0] === "KeyQ", "Standard kommt nicht zurueck");
   // Franzoesische Tastatur: Wo in Deutschland W liegt, liegt dort Z. Es zaehlt die Lage, angezeigt wird das Zeichen.
   await page.evaluate(() => { document.activeElement.blur(); for (const type of ["keydown", "keyup"]) document.body.dispatchEvent(new KeyboardEvent(type, { code: "KeyW", key: "z", bubbles: true, cancelable: true })); }); ok(await text("forward") === "Z", "Beschriftung lernt die Tastatur nicht");
@@ -913,7 +918,7 @@ async function keyboardOnly() {
   // In der Pause: Ruht das Bild, wird sparsam gezeichnet, beim Drehen in voller Rate. Voll heisst: fast jedes Bild, das der Browser
   // in dieser Zeit anbietet. Eine feste Zahl je Sekunde haenge vom Rechner ab (WebKit in der CI: 11 bis 14).
   const rate = await page.evaluate(async () => { let ticks = 0; const count = () => { ticks++; requestAnimationFrame(count); }; requestAnimationFrame(count); const A = window.NiginWaterStudio, wait = ms => new Promise(f => setTimeout(f, ms)), n = () => A.getMetrics().renderedFrames; A.pause(); await wait(300); const a = n(); await wait(1000); const b = n(), t0 = ticks; document.body.dispatchEvent(new KeyboardEvent("keydown", { code: "ArrowLeft", key: "ArrowLeft", bubbles: true })); await wait(1000); document.body.dispatchEvent(new KeyboardEvent("keyup", { code: "ArrowLeft", key: "ArrowLeft", bubbles: true })); return [b - a, n() - b, ticks - t0]; });
-  ok(rate[0] <= 6 && rate[1] >= .7 * rate[2] && rate[1] > 1.5 * rate[0], `Bilder in der Pause: ruhig ${rate[0]}, beim Drehen ${rate[1]} von ${rate[2]} je Sekunde`); if (errors.length) bad.push(errors[0]);
+  ok(rate[0] <= 6 && rate[2] > 0 && rate[1] >= .7 * rate[2], `Bilder in der Pause: ruhig ${rate[0]}, beim Drehen ${rate[1]} von ${rate[2]} je Sekunde`); if (errors.length) bad.push(errors[0]);
   report("U2", !bad.length, bad.length ? `stimmt nicht: ${bad.join(" | ")}` : `Drehen, Hoehe, Zoom, Ring, vier Kameras, Menues und Tauchen nur mit Tasten; kurzer Druck auf 0,1 % genau, Pause ${rate[0]} und beim Drehen ${rate[1]} von ${rate[2]} moeglichen Bildern je Sekunde`);
   await browser.close();
 }

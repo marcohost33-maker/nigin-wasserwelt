@@ -23,10 +23,14 @@ class Old extends Error {}
 const wait = ms => new Promise(done => setTimeout(done, ms));
 const must = (ok, text) => { if (!ok) throw Error(text); };
 
+// Firefox fragt von sich aus nach /favicon.ico. Die Seiten verlangen keins und verbieten jedes Bild, also meldet die Konsole eine Sperre.
+// Das ist die Sicherheitsregel bei der Arbeit und kein Fehler der Seite. Ausgenommen ist genau dieser Abruf vom eigenen Server.
+const askedByBrowser = (text, address) => { const at = text.match(/Content-Security-Policy: .*\(img-src\) at (https?:\/\/\S+)/)?.[1]; return at === new URL("/favicon.ico", address).href; };
+
 async function visit(address) {
   const browser = await playwright[engine].launch(engine === "chromium" ? { args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] } : {});
   const page = await (await browser.newContext({ viewport: { width: 640, height: 480 }, acceptDownloads: true })).newPage(), trouble = [], asked = [];
-  page.setDefaultTimeout(trial ? 12000 : 60000); page.on("pageerror", e => trouble.push(String(e))); page.on("console", m => m.type() === "error" && trouble.push("Konsole: " + m.text().slice(0, 200)));
+  page.setDefaultTimeout(trial ? 12000 : 60000); page.on("pageerror", e => trouble.push(String(e))); page.on("console", m => m.type() === "error" && !askedByBrowser(m.text(), address) && trouble.push("Konsole: " + m.text().slice(0, 400)));
   page.on("request", r => asked.push(r.url()));
   try {
     const go = async (what, step) => { let answer; try { answer = await step(); } catch (e) { throw new Unreachable(`${what}: ${String(e.message).split("\n")[0]}`); }
@@ -56,7 +60,7 @@ async function visit(address) {
       const d = x.getImageData(0, 0, 320, 120).data, v = []; for (let k = 0; k < d.length; k += 4) v.push(d[k] * .3 + d[k + 1] * .59 + d[k + 2] * .11); const m = v.reduce((s, q) => s + q) / v.length; return Math.sqrt(v.reduce((s, q) => s + (q - m) ** 2, 0) / v.length); }, shot.toString("base64"));
     must(spread > 1, `Bild ist einfarbig (Streuung ${spread.toFixed(2)})`);
     const foreign = asked.filter(u => /^https?:/.test(u) && new URL(u).origin !== new URL(address).origin); must(!foreign.length, `fremde Adresse abgerufen: ${foreign[0]}`);
-    must(!trouble.length, trouble[0]);
+    must(!trouble.length, trouble.slice(0, 5).join(" | "));
     const status = await page.locator("#gpuStatus").textContent();
     return `${engine} ${browser.version()}: ${game} startet, spielt und taucht (${status}, Streuung ${spread.toFixed(1)}), Download stimmt mit der Pruefsumme ueberein, ${asked.length} Abrufe, alle vom eigenen Server`;
   } catch (e) { if (picture) await page.screenshot({ path: picture, timeout: 60000 }).catch(() => {}); throw e; } finally { await browser.close(); }
@@ -79,6 +83,10 @@ if (trial) {
     ["Startseite verweist auf eine andere Fassung", (name, body) => name === "index.html" ? Buffer.from(body.toString().replaceAll(game, "NIGIN_Wasserwelt_v4_27_1.html")) : body, "ALTER STAND"],
     ["Server antwortet mit 503", () => 503, "NICHT ERREICHBAR"], ["Sicherheitsregel passt nicht zum Programm", null, "startet nicht"]];
   let missed = 0;
+  // Die Ausnahme fuer das Seitensymbol muss eng bleiben: anderer Pfad, fremder Server und andere Sperren zaehlen weiter als Fehler
+  const note = (kind, at) => `[JavaScript Error: "Content-Security-Policy: The page\u2019s settings blocked the loading of a resource (${kind}) at ${at} because it violates the following directive: \u201cdefault-src 'none'\u201d"]`, here = "http://127.0.0.1:4711" + base;
+  const narrow = [["img-src", "http://127.0.0.1:4711/favicon.ico", true], ["img-src", "http://127.0.0.1:4711/bild.png", false], ["img-src", "https://example.com/favicon.ico", false], ["script-src", "http://127.0.0.1:4711/favicon.ico", false]].every(([kind, at, want]) => askedByBrowser(note(kind, at), here) === want);
+  missed += !narrow; console.log(`${narrow ? "PASS" : "FAIL"} nur der eigene Abruf des Seitensymbols ist ausgenommen`);
   for (const [name, change, reason] of faults) {
     // Beim letzten Fehler stimmt der Download, nur die im Browser geoeffnete Fassung ist kaputt: Der erste Abruf bekommt die richtige Datei
     let n = 0; const site = await serve(change ?? ((file, body) => file === game && n++ ? swap(/script-src 'sha256-[^']+'/, "script-src 'none'")(file, body) : body)); let text = "kein Fehler gemeldet";

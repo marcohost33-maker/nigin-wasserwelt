@@ -54,7 +54,7 @@ jobs:
         run: ${{ matrix.engine == 'firefox' && matrix.fassung.name == 'browser' && 'xvfb-run -a' || '' }} node regression.mjs ${{ matrix.fassung.aufruf }} --browser ${{ matrix.engine }} ${{ matrix.engine == 'firefox' && matrix.fassung.name == 'browser' && '--headed' || '' }}
       # Was nach dem Ausliefern auf der echten Adresse läuft (live.yml), muss schon hier an einem gleich aufgebauten Server laufen
       - name: Startprobe wie auf der Webseite
-        if: matrix.fassung.name == 'browser'
+        if: ${{ !cancelled() && matrix.fassung.name == 'browser' }}   # auch nach einer roten Regression, sonst verdeckt sie Fehler hier
         working-directory: tests
         run: node start.mjs lokal --browser ${{ matrix.engine }}
   gegenprobe:
