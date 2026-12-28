@@ -480,11 +480,16 @@ async function boot() {
   page.on("pageerror", e => errors.push(String(e)));
   // Reihenfolge statt Stoppuhr: Was stand schon, als das Spiel zum ersten Mal WebGL2 verlangt?
   await page.addInitScript(`(() => { const get = HTMLCanvasElement.prototype.getContext;
-    HTMLCanvasElement.prototype.getContext = function (kind, ...rest) { if (kind === "webgl2") window.__first ??= { api: !!window.NiginWaterStudio, state: document.readyState }; return get.call(this, kind, ...rest); }; })();`);
+    HTMLCanvasElement.prototype.getContext = function (kind, ...rest) { if (kind === "webgl2") window.__first ??= { api: !!window.NiginWaterStudio, state: document.readyState }; return get.call(this, kind, ...rest); };
+    // Jeder Vorbereitungsschritt endet mit fenceSync. Dann darf nichts mehr eingestellt sein, was den naechsten Befehl stoert.
+    const P = window.WebGL2RenderingContext?.prototype, fence = P?.fenceSync; window.__steps = [];
+    if (fence) P.fenceSync = function (...a) { window.__steps.push([this.getParameter(this.FRAMEBUFFER_BINDING) && "Bildpuffer", this.getParameter(this.VERTEX_ARRAY_BINDING) && "Geometrie", this.isEnabled(this.DEPTH_TEST) && "Tiefentest", this.isEnabled(this.BLEND) && "Mischung"].filter(Boolean).join("+")); return fence.apply(this, a); }; })();`);
   await page.goto(pathToFileURL(resolve(file)).href);
   await page.waitForFunction(() => !!window.NiginWaterStudio && !!window.__first, null, { polling: 50 });
-  const first = await page.evaluate(() => window.__first);
-  report("B1", first.api && !errors.length, `beim ersten Griff zur Grafik war die Oberflaeche ${first.api ? "fertig" : "noch nicht fertig"} (${first.state})${errors.length ? "; " + errors[0] : ""}`);
+  const first = await page.evaluate(() => window.__first), gpu = first.api && await page.evaluate(() => !!document.createElement("canvas").getContext("webgl2"));
+  if (gpu) await page.waitForFunction(() => window.__steps.length >= 7, null, { polling: 50, timeout: 60000 }).catch(() => {});
+  const steps = await page.evaluate(() => window.__steps), left = steps.flatMap((x, i) => x ? [`${i + 1}: ${x}`] : []), gl = gpu ? await page.evaluate(() => window.NiginWaterStudio.getError()) : 0;
+  report("B1", first.api && !errors.length && !left.length && !gl && (!gpu || steps.length === 7), `beim ersten Griff zur Grafik war die Oberflaeche ${first.api ? "fertig" : "noch nicht fertig"} (${first.state}); ${gpu ? steps.length + " Vorbereitungsschritte" : "ohne WebGL2 keine Vorbereitung"}${left.length ? ", danach noch eingestellt: " + left.join(", ") : ""}${gl ? "; WebGL-Fehler " + gl : ""}${errors.length ? "; " + errors[0] : ""}`);
   await browser.close();
 }
 
@@ -603,6 +608,7 @@ async function device() {
       if (!r.q.runs.every(x => x.median > 0 && x.median <= x.p95 && x.p95 <= x.max)) bad.push(`${name}: Messwerte unstimmig`);
       if (r.q.runs.some(x => x.colours < 12)) bad.push(`${name}: leeres Bild gemeldet`);
       if (!flat && r.q.renderer === "webgl2" && !(r.q.contextMs > 0)) bad.push(`Grafik kam nicht zurueck (${r.q.contextNote})`);
+      const c = r.q.caps; if (!flat && r.q.renderer === "webgl2" && (!c.linked || !c.framebuffer || c.glError)) bad.push(`Grafikfehler gemeldet: ${JSON.stringify(c)}`);
       if (r.shown !== t) bad.push(`${name}: Textfeld zeigt etwas anderes`);
       log.push(`${name} ${r.q.runs.map(x => x.median.toFixed(0)).join("/")} ms${r.q.contextMs ? `, Grafik nach ${(r.q.contextMs / 1000).toFixed(1)} s zurueck` : ""}`);
     }
