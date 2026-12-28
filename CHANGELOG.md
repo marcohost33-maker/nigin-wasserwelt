@@ -13,9 +13,31 @@ Alle nennenswerten Änderungen an diesem Repository stehen hier. Die Form folgt 
 
 - *Herunterladen* auf der Startseite liefert die Datei direkt von der Seite, nicht mehr aus dem Release.
 
+## [5.4.0]
+
+Noch ohne Release-Tag. Neue Datei `NIGIN_Wasserwelt_v5_4_0.html`; 4.27.1, 5.2.1 und 5.3.0 bleiben unverändert liegen. Alle bisherigen Spielstände laden weiterhin.
+
+### Hinzugefügt
+
+- Gamepad-Knöpfe umbelegen: Unter *Einstellungen → Steuerung* bekommt jede Aktion einen frei wählbaren Knopf, auch vom Gamepad aus. Ist er schon vergeben, tauschen die Aktionen, und die Meldung nennt ihren neuen Platz. In Menüs bleiben die Knöpfe fest, damit man mit jeder Belegung wieder herausfindet; Einstellungen oder Fenster-Menü behalten immer einen Knopf.
+- Sticks tauschen: rechts schwimmen, links umsehen.
+- Knöpfe tragen die Aufschrift des angeschlossenen Gamepads (Xbox, PlayStation oder Nintendo).
+- Blick nach oben und unten lässt sich beim Tauchen auf Gamepad-Knöpfe legen, für alle, die den rechten Stick nicht nutzen.
+- Hydro-Lab: zwei neue Aufgaben. *Wie viel fließt über das Wehr?* zeigt, dass der Abfluss viel stärker wächst als der Wasserstand. *Wie weit reicht der Stau?* zeigt, wie weit ein geschlossenes Wehr das Wasser bachaufwärts hebt. Beide rechnen in einem Längsschnitt mit eigenem Rechenkern, geprüft gegen vier bekannte Lösungen.
+
+### Geändert
+
+- Ein geändertes Gamepad steht mit im Spielstand. Solche Dateien tragen die Formatnummer 3 und laden erst ab 5.4.0; ohne Änderung am Gamepad bleibt das bisherige Format.
+
+### Behoben
+
+- Beim Umbelegen blieb die Meldung (etwa welche Aktion mitgetauscht wurde) oben über der Liste und war weiter unten nicht zu sehen. Sie läuft jetzt am unteren Rand mit.
+- Gamepad: Wer die Einstellungen im Tauchgang mit B schloss, sank weiter, solange B gedrückt blieb.
+- Langsame Geräte zeigten beim Start auf dem Knopf *Einstellungen* mehrere Sekunden lang helle Schrift auf hellem Grund.
+
 ## [5.3.0]
 
-Noch ohne Release-Tag. Neue Datei `NIGIN_Wasserwelt_v5_3_0.html`; 4.27.1 und 5.2.1 bleiben unverändert liegen. Alle bisherigen Spielstände laden weiterhin.
+Ohne Release-Tag, seit dem 28. Dezember 2026 auf der Webseite. Neue Datei `NIGIN_Wasserwelt_v5_3_0.html`; 4.27.1 und 5.2.1 bleiben unverändert liegen. Alle bisherigen Spielstände laden weiterhin.
 
 ### Hinzugefügt
 
@@ -103,7 +125,8 @@ Zwischenstand ohne Release, die Datei liegt nur im Verlauf (Commit e391ff6). Ebe
 - Erste Fassung in diesem Repository.
 
 [Unreleased]: https://github.com/marcohost33-maker/nigin-wasserwelt/compare/v4.27.1...HEAD
-[5.3.0]: https://github.com/marcohost33-maker/nigin-wasserwelt/compare/3f25c17...HEAD
+[5.4.0]: https://github.com/marcohost33-maker/nigin-wasserwelt/compare/a039805...HEAD
+[5.3.0]: https://github.com/marcohost33-maker/nigin-wasserwelt/compare/3f25c17...a039805
 [5.2.1]: https://github.com/marcohost33-maker/nigin-wasserwelt/compare/v4.27.1...3f25c17
 [5.0.1]: https://github.com/marcohost33-maker/nigin-wasserwelt/commit/e391ff6
 [4.27.1]: https://github.com/marcohost33-maker/nigin-wasserwelt/releases/tag/v4.27.1
