@@ -54,13 +54,14 @@ async function visit(address) {
     await page.keyboard.down("w");
     await page.waitForFunction(() => { const [, m] = document.getElementById("targetDistance").textContent.match(/· (\d+) m/) || []; window.__from ??= +m; return +m <= window.__from - 2; }, null, { polling: 100, timeout: 30000 }).catch(() => { throw Error("Schwimmen mit W bringt das Ziel nicht naeher"); });
     await page.keyboard.up("w");
+    // Vor dem Bildschirmfoto auswerten: Playwright setzt dafuer in WebKit selbst eine leere Formatvorlage in die Seite, die deren Sicherheitsregel sperrt
+    await page.waitForTimeout(200); must(!trouble.length, trouble.slice(0, 5).join(" | "));
     // Das Bild ist nicht einfarbig: Streuung der Helligkeit in der Bildmitte, gemessen am Bildschirmfoto
     const shot = await page.screenshot({ timeout: 60000, ...(picture ? { path: picture } : {}) }), blank = await browser.newPage();
     const spread = await blank.evaluate(async data => { const i = new Image(); i.src = "data:image/png;base64," + data; await i.decode(); const c = document.createElement("canvas"); c.width = 320; c.height = 120; const x = c.getContext("2d"); x.drawImage(i, 160, 180, 320, 120, 0, 0, 320, 120);
       const d = x.getImageData(0, 0, 320, 120).data, v = []; for (let k = 0; k < d.length; k += 4) v.push(d[k] * .3 + d[k + 1] * .59 + d[k + 2] * .11); const m = v.reduce((s, q) => s + q) / v.length; return Math.sqrt(v.reduce((s, q) => s + (q - m) ** 2, 0) / v.length); }, shot.toString("base64"));
     must(spread > 1, `Bild ist einfarbig (Streuung ${spread.toFixed(2)})`);
     const foreign = asked.filter(u => /^https?:/.test(u) && new URL(u).origin !== new URL(address).origin); must(!foreign.length, `fremde Adresse abgerufen: ${foreign[0]}`);
-    must(!trouble.length, trouble.slice(0, 5).join(" | "));
     const status = await page.locator("#gpuStatus").textContent();
     return `${engine} ${browser.version()}: ${game} startet, spielt und taucht (${status}, Streuung ${spread.toFixed(1)}), Download stimmt mit der Pruefsumme ueberein, ${asked.length} Abrufe, alle vom eigenen Server`;
   } catch (e) { if (picture) await page.screenshot({ path: picture, timeout: 60000 }).catch(() => {}); throw e; } finally { await browser.close(); }
