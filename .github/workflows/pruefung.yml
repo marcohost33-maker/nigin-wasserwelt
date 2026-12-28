@@ -30,7 +30,7 @@ jobs:
         engine: [chromium, firefox, webkit]
         fassung:
           - name: browser
-            aufruf: ../NIGIN_Wasserwelt_v5_1_1.html
+            aufruf: ../NIGIN_Wasserwelt_v5_1_2.html
           # 4.27.1 muss an genau den behobenen Fehlern scheitern
           - name: negativkontrolle
             aufruf: ../NIGIN_Wasserwelt_v4_27_1.html --expect-fail E1,E2,E3,E6,E7,E8,A1,S1,O1,O2,O3,C1,G1,B1,D1,F1,K1,T1,V1

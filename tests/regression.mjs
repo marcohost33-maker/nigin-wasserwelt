@@ -61,12 +61,13 @@ const NODRAW = `for (const k of ["drawArrays", "drawElements", "drawArraysInstan
 const FLAT = `(() => { const get = HTMLCanvasElement.prototype.getContext;
   HTMLCanvasElement.prototype.getContext = function (kind, ...rest) { return /webgl/.test(kind) ? null : get.call(this, kind, ...rest); }; })();`;
 
-async function open(viewport, virtual, { flat, ...options } = {}) {
+async function open(viewport, virtual, { flat, init, ...options } = {}) {
   const browser = await launch(flat), page = await (await browser.newContext({ viewport, deviceScaleFactor: 1, ...options })).newPage(), errors = [];
   if (!version) console.log(version = `${engine} ${browser.version()}`);
   page.on("pageerror", e => errors.push(String(e)));
   if (virtual) await page.addInitScript(VIRTUAL + "\n" + NODRAW);
   if (flat) await page.addInitScript(FLAT);
+  if (init) await page.addInitScript(init);
   await page.goto(pathToFileURL(resolve(file)).href);
   await page.waitForFunction(() => !!window.NiginWaterStudio, null, { polling: 50 });
   await page.evaluate(() => { window.NiginWaterStudio.pause(); window.NiginWaterStudio.setQuality("eco"); });
@@ -605,18 +606,24 @@ async function device() {
     else {
       if (r.q.runs.length !== 4 || !["Brise", "Regen", "Sturm", "Tauchgang"].every(k => t.includes(k + ": "))) bad.push(`${name}: Szenen fehlen`);
       if (/NaN|undefined|null|Infinity/.test(t)) bad.push(`${name}: Luecke im Text`);
-      if (!r.q.runs.every(x => x.median > 0 && x.median <= x.p95 && x.p95 <= x.max)) bad.push(`${name}: Messwerte unstimmig`);
+      if (!r.q.runs.every(x => x.median > 0 && x.median <= x.p95 && x.p95 <= x.max && x.real > 0)) bad.push(`${name}: Messwerte unstimmig`);
       if (r.q.runs.some(x => x.colours < 12)) bad.push(`${name}: leeres Bild gemeldet`);
       if (!flat && r.q.renderer === "webgl2" && !(r.q.contextMs > 0)) bad.push(`Grafik kam nicht zurueck (${r.q.contextNote})`);
       const c = r.q.caps; if (!flat && r.q.renderer === "webgl2" && (!c.linked || !c.framebuffer || c.glError)) bad.push(`Grafikfehler gemeldet: ${JSON.stringify(c)}`);
       if (r.shown !== t) bad.push(`${name}: Textfeld zeigt etwas anderes`);
-      log.push(`${name} ${r.q.runs.map(x => x.median.toFixed(0)).join("/")} ms${r.q.contextMs ? `, Grafik nach ${(r.q.contextMs / 1000).toFixed(1)} s zurueck` : ""}`);
+      log.push(`${name} ${r.q.runs.map(x => x.median.toFixed(0)).join("/")} ms (Durchsatz ${r.q.runs.map(x => x.real.toFixed(0)).join("/")})${r.q.contextMs ? `, Grafik nach ${(r.q.contextMs / 1000).toFixed(1)} s zurueck` : ""}`);
     }
     if (!r.same) bad.push(`${name}: Zustand danach veraendert`);
     if (r.early !== null || !r.closed) bad.push(`${name}: Abbrechen wirkt nicht`);
     if (errors.length) bad.push(errors[0]);
     await browser.close();
   }
+  // Gegenprobe: Der Browser taktet ungebremst mit 16 ms, die Software-Grafik kommt nicht nach. Das darf nicht als fluessig gelten.
+  const { browser, page } = await open({ width: 640, height: 400 }, false, { init: `{ let at = 0; window.requestAnimationFrame = f => { const n = performance.now(); at = Math.max(at + 16, n); return setTimeout(() => f(performance.now()), at - n); }; }` });
+  const slow = await page.evaluate(async () => { const A = window.NiginWaterStudio; A.setQuality("high"); const q = await A.deviceTest({ settle: 100, measure: 500, context: false, scenes: 1 }); return q && { gl: q.renderer === "webgl2", ...q.runs[0], text: q.text }; });
+  if (!slow || slow.gl && (["flüssig", "gut spielbar"].includes(slow.rating) || !(slow.real > 35))) bad.push(`Rueckstand der Grafik nicht erkannt: ${slow && `${slow.rating}, ${slow.real?.toFixed(0)} ms je Bild`}`);
+  else log.push(slow.gl ? `Rueckstand erkannt: Takt ${slow.median.toFixed(0)} ms, wirklich ${slow.real.toFixed(0)} ms je Bild, ${slow.rating}` : "kein WebGL2, Rueckstand nicht geprueft");
+  await browser.close();
   report("T1", !bad.length, `${log.join("; ")}${bad.length ? "; " + bad.join(" | ") : ", Zustand danach unveraendert, Abbrechen wirkt"}`);
 }
 
