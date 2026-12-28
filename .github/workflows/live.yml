@@ -1,6 +1,7 @@
 name: Veröffentlichte Seite
 # Hochgeladen ist nicht ausgeliefert: vergleicht nach jeder Änderung am Hauptzweig und wöchentlich,
-# ob GitHub Pages genau die Dateien ausliefert, die hier geprüft wurden. Liest nur, ändert nichts.
+# ob GitHub Pages genau die Dateien ausliefert, die hier geprüft wurden, und ob das Spiel dort wirklich startet.
+# Liest nur, ändert nichts.
 on:
   push:
     branches: [main]
@@ -18,8 +19,40 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Prüfsummen vergleichen
         run: python3 tests/live.py "https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/" --warten 600
+  besuch:
+    name: Spiel startet auf der echten Adresse (${{ matrix.engine }})
+    needs: vergleich
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Playwright und ${{ matrix.engine }}
+        working-directory: tests
+        run: |
+          npm ci --ignore-scripts
+          npx playwright install --with-deps ${{ matrix.engine }}
+      # Der Zwischenspeicher von Pages darf die Startseite zehn Minuten alt ausliefern, daher wartet die Probe auf den neuen Stand
+      - name: Startseite, Spielen, Eintauchen, Herunterladen
+        working-directory: tests
+        env:
+          ENGINE: ${{ matrix.engine }}
+        run: node start.mjs "https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/" --browser "$ENGINE" --warten 780 --bild "$RUNNER_TEMP/start.png"
+      - name: Bild sichern, wenn etwas nicht stimmt
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: startprobe-${{ matrix.engine }}
+          path: ${{ runner.temp }}/start.png
+          if-no-files-found: ignore
+          retention-days: 14

@@ -1,13 +1,13 @@
 <h1 align="center">NIGIN · Wasserwelt</h1>
 
-<p align="center"><b><a href="https://marcohost33-maker.github.io/nigin-wasserwelt/NIGIN_Wasserwelt_v5_2_1.html">▶ Im Browser spielen</a></b> &nbsp;·&nbsp; <b><a href="https://marcohost33-maker.github.io/nigin-wasserwelt/">⬇ HTML herunterladen</a></b> &nbsp;·&nbsp; Version 5.2.1</p>
+<p align="center"><b><a href="https://marcohost33-maker.github.io/nigin-wasserwelt/NIGIN_Wasserwelt_v5_3_0.html">▶ Im Browser spielen</a></b> &nbsp;·&nbsp; <b><a href="https://marcohost33-maker.github.io/nigin-wasserwelt/">⬇ HTML herunterladen</a></b> &nbsp;·&nbsp; Version 5.3.0</p>
 <p align="center"><sub>Eine Datei · läuft offline · ohne Konto · die Welt sendet keine Daten</sub></p>
 
 <p align="center"><img src="docs/screenshot.jpg" width="720" alt="Bildschirmfoto aus der Wasserwelt beim Start: ein klarer, türkisblauer Bergsee mit feinen Wellen und Sonnenglitzer, dahinter bewaldete Ufer und verschneite Gipfel. Links der Titel „Wasser. Erleben.“ mit kurzer Einleitung, darunter die Stimmungen Spiegelstille, Brise, Aare, Abendlicht, Regen und Sturm sowie ein Play-Knopf, rechts unten der Knopf „Eintauchen und erkunden“."></p>
 
-Ein interaktives 3D-Wasserlabor. Du erkundest die **Wasseroberfläche**, tauchst in eine **Unterwasserwelt** ab, schwimmst frei und suchst verborgene Lichtkerne. Himmel, Wolken, Berge und Licht unter Wasser berechnet dein Gerät selbst, ohne ein einziges Foto. Sechs Stimmungen von Spiegelstille bis Sturm, Wellenhöhe, Wind und Regen lassen sich selbst einstellen. Ein Fingertipp setzt Wasserringe. Auf Wunsch kommen Wellen, Wind, Regen und Tauchgeräusche als Klang dazu, ebenfalls berechnet und ohne Aufnahmen.
+Ein interaktives 3D-Wasserlabor. Du erkundest die **Wasseroberfläche**, tauchst in eine **Unterwasserwelt** ab, schwimmst frei und suchst verborgene Lichtkerne. Himmel, Wolken, Berge und Licht unter Wasser berechnet dein Gerät selbst, ohne ein einziges Foto. Sechs Stimmungen von Spiegelstille bis Sturm, Wellenhöhe, Wind und Regen lassen sich selbst einstellen. Ein Fingertipp setzt Wasserringe. Im **Hydro-Lab** sagst du vorher, was das Wasser tut, und siehst dann nach. Auf Wunsch kommen Wellen, Wind, Regen und Tauchgeräusche als Klang dazu, ebenfalls berechnet und ohne Aufnahmen.
 
-*English summary:* An interactive 3D water lab: explore the water surface, dive into an underwater world, swim freely and look for hidden light cores. Sky, clouds, mountains and underwater light are computed on your device, without a single photo. Six moods from mirror-calm to storm, wave height, wind and rain are yours to set, with optional sound that is synthesised on the device. A single HTML file that runs offline, needs no account and sends no data; the texts are in German.
+*English summary:* An interactive 3D water lab: explore the water surface, dive into an underwater world, swim freely and look for hidden light cores. Sky, clouds, mountains and underwater light are computed on your device, without a single photo. Six moods from mirror-calm to storm, wave height, wind and rain are yours to set. In the Hydro-Lab you predict what the water will do, then watch and compare. It can be played with mouse, touch, keyboard alone or gamepad alone, with optional sound that is synthesised on the device. A single HTML file that runs offline, needs no account and sends no data; the texts are in German.
 
 ## So startest du
 
@@ -21,37 +21,55 @@ Stimmungen und Kräfte stellst du im **Wasserstudio** ein.
 
 **An der Oberfläche**
 
-| Aktion | Tastatur | Maus / Touch |
-|---|---|---|
-| Kamera drehen · Zoom | – | ziehen · Mausrad bzw. zwei Finger |
-| Wasserring setzen | – | tippen bzw. klicken |
-| Kamerablick wählen | **1 / 2 / 3 / 4** | – |
-| Wellen abspielen und anhalten | **Leertaste** | Knopf *Play* |
-| Einstellungen ein/aus | **H** | Knopf *Einstellungen* |
-| Fenster-Menü | **V**, schließen mit **Esc** | Knopf *Fenster* |
-| Fokusansicht verlassen | **Esc** | Knopf *Fokus* |
-| Abtauchen | **F** | Knopf *Eintauchen & erkunden* |
-| Ton ein/aus | **T** | Knopf *Ton* |
-| Vollbild | – | Knopf *Vollbild* (über 640 px Fensterbreite, nur wo der Browser es erlaubt) |
+| Aktion | Tastatur | Maus / Touch | Gamepad |
+|---|---|---|---|
+| Kamera drehen | **← / →** oder **J / L** | ziehen | beide Sticks |
+| Kamera höher · tiefer | **Bild ↑ / ↓** oder **I / K** | ziehen | beide Sticks |
+| Zoom | **W / S** oder **↑ / ↓** | Mausrad bzw. zwei Finger | RT · LT |
+| Wasserring setzen | **E** (Bildmitte) | tippen bzw. klicken | X |
+| Kamerablick wählen | **1 / 2 / 3 / 4**, weiter mit **C** | *Einstellungen → Steuerung* | Y |
+| Stimmung wechseln | mit **Tab** zu den Knöpfen | Knöpfe *Spiegelstille* bis *Sturm* | LB · RB |
+| Wellen abspielen und anhalten | **Leertaste** | Knopf *Play* | A |
+| Einstellungen ein/aus | **H** | Knopf *Einstellungen* | Menü-Taste (☰) |
+| Fenster-Menü | **V**, schließen mit **V** oder **Esc** | Knopf *Fenster* | rechten Stick drücken |
+| Fokusansicht verlassen | **Esc** | Knopf *Fokus* | – |
+| Abtauchen | **F** | Knopf *Eintauchen & erkunden* | Ansicht-Taste (⧉) |
+| Ton ein/aus | **T** | Knopf *Ton* | – |
+| Vollbild | mit **Tab** zum Knopf | Knopf *Vollbild* (über 640 px Fensterbreite, nur wo der Browser es erlaubt) | – |
 
 **Unter Wasser**
 
 | Aktion | Tastatur | Maus / Touch | Gamepad |
 |---|---|---|---|
 | Schwimmen | **W A S D**, **↑ / ↓** | Joystick | linker Stick |
-| Umsehen | – | ziehen; mit **M** folgt der Blick der Maus ohne Ziehen | rechter Stick |
+| Umsehen | **← / →**, **Bild ↑ / ↓** oder **J L I K** | ziehen; mit **M** folgt der Blick der Maus ohne Ziehen | rechter Stick, Steuerkreuz seitlich |
 | Steigen · Sinken | **Leertaste** · **Shift** | Knöpfe *Auf* · *Ab* | A (untere Taste) · B (rechte Taste) |
 | Schneller | **Q** gedrückt halten | – | LB (linke Schultertaste) |
 | Lichtkern sammeln | **E** | Knopf *Sammeln* | X (linke Taste) |
 | Kamera wechseln | **C** | Knopf *Kamera* | Y (obere Taste) |
-| Auftauchen | **R** | Knopf *Auftauchen* | – |
-| Zurück an die Oberfläche | **F** | Knopf *Studio* | – |
+| Auftauchen | **R** | Knopf *Auftauchen* | Steuerkreuz oben |
+| Zurück an die Oberfläche | **F** | Knopf *Studio* | Ansicht-Taste (⧉) |
 
 **Strg** (links) macht weiterhin schneller, ist unter Windows und Linux aber heikel: **Strg + W** schließt dort den Tab, und keine Webseite kann das verhindern. Wer im Tauchgang mit der Tastatur schwimmt, wird deshalb vor dem Schließen gefragt.
 
-Das Gamepad wirkt unter Wasser, wenn der Browser es mit der Standardbelegung meldet. Der Joystick auf dem Bildschirm erscheint bei Touch-Bedienung von selbst; mit Maus und Tastatur zeigen die Knöpfe stattdessen ihre Taste.
+**Eigene Tasten:** Unter *Einstellungen → Steuerung* lässt sich jede Aktion auf eine andere Taste legen, mit je zwei Plätzen. War die Taste schon vergeben, tauschen beide. Es zählt die Lage der Taste, angezeigt wird das Zeichen deiner Tastatur, und die Hinweise auf den Knöpfen ziehen mit.
 
-Unter *Einstellungen → Steuerung* lassen sich Blick-Empfindlichkeit und Achsen, die Ruhezone von Joystick und Gamepad, die Größe der Bildschirmtasten und die Seitenverteilung anpassen. Das gilt, bis die Seite geschlossen wird.
+Das Gamepad wirkt, wenn der Browser es mit der Standardbelegung meldet. In den Einstellungen wählt das Steuerkreuz aus und verstellt Regler, A bestätigt, B schließt, LB und RB wechseln den Reiter. Der Joystick auf dem Bildschirm erscheint bei Touch-Bedienung von selbst; mit Maus und Tastatur zeigen die Knöpfe stattdessen ihre Taste.
+
+Unter *Einstellungen → Steuerung* lassen sich Blick-Empfindlichkeit und Achsen, die Ruhezone von Joystick und Gamepad, die Größe der Bildschirmtasten und die Seitenverteilung anpassen. Das gilt, bis die Seite geschlossen wird. Mit *Info → Spielstand sichern* nimmst du es als Datei mit; ein Spielstand mit geänderter Steuerung lädt erst ab Version 5.3.0.
+
+## Aufgaben im Hydro-Lab
+
+*Einstellungen → Hydro-Lab*: erst vorhersagen, dann beobachten, dann vergleichen.
+
+| Aufgabe | Worum es geht | Womit das Ergebnis geprüft ist |
+|---|---|---|
+| **Wann kommt die Welle?** | Ein Damm verschwindet. Eine Welle ist viel schneller als das Wasser selbst. | exakte Lösung für den Dammbruch (Stoker 1957), Abweichung unter 2 % |
+| **Wo ist es am schnellsten?** | An einer Engstelle wird der Fluss schneller, hinter dem Fels ruhig. | Gegenrechnung auf feinerem Gitter |
+| **Triff die Boje** | Ein Rettungsring treibt mit der Strömung, nicht geradeaus. | Gegenrechnung auf feinerem Gitter |
+| **Wo wird es gefährlich?** | Tiefe mal Geschwindigkeit entscheidet, nicht die Tiefe allein. | Fließformel nach Manning, Grenzwerte aus [Versuchen mit Menschen in Strömung](https://arr.ga.gov.au/__data/assets/pdf_file/0006/40488/ARR_People_and_Vehicles_stability.pdf) (Cox u. a. 2010) |
+
+Das sind vereinfachte Modelle zum Verstehen, keine Entscheidungshilfe. In echtes Hochwasser gehört niemand.
 
 ## Bildqualität
 
@@ -69,13 +87,16 @@ Unter *Einstellungen → Steuerung* lassen sich Blick-Empfindlichkeit und Achsen
 
 - **Reduzierte Bewegung:** Meldet das System „Bewegung reduzieren“, schaltet die Oberfläche Übergänge ab, blendet die Wetterüberlagerung aus und hält einzelne bewegte Bildeffekte an.
 - **Sichtbarer Fokus:** Knöpfe zeigen beim Bedienen mit der Tastatur einen deutlichen Fokusrahmen; im Fenster-Menü bleibt der Tastaturfokus im Menü.
+- **Nur Tastatur oder nur Gamepad:** Alles im Spiel ist ohne Maus erreichbar; mit dem Gamepad fehlen nur die Fokusansicht sowie Vollbild, der erste Ton und das Laden von Dateien, die der Browser erst nach Klick oder Tastendruck erlaubt.
+- **Tasten umbelegen, Buchstaben abschalten:** Jede Aktion lässt sich verlegen. Wer diktiert oder leicht danebentippt, schaltet Buchstaben, Ziffern und Zeichen als Kürzel ganz ab (WCAG 2.1.4).
 - **Steuerung anpassen:** Empfindlichkeit getrennt für beide Achsen, Achsen umkehren, Joystick und Tasten vergrößern oder Seiten tauschen, *Auf* und *Ab* durch Antippen einrasten statt halten. Eine größere Ruhezone fängt Zittern ab.
+- **Eigene Schriften und Abstände:** Stellt der Browser andere Schriften oder weitere Abstände ein (bis zu den Werten aus WCAG 1.4.12), ordnet sich die Oberfläche neu, ohne dass sich etwas überdeckt.
 - **Größere Schrift:** *Einstellungen → Grafik → Größere Schrift* vergrößert Menüs um die Hälfte (in sehr schmalen Fenstern um ein Drittel) und Meldungen um ein Viertel.
 - **Ton nur auf Wunsch:** Er startet nie von selbst und hat eine eigene Lautstärke. Auf iPhone und iPad bleibt er stumm, solange der Stummschalter des Geräts an ist.
 - **Hoher Kontrast:** In den Kontrastdesigns von Windows zeigt die Auswahlfarbe des Systems, welche Einstellung und welcher Reiter aktiv sind.
 - **Zielgrößen:** Die meisten Knöpfe sind auf 44 px angelegt, Schließen-Kreuze und Knöpfe in sehr kleinen Fenstern auf mindestens 34 px; auf echten Geräten ist das noch nicht nachgemessen.
 - **Pause bei Tab-Wechsel:** Ist der Tab verborgen, zeichnet die Welt keine Bilder, und gedrückte Steuerknöpfe werden losgelassen.
-- **Noch nicht:** Tasten umbelegen, Gamepad an der Oberfläche.
+- **Noch nicht:** Gamepad-Knöpfe umbelegen; Prüfung mit echtem Gamepad und echtem Vorleseprogramm.
 
 ## Was es ist und was (noch) nicht
 
@@ -92,23 +113,24 @@ Unter *Einstellungen → Steuerung* lassen sich Blick-Empfindlichkeit und Achsen
 
 ## Prüfsumme
 
-SHA-256 der aktuellen Fassung. `SHA256SUMS.txt` führt auch die frühere Fassung 4.27.1. Sie bleibt unverändert im Repository, damit alte Links weiter funktionieren.
+SHA-256 der aktuellen Fassung. `SHA256SUMS.txt` führt auch die früheren Fassungen 4.27.1 und 5.2.1. Sie bleiben unverändert im Repository, damit alte Links weiter funktionieren.
 
 ```
-93abf4ac1b27a2cf5f4d3e93c8fb80f9be21cf8214511bd27f134e46567308e4  NIGIN_Wasserwelt_v5_2_1.html
+02e982f1d21520df3c9e038e1b6782340b1868e642edbe1bf1a032625b416d54  NIGIN_Wasserwelt_v5_3_0.html
 ```
 
 Was sich je Version geändert hat, steht in [CHANGELOG.md](CHANGELOG.md).
 
 ## Prüfungen
 
-Bei jeder Änderung prüft GitHub Actions Prüfsummen, Versionsangaben, Links und die Sicherheitsrichtlinie (CSP) der Seiten. Dazu kommen Browser-Tests in Chromium, Firefox und WebKit (der Technik hinter Safari). Sie laufen auch gegen die frühere Fassung 4.27.1 und müssen dort die behobenen Fehler finden. Zusätzlich baut `mutation.mjs` rund dreißig gezielte Fehler in die aktuelle Fassung ein, und die zuständige Prüfung muss jeden davon melden. Nach dem Veröffentlichen vergleicht ein weiterer Ablauf, ob die Webseite genau die geprüften Dateien ausliefert. Selbst ausführen:
+Bei jeder Änderung prüft GitHub Actions Prüfsummen, Versionsangaben, Links und die Sicherheitsrichtlinie (CSP) der Seiten. Dazu kommen Browser-Tests in Chromium, Firefox und WebKit (der Technik hinter Safari). Eine davon stellt das Fenster nacheinander auf jede Umbruchgrenze der Gestaltung, einen Pixel darunter und darüber, mit zehn Varianten von Schrift, Abständen, Tastengröße und Aussparungen, und sucht nach verdeckten oder abgeschnittenen Bedienelementen. Alle Tests laufen auch gegen die frühere Fassung 4.27.1 und müssen dort die behobenen Fehler finden. Zusätzlich baut `mutation.mjs` 61 gezielte Fehler in die aktuelle Fassung ein, und die zuständige Prüfung muss jeden davon melden. Nach dem Veröffentlichen vergleicht ein weiterer Ablauf, ob die Webseite genau die geprüften Dateien ausliefert, und spielt sie dort im Browser kurz an. Selbst ausführen:
 
 ```
 python3 tests/check.py
 cd tests && npm ci --ignore-scripts && npx playwright install chromium
-node regression.mjs ../NIGIN_Wasserwelt_v5_2_1.html
-node mutation.mjs ../NIGIN_Wasserwelt_v5_2_1.html
+node regression.mjs ../NIGIN_Wasserwelt_v5_3_0.html
+node mutation.mjs ../NIGIN_Wasserwelt_v5_3_0.html
+node start.mjs lokal
 ```
 
 ## Lizenz
