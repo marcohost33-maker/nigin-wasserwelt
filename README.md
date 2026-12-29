@@ -1,6 +1,6 @@
 <h1 align="center">NIGIN · Wasserwelt</h1>
 
-<p align="center"><b><a href="https://marcohost33-maker.github.io/nigin-wasserwelt/NIGIN_Wasserwelt_v5_5_0.html">▶ Im Browser spielen</a></b> &nbsp;·&nbsp; <b><a href="https://marcohost33-maker.github.io/nigin-wasserwelt/">⬇ HTML herunterladen</a></b> &nbsp;·&nbsp; Version 5.5.0</p>
+<p align="center"><b><a href="https://marcohost33-maker.github.io/nigin-wasserwelt/NIGIN_Wasserwelt_v5_12_2.html">▶ Im Browser spielen</a></b> &nbsp;·&nbsp; <b><a href="https://marcohost33-maker.github.io/nigin-wasserwelt/">⬇ HTML herunterladen</a></b> &nbsp;·&nbsp; Version 5.12.2</p>
 <p align="center"><sub>Eine Datei · läuft offline · ohne Konto · die Welt sendet keine Daten</sub></p>
 
 <p align="center"><img src="docs/screenshot.jpg" width="720" alt="Bildschirmfoto aus der Wasserwelt beim Start: ein klarer, türkisblauer Bergsee mit feinen Wellen und Sonnenglitzer, dahinter bewaldete Ufer und verschneite Gipfel. Links der Titel „Wasser. Erleben.“ mit kurzer Einleitung, darunter die Stimmungen Spiegelstille, Brise, Aare, Abendlicht, Regen und Sturm sowie ein Play-Knopf, rechts unten der Knopf „Eintauchen und erkunden“."></p>
@@ -72,6 +72,13 @@ Unter *Einstellungen → Steuerung* lassen sich Blick-Empfindlichkeit und Achsen
 | **Wo wird es gefährlich?** | Tiefe mal Geschwindigkeit entscheidet, nicht die Tiefe allein. | Fließformel nach Manning, Grenzwerte aus [Versuchen mit Menschen in Strömung](https://arr.ga.gov.au/__data/assets/pdf_file/0006/40488/ARR_People_and_Vehicles_stability.pdf) (Cox u. a. 2010) |
 | **Wie viel fließt über das Wehr?** | Steigt das Wasser vor einem Wehr, wächst der Abfluss viel stärker als die Höhe. | Wehrformel nach Poleni (Abfluss wächst mit der Höhe hoch 1,5), Abweichung unter 4 % |
 | **Wie weit reicht der Stau?** | Ein geschlossenes Wehr hebt das Wasser auch weit bachaufwärts. | Formel für die Staulinie, unabhängig nachgerechnet, Abweichung unter 2 % |
+| **Wann steht das Wasser 5 cm hoch?** | Eine Welle läuft über trockenen Boden. Die messbare Tiefe kommt später als die Front. | Lösung für das trockene Bett nach Ritter |
+| **Wie weit treibt die Boje?** | Die Boje treibt mit dem Wasser und bleibt hinter der Welle zurück. | Vergleichsrechnung über die Stoßgeschwindigkeit |
+| **Zwei Wellen** | Zwei Wellen überlagern sich. An welchem von drei Pegeln steigt das Wasser am höchsten? | Vergleichsrechnung auf feinerem Gitter |
+| **Zwei Pumpen** | Zu- und Abfluss gleichzeitig: Bleibt mehr oder weniger Wasser im Becken? | Bilanz der Wassermenge |
+| **Aare · Drei Wochen in Brugg** | Tagesmittel vom Dezember 2023 lesen und vergleichen. | veröffentlichte Werte des [BAFU](https://www.hydrodaten.admin.ch/documents/Jahrestabellen/2016Q_23.pdf#page=1), Station 2016 |
+
+In der **Flusswerkstatt** veränderst du Damm und Sohle selbst und misst, wie viel Wasser hinüberfließt.
 
 Das sind vereinfachte Modelle zum Verstehen, keine Entscheidungshilfe. In echtes Hochwasser gehört niemand.
 
@@ -117,23 +124,23 @@ Das sind vereinfachte Modelle zum Verstehen, keine Entscheidungshilfe. In echtes
 
 ## Prüfsumme
 
-SHA-256 der aktuellen Fassung. `SHA256SUMS.txt` führt auch die früheren Fassungen 4.27.1, 5.2.1, 5.3.0 und 5.4.0. Sie bleiben unverändert im Repository, damit alte Links weiter funktionieren.
+SHA-256 der aktuellen Fassung. `SHA256SUMS.txt` führt auch die früheren Fassungen 4.27.1, 5.2.1, 5.3.0, 5.4.0 und 5.5.0. Sie bleiben unverändert im Repository, damit alte Links weiter funktionieren.
 
 ```
-2078f8aa86d00ffe7412fec8779687cef536e6b4b68b186556cbd5f2ef942543  NIGIN_Wasserwelt_v5_5_0.html
+d270b25a7bd0a1b53a328c9a5f1ace91d2b402848d7613b486f9d45d99d18dfd  NIGIN_Wasserwelt_v5_12_2.html
 ```
 
 Was sich je Version geändert hat, steht in [CHANGELOG.md](CHANGELOG.md).
 
 ## Prüfungen
 
-Bei jeder Änderung prüft GitHub Actions Prüfsummen, Versionsangaben, Links und die Sicherheitsrichtlinie (CSP) der Seiten. Dazu kommen Browser-Tests in Chromium, Firefox und WebKit (der Technik hinter Safari). Eine davon stellt das Fenster nacheinander auf jede Umbruchgrenze der Gestaltung, einen Pixel darunter und darüber, mit zehn Varianten von Schrift, Abständen, Tastengröße und Aussparungen, und sucht nach verdeckten oder abgeschnittenen Bedienelementen. Alle Tests laufen auch gegen die frühere Fassung 4.27.1 und müssen dort die behobenen Fehler finden. Zusätzlich baut `mutation.mjs` 81 gezielte Fehler in die aktuelle Fassung ein, und die zuständige Prüfung muss jeden davon melden. Nach dem Veröffentlichen vergleicht ein weiterer Ablauf, ob die Webseite genau die geprüften Dateien ausliefert, und spielt sie dort im Browser kurz an. Selbst ausführen:
+Bei jeder Änderung prüft GitHub Actions Prüfsummen, Versionsangaben, Links und die Sicherheitsrichtlinie (CSP) der Seiten. Dazu kommen Browser-Tests in Chromium, Firefox und WebKit (der Technik hinter Safari). Eine davon stellt das Fenster nacheinander auf jede Umbruchgrenze der Gestaltung, einen Pixel darunter und darüber, mit zehn Varianten von Schrift, Abständen, Tastengröße und Aussparungen, und sucht nach verdeckten oder abgeschnittenen Bedienelementen. Alle Tests laufen auch gegen die frühere Fassung 4.27.1 und müssen dort die behobenen Fehler finden. Zusätzlich baut `mutation.mjs` 94 gezielte Fehler in die aktuelle Fassung ein, und die zuständige Prüfung muss jeden davon melden. Nach dem Veröffentlichen vergleicht ein weiterer Ablauf, ob die Webseite genau die geprüften Dateien ausliefert, und spielt sie dort im Browser kurz an. Selbst ausführen:
 
 ```
 python3 tests/check.py
 cd tests && npm ci --ignore-scripts && npx playwright install chromium
-node regression.mjs ../NIGIN_Wasserwelt_v5_5_0.html
-node mutation.mjs ../NIGIN_Wasserwelt_v5_5_0.html
+node regression.mjs ../NIGIN_Wasserwelt_v5_12_2.html
+node mutation.mjs ../NIGIN_Wasserwelt_v5_12_2.html
 node start.mjs lokal
 ```
 

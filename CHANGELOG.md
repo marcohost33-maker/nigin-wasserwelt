@@ -13,6 +13,30 @@ Alle nennenswerten Änderungen an diesem Repository stehen hier. Die Form folgt 
 
 - *Herunterladen* auf der Startseite liefert die Datei direkt von der Seite, nicht mehr aus dem Release.
 
+## [5.12.2]
+
+Entwurf, noch nicht veröffentlicht. Neue Datei `NIGIN_Wasserwelt_v5_12_2.html`; 4.27.1, 5.2.1, 5.3.0, 5.4.0 und 5.5.0 bleiben unverändert liegen. Sie fasst die Zwischenstände 5.6.0 bis 5.12.1 zusammen, die nie in diesem Repository lagen. Auf echten Handys ist sie noch nicht geprüft.
+
+### Hinzugefügt
+
+- Hydro-Lab, neue Aufgaben: *Wann steht das Wasser 5 cm hoch?* (5.6), *Wie weit treibt die Boje?* (5.8), *Zwei Wellen* (5.9), *Zwei Pumpen* (5.10) und *Aare · Drei Wochen in Brugg* mit Tagesmitteln des BAFU (5.11). Mehrere haben eine Zeitlupe und speichern ihre Messreihe als Datei.
+- *Flusswerkstatt*: Damm öffnen, Sohle bearbeiten, Wassermenge messen, Gelände als CSV und Messreihe als JSON sichern (5.12).
+- *Grafikprotokoll für Menüwechsel* zum Nachstellen von Ausfällen, nur auf Wunsch und nur im Arbeitsspeicher (5.8).
+- *See ohne Gitternetz* unter Grafik, von Anfang an eingeschaltet: Von oben und bis 45 % Wellenhöhe wird der See je Bildpunkt berechnet statt über ein Dreiecksnetz (5.12.2).
+
+### Geändert
+
+- Die feinen Wellen werden direkt berechnet statt aus einer Kachel gelesen (5.12.2).
+- Ein Klick auf die schon aktive Grafikstufe baut die Grafik nicht mehr neu auf (5.6).
+- Der Gerätetest überwacht ausbleibende Bilder und behält bei Abbruch das letzte vollständige Ergebnis (5.7).
+
+### Behoben
+
+- Handy: Gegen das Band im Wellenmuster bei *Brise* (gemeldet bei 0:09) wird das Wasser jetzt anders gezeichnet. Die Bestätigung auf dem betroffenen Gerät steht aus (5.12.2).
+- Scheitert der Aufbau der Bildpuffer, zeichnet das Spiel mit kleinerer Auflösung weiter oder wechselt in die 2D-Ansicht (5.8).
+- Eine ungültige Variante im Hydro-Lab verändert die gewählte Aufgabe nicht mehr (5.6).
+- Fenster-Menü und verborgener Tab halten laufende Versuche an (5.9).
+
 ## [5.5.0]
 
 Ohne Release-Tag, seit dem 28. Dezember 2026 auf der Webseite. Neue Datei `NIGIN_Wasserwelt_v5_5_0.html`; 4.27.1, 5.2.1, 5.3.0 und 5.4.0 bleiben unverändert liegen. Alle bisherigen Spielstände laden weiterhin. Anlass waren Rückmeldungen und Bildschirmfotos vom Handy zu 5.4.0.
@@ -152,7 +176,8 @@ Zwischenstand ohne Release, die Datei liegt nur im Verlauf (Commit e391ff6). Ebe
 - Erste Fassung in diesem Repository.
 
 [Unreleased]: https://github.com/marcohost33-maker/nigin-wasserwelt/compare/v4.27.1...HEAD
-[5.5.0]: https://github.com/marcohost33-maker/nigin-wasserwelt/compare/9823aea...HEAD
+[5.12.2]: https://github.com/marcohost33-maker/nigin-wasserwelt/compare/b1a4f0c...HEAD
+[5.5.0]: https://github.com/marcohost33-maker/nigin-wasserwelt/compare/9823aea...b1a4f0c
 [5.4.0]: https://github.com/marcohost33-maker/nigin-wasserwelt/compare/a039805...9823aea
 [5.3.0]: https://github.com/marcohost33-maker/nigin-wasserwelt/compare/3f25c17...a039805
 [5.2.1]: https://github.com/marcohost33-maker/nigin-wasserwelt/compare/v4.27.1...3f25c17
