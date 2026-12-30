@@ -127,7 +127,7 @@ Das sind vereinfachte Modelle zum Verstehen, keine Entscheidungshilfe. In echtes
 SHA-256 der aktuellen Fassung. `SHA256SUMS.txt` führt auch die früheren Fassungen 4.27.1, 5.2.1, 5.3.0, 5.4.0, 5.5.0 und 5.12.2. Sie bleiben unverändert im Repository, damit alte Links weiter funktionieren.
 
 ```
-dfd83885008b63fc1d7c6a81fdfcd09a08e020fa97c6625ece7fd549ac9481c5  NIGIN_Wasserwelt_v5_15_0.html
+c218957a117f8d46209566bb5fab16573febce6cbc4305670dec7ccc75ed42a4  NIGIN_Wasserwelt_v5_15_0.html
 ```
 
 Was sich je Version geändert hat, steht in [CHANGELOG.md](CHANGELOG.md).

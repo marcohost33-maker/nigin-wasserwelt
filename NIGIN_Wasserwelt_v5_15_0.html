@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#091d27"><title>NIGIN · Wasserwelt 5.15.0 – Wasser in 3D erleben</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; img-src 'none'; media-src 'none'; font-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'; script-src 'sha256-fbD/daoQw4z1sp5Npn94/X4n+f17SooSNnSlOcSnURc='; script-src-attr 'none'; style-src 'sha256-loBInPHfMFMbdxTFBptTAfTa4Zr+pTSAS5nAvaJMXcM='; style-src-attr 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; img-src 'none'; media-src 'none'; font-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'; script-src 'sha256-h74tvIiaPf2zYZttSAzWLe7bmFusLqQM8xeonZ4faKs='; script-src-attr 'none'; style-src 'sha256-loBInPHfMFMbdxTFBptTAfTa4Zr+pTSAS5nAvaJMXcM='; style-src-attr 'none'">
 <style>
 :root{color-scheme:dark;--teal:#7ce1d4;--line:rgba(171,223,230,.24)}
 *{box-sizing:border-box}
@@ -5310,10 +5310,12 @@ function gpuLag(stop){
 // Shared animation wait for scene measurement and first frames after recovery.
 function observeFrames(stop,accept){
  return new Promise(resolve=>{
-  let id=0,done=false,last=performance.now();
+  let id=0,done=false,idle=0;
   const end=state=>{if(done)return;done=true;cancelAnimationFrame(id);clearInterval(watch);resolve(state)};
-  const watch=setInterval(()=>{if(stop())end('cancel');else if(performance.now()-last>3000)end('stalled')},80);
-  const onFrame=now=>{if(done)return;if(stop())return end('cancel');last=performance.now();
+  // Die Frist zählt Schritte, nicht die Uhr: Hält langsame Grafik die ganze Seite sekundenlang an, konnte in dieser Zeit gar kein Bild kommen.
+  // 38 Schritte zu 80 ms ohne Bild sind drei Sekunden, in denen die Seite frei war.
+  const watch=setInterval(()=>{if(stop())end('cancel');else if(++idle>=38)end('stalled')},80);
+  const onFrame=now=>{if(done)return;if(stop())return end('cancel');idle=0;
    if(accept(now))return end('done');id=requestAnimationFrame(onFrame)};
   id=requestAnimationFrame(onFrame);
  });

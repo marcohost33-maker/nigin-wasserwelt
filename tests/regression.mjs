@@ -794,8 +794,9 @@ async function device() {
   }
   // Gegenprobe: Der Browser taktet ungebremst mit 16 ms, die Software-Grafik kommt nicht nach. Das darf nicht als fluessig gelten.
   const { browser, page } = await open({ width: 640, height: 400 }, false, { init: `{ let at = 0; window.requestAnimationFrame = f => { const n = performance.now(); at = Math.max(at + 16, n); return setTimeout(() => f(performance.now()), at - n); }; }` });
-  const slow = await page.evaluate(async () => { const A = window.NiginWaterStudio; A.setQuality("high"); const q = await A.deviceTest({ settle: 100, measure: 500, context: false, scenes: 1 }); return q && { gl: q.renderer === "webgl2", ...q.runs[0], text: q.text }; });
-  if (!slow || slow.gl && (["flüssig", "gut spielbar"].includes(slow.rating) || !(slow.real > 35))) bad.push(`Rueckstand der Grafik nicht erkannt: ${slow && `${slow.rating}, ${slow.real?.toFixed(0)} ms je Bild`}`);
+  const slow = await page.evaluate(async () => { const A = window.NiginWaterStudio; A.setQuality("high"); const q = await A.deviceTest({ settle: 100, measure: 500, context: false, scenes: 1 }); return q ? { gl: q.renderer === "webgl2", ...q.runs[0], text: q.text } : { why: document.getElementById("deviceStatus").textContent || "ohne Meldung" }; });
+  if (slow.why) bad.push(`Geraetetest mit Rueckstand abgebrochen: ${slow.why}`);
+  else if (slow.gl && (["flüssig", "gut spielbar"].includes(slow.rating) || !(slow.real > 35))) bad.push(`Rueckstand der Grafik nicht erkannt: ${slow.rating}, ${slow.real?.toFixed(0)} ms je Bild`);
   else log.push(slow.gl ? `Rueckstand erkannt: Takt ${slow.median.toFixed(0)} ms, wirklich ${slow.real.toFixed(0)} ms je Bild, ${slow.rating}` : "kein WebGL2, Rueckstand nicht geprueft");
   await browser.close();
   // Nachgebildete Grafik, deren Tempo feststeht: 60 ms je Bild. Sie meldet jeden Zaun sofort oder erst, wenn nichts mehr ansteht; im dritten Fall stockt dazu der Rechner bei einzelnen Bildern.
@@ -820,6 +821,29 @@ async function device() {
     const name = `Grafik mit 60 ms je Bild${late ? ", spaet gemeldet" : ""}${stalls.length ? ", Rechner stockt" : ""}`, seen = x && `gemessen ${x.real.toFixed(0)} ms${x.want ? `, wirklich ${x.want.toFixed(0)} ms` : ""} (${x.count} Bilder)`;
     if (!x || x.bad) bad.push(`${name}: ${x ? `${x.bad}, ${seen}` : "kein Ergebnis"}`); else log.push(`${name}: ${seen}`);
     if (errors.length) bad.push(errors[0]); await browser.close(); if (!x || x.bad) break;   // die weiteren Faelle bauen darauf auf und koennten je 40 s warten
+  }
+  // Haelt langsame Grafik die ganze Seite laenger als drei Sekunden an, ist das eine sehr langsame Messung und kein Abbruch. Bleiben die Bilder dagegen
+  // aus, waehrend die Seite frei ist, muss der Test enden. Das naechste Bild kommt hier erst 150 ms nach dem Halt, damit die Ueberwachung sicher vorher nachsieht.
+  if (slow.gl) {
+    const { browser, page, errors } = await open({ width: 480, height: 320 }, false, { init: `{ const next = window.requestAnimationFrame.bind(window); window.__from = 0; const wait = f => next(t => performance.now() < window.__from ? wait(f) : f(t)); window.requestAnimationFrame = wait; }` });
+    const x = await page.evaluate(async () => {
+      const A = window.NiginWaterStudio, G = WebGL2RenderingContext.prototype, get = G.getSyncParameter, out = []; await A.deviceTest({ settle: 50, measure: 50, context: false, scenes: 1 });
+      for (const f of ["drawArrays", "drawElements", "drawArraysInstanced", "drawElementsInstanced"]) G[f] = () => {};
+      for (const halt of [true, false]) {
+        let armed = true; window.__from = 0;   // der erste fertige Zaun des Geraetetests gibt die Messung frei
+        G.getSyncParameter = function (...a) { const v = get.apply(this, a); if (armed && v === this.SIGNALED && new Error().stack.includes("gpuLag")) { armed = false; setTimeout(() => {
+          if (!halt) { window.__from = Infinity; return; } const t = performance.now(); while (performance.now() - t < 3500); window.__from = performance.now() + 150; }, 200); } return v; };
+        const t0 = performance.now(), run = A.deviceTest({ settle: 50, measure: 1000, context: false, scenes: 1 }), q = await Promise.race([run, new Promise(f => setTimeout(f, 30000, "haengt"))]);
+        out.push({ armed, q: q && (q.runs ? q.runs[0] : q), ms: performance.now() - t0, why: document.getElementById("deviceStatus").textContent });
+      }
+      return out;
+    }), [held, gone] = x;
+    if (held.armed || gone.armed) bad.push("Halt der Seite nicht nachgestellt");
+    else if (!held.q) bad.push(`Halt der Seite bricht den Geraetetest ab: ${held.why}`);
+    else if (!(held.q.max >= 3500) || held.q.rating === "flüssig") bad.push(`Halt der Seite fehlt in der Messung: laengstes Bild ${held.q.max?.toFixed(0)} ms, ${held.q.rating}`);
+    else if (gone.q !== null || !gone.why.includes("Keine neuen Bilder")) bad.push(`ausbleibende Bilder nicht erkannt: ${gone.q === "haengt" ? "Geraetetest endet nicht" : gone.why}`);
+    else log.push(`Halt von ${(held.q.max / 1000).toFixed(1)} s mitgemessen, ausbleibende Bilder nach ${(gone.ms / 1000).toFixed(1)} s erkannt`);
+    if (errors.length) bad.push(errors[0]); await browser.close();
   }
   // Der Ausfall meldet sich erst nach der Frist des Geraetetests. Die Grafik muss trotzdem zurueckkommen.
   if (slow?.gl) {

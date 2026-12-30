@@ -28,6 +28,10 @@ Neue Datei `NIGIN_Wasserwelt_v5_15_0.html`; alle früheren Fassungen bleiben unv
 - *Gleitender Seeübergang* ersetzt *See ohne Gitternetz*: Zwischen 45 und 65 % Wellenhöhe geht die direkt berechnete Seefläche stufenlos in das räumliche Netz über, statt bei 46 % zu springen (5.12.3).
 - Ohne schnelle Grafikkarte sind in der Stufe *Auto* höchstens zwei Bilder gleichzeitig in Arbeit. Kommt die Grafik nicht nach, fallen Bilder aus, während Eingaben und Wasser weiterlaufen (5.15).
 
+### Behoben
+
+- Der Gerätetest brach mit *Keine neuen Bilder* ab, wenn sehr langsame Grafik die ganze Seite länger als drei Sekunden anhielt. Jetzt misst er zu Ende und nennt das Gerät zu langsam (5.15).
+
 ## [5.12.2]
 
 Zwischenstand ohne Release, abgelöst durch 5.15.0. Neue Datei `NIGIN_Wasserwelt_v5_12_2.html`; 4.27.1, 5.2.1, 5.3.0, 5.4.0 und 5.5.0 bleiben unverändert liegen. Sie fasst die Zwischenstände 5.6.0 bis 5.12.1 zusammen, die nie in diesem Repository lagen. Auf echten Handys ist sie noch nicht geprüft.
