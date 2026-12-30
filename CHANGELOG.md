@@ -13,9 +13,9 @@ Alle nennenswerten Änderungen an diesem Repository stehen hier. Die Form folgt 
 
 - *Herunterladen* auf der Startseite liefert die Datei direkt von der Seite, nicht mehr aus dem Release.
 
-## [5.15.0]
+## [5.15.0] – 2026-12-30
 
-Entwurf, noch nicht veröffentlicht. Neue Datei `NIGIN_Wasserwelt_v5_15_0.html`; alle früheren Fassungen bleiben unverändert liegen. Sie fasst die Zwischenstände 5.12.3 bis 5.14.1 zusammen, die nie in diesem Repository lagen. Auf echten Handys ist sie noch nicht geprüft.
+Neue Datei `NIGIN_Wasserwelt_v5_15_0.html`; alle früheren Fassungen bleiben unverändert liegen. Sie fasst die Zwischenstände 5.12.3 bis 5.14.1 zusammen, die nie in diesem Repository lagen. Auf echten Handys ist sie noch nicht geprüft.
 
 ### Hinzugefügt
 
@@ -30,7 +30,7 @@ Entwurf, noch nicht veröffentlicht. Neue Datei `NIGIN_Wasserwelt_v5_15_0.html`;
 
 ## [5.12.2]
 
-Entwurf, abgelöst durch 5.15.0. Neue Datei `NIGIN_Wasserwelt_v5_12_2.html`; 4.27.1, 5.2.1, 5.3.0, 5.4.0 und 5.5.0 bleiben unverändert liegen. Sie fasst die Zwischenstände 5.6.0 bis 5.12.1 zusammen, die nie in diesem Repository lagen. Auf echten Handys ist sie noch nicht geprüft.
+Zwischenstand ohne Release, abgelöst durch 5.15.0. Neue Datei `NIGIN_Wasserwelt_v5_12_2.html`; 4.27.1, 5.2.1, 5.3.0, 5.4.0 und 5.5.0 bleiben unverändert liegen. Sie fasst die Zwischenstände 5.6.0 bis 5.12.1 zusammen, die nie in diesem Repository lagen. Auf echten Handys ist sie noch nicht geprüft.
 
 ### Hinzugefügt
 
