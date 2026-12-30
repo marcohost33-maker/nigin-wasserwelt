@@ -13,6 +13,15 @@ Alle nennenswerten Änderungen an diesem Repository stehen hier. Die Form folgt 
 
 - *Herunterladen* auf der Startseite liefert die Datei direkt von der Seite, nicht mehr aus dem Release.
 
+## [5.15.1] – 2026-12-30
+
+Neue Datei `NIGIN_Wasserwelt_v5_15_1.html`; alle früheren Fassungen bleiben unverändert liegen. Auf echten Handys ist sie noch nicht geprüft.
+
+### Behoben
+
+- *Flusswerkstatt*: Auf niedrigen Bildschirmen, etwa einem quer gehaltenen Handy, bleibt der Knopf *Schliessen* am oberen Rand stehen. Bisher rollte er mit dem Inhalt weg.
+- Ohne schnelle Grafikkarte konnte das Bild nach einem Wechsel der Fenstergrösse kurz leer bleiben, weil das nächste Bild wegen Rückstau ausfiel. Es wird jetzt immer gezeichnet.
+
 ## [5.15.0] – 2026-12-30
 
 Neue Datei `NIGIN_Wasserwelt_v5_15_0.html`; alle früheren Fassungen bleiben unverändert liegen. Sie fasst die Zwischenstände 5.12.3 bis 5.14.1 zusammen, die nie in diesem Repository lagen. Auf echten Handys ist sie noch nicht geprüft.
@@ -195,7 +204,8 @@ Zwischenstand ohne Release, die Datei liegt nur im Verlauf (Commit e391ff6). Ebe
 - Erste Fassung in diesem Repository.
 
 [Unreleased]: https://github.com/marcohost33-maker/nigin-wasserwelt/compare/v4.27.1...HEAD
-[5.15.0]: https://github.com/marcohost33-maker/nigin-wasserwelt/compare/d577b99...HEAD
+[5.15.1]: https://github.com/marcohost33-maker/nigin-wasserwelt/compare/d18d1a6...HEAD
+[5.15.0]: https://github.com/marcohost33-maker/nigin-wasserwelt/compare/d577b99...d18d1a6
 [5.12.2]: https://github.com/marcohost33-maker/nigin-wasserwelt/compare/b1a4f0c...d577b99
 [5.5.0]: https://github.com/marcohost33-maker/nigin-wasserwelt/compare/9823aea...b1a4f0c
 [5.4.0]: https://github.com/marcohost33-maker/nigin-wasserwelt/compare/a039805...9823aea

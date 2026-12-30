@@ -117,8 +117,10 @@ const MUTANTS = [
   ["Y1", "Netzzugriff erlaubt", "connect-src 'none'", "connect-src *"],
   ["Q1", "veraltete Vorschau wird uebernommen", "if(!future?.selection||future.selection===selection())return false;", "return false;"],
   ["Q1", "Entwurf verschwindet ohne Rueckfrage", "if(el('Erase').dataset.confirm!=='yes'){", "if(false){"],
+  ["Q1", "Kopf der Flusswerkstatt rollt weg", "#ww12 header{padding:5px 14px;flex-wrap:nowrap}", "#ww12 header{position:static}"],
   ["Q2", "See springt bei 45 % aufs Netz", "if(!eligible||wave>=.65)return 1;", "if(!eligible||wave>.45)return 1;"],
   ["Q3", "Bilder stauen sich ohne Grenze", "if(queue.length<2)return true;", "return true;"],
+  ["Q3", "Bild bleibt nach neuer Fenstergroesse leer", "if(canvasBlank)framePacer.reset();else if(", "if("],
   ["Q3", "Anzeige haengt bei stehender Grafik fest", "if(now-first.at>=8000){fail();return true}", ""],
 ];
 const hash = text => createHash("sha256").update(text).digest("base64");
