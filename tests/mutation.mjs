@@ -85,8 +85,10 @@ const MUTANTS = [
   ["K1", "Ton kehrt nach Tab-Wechsel nicht zurueck", "else if(!resting)wake()});", "});"],
   ["T1", "Fokus geht nach dem Geraetetest verloren", "$('deviceCopy').focus({preventScroll:true});", ""],
   ["T1", "Geraetetest misst mit Rueckstand", "T.hold=true;", ""],
-  ["T1", "verspaeteter Ausfall der Grafik bleibt liegen", "canvas.addEventListener('webglcontextlost',()=>setTimeout(()=>ext.restoreContext(),300),{once:true})", "0"],
-  ["O3", "lange Werte laufen seitlich aus den Einstellungen", [".hydro-metrics{grid-template-columns:minmax(0,1fr)}", ".hydro-metrics>div,.techrow,#pane-hydro .control label{flex-wrap:wrap}"], ["", ""]],
+  ["T1", "verspaeteter Ausfall der Grafik bleibt liegen", "canvas.addEventListener('webglcontextlost',late,{once:true})", "0"],
+  ["T1", "Geraetetest haelt eine angehaltene Seite fuer fehlende Bilder", ["done=false,idle=0;", "else if(++idle>=38)end('stalled')", "return end('cancel');idle=0;"], ["done=false,last=performance.now();", "else if(performance.now()-last>3000)end('stalled')", "return end('cancel');last=performance.now();"]],
+  ["T1", "Geraetetest wartet endlos auf ausbleibende Bilder", "else if(++idle>=38)end('stalled')", ""],
+  ["O3", "lange Werte laufen seitlich aus den Einstellungen",[".hydro-metrics{grid-template-columns:minmax(0,1fr)}", ".hydro-metrics>div,.techrow,#pane-hydro .control label{flex-wrap:wrap}"], ["", ""]],
   ["O3", "Kopf der Tauchanzeige bricht nicht um, Nachmessen aus", [" .hud-main{flex-wrap:wrap;gap:0 9px;padding-right:38px}", "syncCovered();fitLayout()}"], [" .hud-main{gap:9px;padding-right:38px}", "syncCovered()}"]],
   ["O4", "Oberflaeche misst nicht nach", "syncCovered();fitLayout()}", "syncCovered()}"],
   ["O4", "Schriftwechsel im laufenden Spiel bleibt unbemerkt", "watch.observe(app);watch.observe($('fitProbe'))", "0"],
@@ -101,7 +103,7 @@ const MUTANTS = [
   ["R1", "Szenenwechsel laesst Puffer liegen", "z.hold||=makeTarget(...t.full)", "z.hold=makeTarget(...t.full)"],
   ["R1", "Weichzeichner ueber dem laufenden Bild", "#modalBackdrop{position:fixed;inset:0;", "#modalBackdrop{backdrop-filter:blur(2px);position:fixed;inset:0;"],
   ["R1", "Grafik kommt am Stueck zurueck und haelt die Seite an", " bootRenderer(true)});", " try{buildGL(openGL())}catch(e){startFallback()}});"],
-  ["R1", "nach mehreren Ausfaellen kein Sparmodus", "gpuLosses.filter(t=>now-t<90000).length>2", "false"],
+  ["R1", "nach mehreren Ausfaellen kein Sparmodus", "if(gpuLosses.length>=3&&s.quality!=='eco'){", "if(false){"],
   ["J1", "Berge enden in der Spiegelung an einer harten Kante", ["if(uLandscape<.5||v>1.+w||v<-.02)return sky;", "a.a*=1.-smoothstep(1.-.5*w,1.+w,v);"], ["if(uLandscape<.5||v>1.02||v<-.02)return sky;", ""]],
   ["J2", "Szene springt statt zu blenden", "function sceneTo(id){startFade();", "function sceneTo(id){"],
   ["J2", "Lichtstrahlen fehlen im alten Bild", "of [[t,z.hold],[g,z.holdGlow]])", "of [[t,z.hold]])"],
@@ -113,6 +115,11 @@ const MUTANTS = [
   ["Y1", "lange Meldung verschwindet zu frueh", "Math.max(2200,900+m.length*55)", "2200"],
   ["Y1", "Hintergrund wechselt spaeter als die Schrift", "transition:border-color .15s", "transition:background .15s,border-color .15s"],
   ["Y1", "Netzzugriff erlaubt", "connect-src 'none'", "connect-src *"],
+  ["Q1", "veraltete Vorschau wird uebernommen", "if(!future?.selection||future.selection===selection())return false;", "return false;"],
+  ["Q1", "Entwurf verschwindet ohne Rueckfrage", "if(el('Erase').dataset.confirm!=='yes'){", "if(false){"],
+  ["Q2", "See springt bei 45 % aufs Netz", "if(!eligible||wave>=.65)return 1;", "if(!eligible||wave>.45)return 1;"],
+  ["Q3", "Bilder stauen sich ohne Grenze", "if(queue.length<2)return true;", "return true;"],
+  ["Q3", "Anzeige haengt bei stehender Grafik fest", "if(now-first.at>=8000){fail();return true}", ""],
 ];
 const hash = text => createHash("sha256").update(text).digest("base64");
 function build(find, replace) {
