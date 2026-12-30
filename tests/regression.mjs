@@ -41,6 +41,9 @@
 //   Y1  Bedienhilfe: axe-core ohne Befund, lange Meldungen bleiben lesbar lange stehen, im hohen Kontrast ist die Auswahl erkennbar, fremder Code wird blockiert
 //   V1  Der Vollbildknopf erscheint nur, wo Vollbild moeglich ist
 //   G1  Jede Qualitaetsstufe zeichnet ohne WebGL-Fehler, in Bildschirmaufloesung und mit fertigem Bergpanorama
+//   Q1  Flusswerkstatt: Uebernommen wird nur das gezeigte Messprofil, kaputte Hoehenraster und versehentliches Entfernen aendern nichts
+//   Q2  Der Wellenregler aendert das Wasser gleichmaessig, ohne Sprung beim Wechsel von der direkten Seeflaeche zum Netz
+//   Q3  Kommt die Grafik nicht nach, stauen sich hoechstens zwei Bilder, Eingaben und Wasser laufen weiter, und die Anzeige haengt nie fest
 //
 // ALLE=1 als Umgebungsvariable zeigt bei O3 und O4 alle Befunde statt der ersten und prueft bei O4 jede Groesse in jeder Variante.
 // --expect-fail dreht die genannten Pruefungen um: Damit laeuft eine bekannt fehlerhafte Fassung als Negativkontrolle.
@@ -1262,6 +1265,63 @@ async function dissolve() {
   report("J2", !bad.length && !errors.length, bad.length || errors.length ? [...bad, ...errors.slice(0, 1)].join(" | ") : `erstes Bild nur ${r.oben[0].toFixed(1)} und ${r.Tauchgang[0].toFixed(1)} Stufen neben dem alten, Wechsel ${r.oben[3].toFixed(0)} und ${r.Tauchgang[3].toFixed(0)}; mit reduzierter Bewegung sofort`);
 }
 
+// ---------------------------------------------------------------- Q: Flusswerkstatt, Wellenregler, Rueckstau (aus den Lieferungen 5.12.3 bis 5.15.0)
+async function workshop() {
+  const { browser, page, errors } = await open({ width: 390, height: 740 }, false, { flat: true }), bad = [];
+  const state = () => page.evaluate(() => { const { meta, volume_m3 } = window.NiginWaterStudio.workshop.state(); return JSON.stringify([meta.source, volume_m3]); });
+  const pick = (id, value, tell = true) => page.evaluate(([id, value, tell]) => { const e = document.getElementById(id); e.value = value; if (tell) e.dispatchEvent(new Event("change", { bubbles: true })); }, [id, value, tell]);
+  const press = (...ids) => page.evaluate(ids => ids.forEach(id => document.getElementById(id).click()), ids);
+  await page.evaluate(() => { document.getElementById("hydroQuick").click(); document.getElementById("wwOpen").click(); document.getElementById("wwSurvey").open = true; });
+  await page.waitForFunction(() => document.getElementById("wwInsight").textContent.length > 0, null, { polling: 50, timeout: 10000 });
+  const start = await state(), save = await page.evaluate(() => JSON.stringify(JSON.parse(window.NiginWaterStudio.exportSave()).state));
+  // Eine Vorschau gehoert zu der Auswahl, die man sieht. Sonst zeigt die Werkstatt den Mai und uebernimmt den Juli.
+  await press("wwSectionTry"); await pick("wwReach", "1"); await press("wwApply"); if (await state() !== start) bad.push(`nach Wechsel des Messtags uebernommen: ${await state()}`);
+  await press("wwSectionTry"); await pick("wwStep", "4", false); await press("wwApply"); if (await state() !== start) bad.push(`nach stiller Aenderung des Abstands uebernommen: ${await state()}`);
+  // Positivkontrolle: Ohne Wechsel dazwischen wird uebernommen, und zwar genau das gezeigte Profil
+  await press("wwSectionTry", "wwApply"); const taken = await state(); if (!taken.includes("USGS-S3-1974-05-29")) bad.push(`gezeigtes Profil nicht uebernommen: ${taken}`);
+  // Hoehenraster: Beispiel laedt, eine kaputte Datei laesst den Entwurf stehen
+  const loaded = () => page.waitForFunction(() => { const t = document.getElementById("wwLoad").textContent; return t && !t.includes("wird"); }, null, { polling: 50, timeout: 10000 }).then(() => page.evaluate(() => [document.getElementById("wwLoad").textContent, document.getElementById("wwAccept").disabled, document.getElementById("wwDraft").hidden]));
+  await page.evaluate(() => { document.getElementById("wwGeo").open = true; }); await press("wwDemo"); const demo = await loaded(); if (demo[1] || demo[2]) bad.push(`Beispielraster nicht bereit: ${demo[0]}`);
+  await page.setInputFiles("#wwTerrain", { name: "ort.tif", mimeType: "image/tiff", buffer: Buffer.concat([Buffer.from("II*\0", "latin1"), Buffer.alloc(200, 255)]) });
+  await page.waitForFunction(() => document.getElementById("wwLoad").textContent.includes("unver"), null, { polling: 50, timeout: 10000 }).catch(() => bad.push("kaputtes Hoehenraster nicht abgelehnt"));
+  if (await state() !== taken) bad.push("kaputtes Hoehenraster veraendert den Entwurf");
+  // Entfernen braucht zwei Schritte, dazwischen darf der Fokus nicht weg sein
+  await press("wwErase"); if (await state() !== taken) bad.push("Entwurf ohne Rueckfrage entfernt"); await press("wwErase"); if (await state() !== start) bad.push("Entwurf bleibt nach der Rueckfrage stehen");
+  await press("wwClose"); if (await page.evaluate(() => JSON.stringify(JSON.parse(window.NiginWaterStudio.exportSave()).state)) !== save) bad.push("Werkstatt veraendert die Spielwelt");
+  report("Q1", !bad.length && !errors.length, bad.length || errors.length ? [...bad, ...errors.slice(0, 1)].join(" | ") : "veraltete Vorschau nie uebernommen, gezeigtes Profil schon, kaputtes Raster abgelehnt, Entfernen mit Rueckfrage, Spielwelt unveraendert");
+  await browser.close();
+}
+// Ein Schritt am Regler darf das Wasser nirgends viel staerker aendern als die Schritte daneben. Uhr, Kamera und Licht stehen still.
+async function swell() {
+  const { browser, page, errors } = await open({ width: 240, height: 420 }, false, { init: DRAWN }), bad = [];
+  const steps = await page.evaluate(async () => { const A = window.NiginWaterStudio, v = window.__v, W = 60, H = 105, g = document.getElementById("gl"), x = Object.assign(document.createElement("canvas"), { width: W, height: H }).getContext("2d", { willReadFrequently: true }), wait = () => new Promise(f => setTimeout(f, 20));
+    A.setQuality("auto"); for (let k = 0, ready = false; !ready && k < 1500; k++) { const n = A.getMetrics().renderedFrames; v.frame(v.now() + 300); const m = A.getMetrics(); ready = m.webgl && m.panorama > 0 && m.renderedFrames > n; await wait(); }
+    if (!A.getMetrics().webgl) return null;
+    A.usePreset("breeze"); A.pause(); const save = JSON.parse(A.exportSave()); Object.assign(save.state, { t: 9, pitch: .115, yaw: .8 }); if (!A.importSave(save)) throw Error("Vorzustand abgelehnt"); A.pause();
+    const slider = document.getElementById("wave"), pic = p => { slider.value = p; slider.dispatchEvent(new Event("input", { bubbles: true })); for (let k = 0; k < 3; k++) v.frame(v.now() + 300); x.drawImage(g, 0, 0, W, H); const d = x.getImageData(0, 0, W, H).data, y = []; for (let k = Math.round(.42 * H) * W * 4; k < d.length; k += 4) y.push(.299 * d[k] + .587 * d[k + 1] + .114 * d[k + 2]); return y; };
+    pic(42); const out = []; let old = pic(43); for (let p = 44; p <= 67; p++) { const now = pic(p); out.push([p, now.reduce((s, q, i) => s + Math.abs(q - old[i]), 0) / now.length]); old = now; } return out; });
+  await browser.close();
+  if (!steps) { if (needGL) report("Q2", false, "WebGL2 fehlt"); else { console.log("INFO Q2: kein WebGL2 in diesem Browser, nicht geprueft"); skipped.add("Q2"); } return; }
+  const middle = [...steps].sort((a, b) => a[1] - b[1])[steps.length >> 1][1], worst = steps.reduce((a, b) => b[1] > a[1] ? b : a);
+  if (middle < .5) bad.push(`Regler aendert das Bild kaum (${middle.toFixed(2)} Stufen)`); if (worst[1] > 2 * middle) bad.push(`Sprung bei ${worst[0] - 1} auf ${worst[0]} %: ${worst[1].toFixed(1)} Stufen, ueblich sind ${middle.toFixed(1)}`);
+  report("Q2", !bad.length && !errors.length, bad.length || errors.length ? [...bad, ...errors.slice(0, 1)].join(" | ") : `Wellenhoehe 43 bis 67 %: groesster Schritt ${worst[1].toFixed(1)} Stufen bei ${worst[0]} %, ueblich ${middle.toFixed(1)}`);
+}
+// Eine Grafik ohne Beschleunigung, die nicht fertig wird: Es stauen sich hoechstens zwei Bilder, das Wasser laeuft weiter, und nach acht Sekunden wird wieder gezeichnet.
+const SLOW = `${WITH_GL}\n(() => { const G = WebGL2RenderingContext.prototype, get = G.getParameter; G.getParameter = function (k) { return k === 0x9246 || k === 0x1F01 ? "SwiftShader" : get.call(this, k); }; })();`;
+async function backlog() {
+  const { browser, page, errors } = await open({ width: 200, height: 300 }, false, { init: SLOW }), bad = [];
+  const r = await page.evaluate(async () => { const A = window.NiginWaterStudio, v = window.__v, G = WebGL2RenderingContext.prototype, seen = () => A.getMetrics().renderedFrames, run = n => { for (let k = 0; k < n; k++) v.frame(v.now() + 1000 / 60); };
+    A.setQuality("auto"); for (let k = 0, ready = false; !ready && k < 1500; k++) { const n = seen(); v.frame(v.now() + 300); ready = A.getMetrics().webgl && seen() > n; await new Promise(f => setTimeout(f, 20)); }
+    if (!A.getMetrics().webgl) return null;
+    A.usePreset("breeze"); A.play(); run(1); A.pause(); const keep = G.clientWaitSync, blocked = []; G.clientWaitSync = function (s, flags, ms) { if (flags || ms) blocked.push([flags, ms]); return this.TIMEOUT_EXPIRED; };
+    A.play(); let n = seen(), t = A.getState().t; run(10); const drawn = seen() - n, ran = A.getState().t - t; n = seen(); run(540); const later = seen() - n;
+    G.clientWaitSync = keep; A.pause(); return { drawn, ran, later, blocked: blocked.length, pending: A.getFramePacing?.().pending }; });
+  await browser.close();
+  if (!r) { if (needGL) report("Q3", false, "WebGL2 fehlt"); else { console.log("INFO Q3: kein WebGL2 in diesem Browser, nicht geprueft"); skipped.add("Q3"); } return; }
+  if (r.drawn !== 2) bad.push(`${r.drawn} statt 2 Bilder bei stehender Grafik`); if (Math.abs(r.ran - 10 / 60) > .02) bad.push(`Wasser lief ${r.ran.toFixed(3)} s statt 0.167 s`); if (r.later < 5) bad.push(`Anzeige bleibt haengen (${r.later} Bilder in 9 s)`); if (r.blocked) bad.push("Spiel wartet auf die Grafik"); if (r.pending) bad.push(`${r.pending} offene Marken in der Pause`);
+  report("Q3", !bad.length && !errors.length, bad.length || errors.length ? [...bad, ...errors.slice(0, 1)].join(" | ") : `bei stehender Grafik 2 von 10 Bildern, Wasser laeuft ${r.ran.toFixed(3)} s weiter, nach acht Sekunden wieder ${r.later} Bilder`);
+}
+
 // E8, E5 und U2 laufen allein. Sie brauchen echte Bilder, und die bekommt in Firefox nur das oberste Fenster: Verdeckte Fenster
 // zeichnen dort nach 1, 2, 4, 8 ... Sekunden, also fast nicht mehr. Ausserdem bremsen andere Pruefungen die Bilder zusaetzlich.
 if (want("E8")) await live();
@@ -1278,6 +1338,8 @@ await safely("U2", keyboardOnly);
 await safely("H2", tasks);
 await Promise.all([safely("A2", surfaced), safely("J1", mirror), safely("J2", dissolve)]);
 await safely("R1", memory);
+await Promise.all([safely("Q1", workshop), safely("Q3", backlog)]);
+await safely("Q2", swell);
 if (want("L1")) await loss();
 if (want("T1")) await device();       // allein: misst Bildabstaende
 if (want("O3")) await layout();
