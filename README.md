@@ -1,6 +1,6 @@
 <h1 align="center">NIGIN · Wasserwelt</h1>
 
-<p align="center"><b><a href="https://marcohost33-maker.github.io/nigin-wasserwelt/NIGIN_Wasserwelt_v5_15_0.html">▶ Im Browser spielen</a></b> &nbsp;·&nbsp; <b><a href="https://marcohost33-maker.github.io/nigin-wasserwelt/">⬇ HTML herunterladen</a></b> &nbsp;·&nbsp; Version 5.15.0</p>
+<p align="center"><b><a href="https://marcohost33-maker.github.io/nigin-wasserwelt/NIGIN_Wasserwelt_v5_15_1.html">▶ Im Browser spielen</a></b> &nbsp;·&nbsp; <b><a href="https://marcohost33-maker.github.io/nigin-wasserwelt/">⬇ HTML herunterladen</a></b> &nbsp;·&nbsp; Version 5.15.1</p>
 <p align="center"><sub>Eine Datei · läuft offline · ohne Konto · die Welt sendet keine Daten</sub></p>
 
 <p align="center"><img src="docs/screenshot.jpg" width="720" alt="Bildschirmfoto aus der Wasserwelt beim Start: ein klarer, türkisblauer Bergsee mit feinen Wellen und Sonnenglitzer, dahinter bewaldete Ufer und verschneite Gipfel. Links der Titel „Wasser. Erleben.“ mit kurzer Einleitung, darunter die Stimmungen Spiegelstille, Brise, Aare, Abendlicht, Regen und Sturm sowie ein Play-Knopf, rechts unten der Knopf „Eintauchen und erkunden“."></p>
@@ -124,23 +124,23 @@ Das sind vereinfachte Modelle zum Verstehen, keine Entscheidungshilfe. In echtes
 
 ## Prüfsumme
 
-SHA-256 der aktuellen Fassung. `SHA256SUMS.txt` führt auch die früheren Fassungen 4.27.1, 5.2.1, 5.3.0, 5.4.0, 5.5.0 und 5.12.2. Sie bleiben unverändert im Repository, damit alte Links weiter funktionieren.
+SHA-256 der aktuellen Fassung. `SHA256SUMS.txt` führt auch die früheren Fassungen 4.27.1, 5.2.1, 5.3.0, 5.4.0, 5.5.0, 5.12.2 und 5.15.0. Sie bleiben unverändert im Repository, damit alte Links weiter funktionieren.
 
 ```
-c218957a117f8d46209566bb5fab16573febce6cbc4305670dec7ccc75ed42a4  NIGIN_Wasserwelt_v5_15_0.html
+e1e3e40990a7e5d5cd5ad04cbf8294fc23d3d38ebfece5c317b1d2e7f4daedc4  NIGIN_Wasserwelt_v5_15_1.html
 ```
 
 Was sich je Version geändert hat, steht in [CHANGELOG.md](CHANGELOG.md).
 
 ## Prüfungen
 
-Bei jeder Änderung prüft GitHub Actions Prüfsummen, Versionsangaben, Links und die Sicherheitsrichtlinie (CSP) der Seiten. Dazu kommen Browser-Tests in Chromium, Firefox und WebKit (der Technik hinter Safari). Eine davon stellt das Fenster nacheinander auf jede Umbruchgrenze der Gestaltung, einen Pixel darunter und darüber, mit zehn Varianten von Schrift, Abständen, Tastengröße und Aussparungen, und sucht nach verdeckten oder abgeschnittenen Bedienelementen. Alle Tests laufen auch gegen die frühere Fassung 4.27.1 und müssen dort die behobenen Fehler finden. Zusätzlich baut `mutation.mjs` 99 gezielte Fehler in die aktuelle Fassung ein, und die zuständige Prüfung muss jeden davon melden. Nach dem Veröffentlichen vergleicht ein weiterer Ablauf, ob die Webseite genau die geprüften Dateien ausliefert, und spielt sie dort im Browser kurz an. Selbst ausführen:
+Bei jeder Änderung prüft GitHub Actions Prüfsummen, Versionsangaben, Links und die Sicherheitsrichtlinie (CSP) der Seiten. Dazu kommen Browser-Tests in Chromium, Firefox und WebKit (der Technik hinter Safari). Eine davon stellt das Fenster nacheinander auf jede Umbruchgrenze der Gestaltung, einen Pixel darunter und darüber, mit zehn Varianten von Schrift, Abständen, Tastengröße und Aussparungen, und sucht nach verdeckten oder abgeschnittenen Bedienelementen. Alle Tests laufen auch gegen die frühere Fassung 4.27.1 und müssen dort die behobenen Fehler finden. Zusätzlich baut `mutation.mjs` 101 gezielte Fehler in die aktuelle Fassung ein, und die zuständige Prüfung muss jeden davon melden. Nach dem Veröffentlichen vergleicht ein weiterer Ablauf, ob die Webseite genau die geprüften Dateien ausliefert, und spielt sie dort im Browser kurz an. Selbst ausführen:
 
 ```
 python3 tests/check.py
 cd tests && npm ci --ignore-scripts && npx playwright install chromium
-node regression.mjs ../NIGIN_Wasserwelt_v5_15_0.html
-node mutation.mjs ../NIGIN_Wasserwelt_v5_15_0.html
+node regression.mjs ../NIGIN_Wasserwelt_v5_15_1.html
+node mutation.mjs ../NIGIN_Wasserwelt_v5_15_1.html
 node start.mjs lokal
 ```
 

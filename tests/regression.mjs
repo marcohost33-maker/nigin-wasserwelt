@@ -1316,7 +1316,16 @@ async function workshop() {
   // Entfernen braucht zwei Schritte, dazwischen darf der Fokus nicht weg sein
   await press("wwErase"); if (await state() !== taken) bad.push("Entwurf ohne Rueckfrage entfernt"); await press("wwErase"); if (await state() !== start) bad.push("Entwurf bleibt nach der Rueckfrage stehen");
   await press("wwClose"); if (await page.evaluate(() => JSON.stringify(JSON.parse(window.NiginWaterStudio.exportSave()).state)) !== save) bad.push("Werkstatt veraendert die Spielwelt");
-  report("Q1", !bad.length && !errors.length, bad.length || errors.length ? [...bad, ...errors.slice(0, 1)].join(" | ") : "veraltete Vorschau nie uebernommen, gezeigtes Profil schon, kaputtes Raster abgelehnt, Entfernen mit Rueckfrage, Spielwelt unveraendert");
+  // Der Knopf Schliessen bleibt auch in niedrigen Fenstern am Rand stehen, ganz unten im Inhalt und mit breiterer oder groesserer Schrift.
+  for (const [width, height] of [[568, 320], [740, 360], [320, 568]]) for (const css of ["", "#ww12 *{letter-spacing:.12em!important}", "#ww12 :is(button,h2,p,summary){font-size:130%!important}"]) {
+    await page.setViewportSize({ width, height });
+    const r = await page.evaluate(css => { const sheet = new CSSStyleSheet(); sheet.replaceSync(css); document.adoptedStyleSheets = [sheet]; const w = document.getElementById("ww12"), b = document.getElementById("wwClose"); if (!w.open) document.getElementById("wwOpen").click(); w.scrollTop = 1e6;
+      const q = b.getBoundingClientRect(), o = w.getBoundingClientRect(), hit = document.elementFromPoint(q.x + q.width / 2, q.y + q.height / 2), head = b.closest("header").getBoundingClientRect(); const out = [];
+      if (w.scrollTop < 100) out.push("Inhalt rollt nicht"); if (hit !== b || q.top < o.top - 1 || q.bottom > o.bottom + 1 || q.right > o.right + 1) out.push(`Schliessen nicht erreichbar (${Math.round(q.top)} bis ${Math.round(q.bottom)})`); if (head.height > innerHeight * .3) out.push(`Kopf ist ${Math.round(head.height)} hoch`);
+      if (w.scrollWidth > w.clientWidth + 1 && !css) out.push("laeuft seitlich ueber"); document.adoptedStyleSheets = []; return out; }, css);
+    if (r.length) bad.push(`${width}x${height}${css ? " " + css.match(/[a-z-]+(?=:[.1])/)[0] : ""}: ${r.join(", ")}`);
+  }
+  report("Q1", !bad.length && !errors.length, bad.length || errors.length ? [...bad, ...errors.slice(0, 1)].join(" | ") : "veraltete Vorschau nie uebernommen, gezeigtes Profil schon, kaputtes Raster abgelehnt, Entfernen mit Rueckfrage, Spielwelt unveraendert, Schliessen in 3 niedrigen und schmalen Fenstern immer erreichbar");
   await browser.close();
 }
 // Ein Schritt am Regler darf das Wasser nirgends viel staerker aendern als die Schritte daneben. Uhr, Kamera und Licht stehen still.
@@ -1342,10 +1351,14 @@ async function backlog() {
     A.setQuality("auto"); for (let k = 0, ready = false; !ready && k < 1500; k++) { const n = seen(); v.frame(v.now() + 300); ready = A.getMetrics().webgl && seen() > n; await new Promise(f => setTimeout(f, 20)); }
     if (!A.getMetrics().webgl) return null;
     A.usePreset("breeze"); A.play(); run(1); A.pause(); const keep = G.clientWaitSync, blocked = []; G.clientWaitSync = function (s, flags, ms) { if (flags || ms) blocked.push([flags, ms]); return this.TIMEOUT_EXPIRED; };
-    A.play(); let n = seen(), t = A.getState().t; run(10); const drawn = seen() - n, ran = A.getState().t - t; n = seen(); run(540); const later = seen() - n;
-    G.clientWaitSync = keep; A.pause(); return { drawn, ran, later, blocked: blocked.length, pending: A.getFramePacing?.().pending }; });
+    A.play(); let n = seen(), t = A.getState().t; run(10); const drawn = seen() - n, ran = A.getState().t - t;
+    // Eine neue Fenstergroesse loescht die Zeichenflaeche. Das naechste Bild muss trotz Rueckstau kommen, sonst bliebe sie leer.
+    const app = document.getElementById("app"), canvas = document.getElementById("gl"), was = canvas.width; app.style.width = "180px"; window.dispatchEvent(new Event("resize")); for (let k = 0; canvas.width === was && k < 40; k++) await new Promise(f => setTimeout(f, 50));
+    n = seen(); run(1); const fresh = [canvas.width !== was, seen() - n]; n = seen(); run(540); const later = seen() - n;
+    G.clientWaitSync = keep; A.pause(); return { drawn, ran, later, fresh, blocked: blocked.length, pending: A.getFramePacing?.().pending }; });
   await browser.close();
   if (!r) { if (needGL) report("Q3", false, "WebGL2 fehlt"); else { console.log("INFO Q3: kein WebGL2 in diesem Browser, nicht geprueft"); skipped.add("Q3"); } return; }
+  if (!r.fresh[0]) bad.push("Fenstergroesse nicht gewechselt"); else if (r.fresh[1] !== 1) bad.push("nach neuer Fenstergroesse bleibt das Bild leer");
   if (r.drawn !== 2) bad.push(`${r.drawn} statt 2 Bilder bei stehender Grafik`); if (Math.abs(r.ran - 10 / 60) > .02) bad.push(`Wasser lief ${r.ran.toFixed(3)} s statt 0.167 s`); if (r.later < 5) bad.push(`Anzeige bleibt haengen (${r.later} Bilder in 9 s)`); if (r.blocked) bad.push("Spiel wartet auf die Grafik"); if (r.pending) bad.push(`${r.pending} offene Marken in der Pause`);
   report("Q3", !bad.length && !errors.length, bad.length || errors.length ? [...bad, ...errors.slice(0, 1)].join(" | ") : `bei stehender Grafik 2 von 10 Bildern, Wasser laeuft ${r.ran.toFixed(3)} s weiter, nach acht Sekunden wieder ${r.later} Bilder`);
 }
