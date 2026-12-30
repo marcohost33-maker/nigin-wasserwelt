@@ -526,14 +526,27 @@ async function edges() {
   await Promise.all(Array.from({ length: 3 }, worker));
   // Die Schrift kann sich auch im laufenden Spiel aendern, ohne dass sich das Fenster aendert. Danach muss die Oberflaeche so aussehen wie nach
   // frischem Nachmessen. Eng und weit sind hier fest vorgegeben, sonst haengt es von der Systemschrift ab, ob der Wechsel ueberhaupt etwas aendert.
-  const { context, frame } = await start({}); let moved = 0;
+  const { context, frame, errors } = await start({}); let moved = 0;
   for (const [w, h, state] of [[480, 560, "Tauchgang"], [900, 480, "Tauchgang"], [431, 844, "Start"], [1000, 700, "Start"]]) {
     const r = await frame.evaluate(async ([w, h, state]) => { const A = window.NiginWaterStudio, host = window.frameElement, wait = () => new Promise(f => setTimeout(f, 400)), look = () => [...document.getElementById("app").classList].filter(c => c.startsWith("f-")).join(" ");
-      const css = document.getElementById("fontswap") || Object.assign(document.head.appendChild(document.createElement("style")), { id: "fontswap" }), font = gap => { css.textContent = `*{transition:none!important;animation:none!important;font-family:"DejaVu Sans",Verdana!important;letter-spacing:${gap}!important}`; };
+      // Change a live CSS rule. Replacing style text would also trigger the fallback MutationObserver.
+      let css = document.getElementById("fontswap");
+      if (!css) {
+        css = document.createElement("style"); css.id = "fontswap";
+        css.textContent = '*{transition:none!important;animation:none!important;font-family:"DejaVu Sans",Verdana!important}';
+        document.head.appendChild(css);
+      }
+      const font = gap => css.sheet.cssRules[0].style.setProperty("letter-spacing", gap, "important");
+      const probe = () => document.getElementById("fitProbe").getBoundingClientRect().width;
       A.leaveDive(); font("-.05em"); host.style.width = w + "px"; host.style.height = h + "px"; if (state === "Tauchgang") { A.enterDive(); A.toggleWindow("joystick", true); } A.pause(); await wait();
-      const narrow = look(); font(".12em"); await wait(); const live = look(); window.__fill(); const out = window.__clash().out; window.dispatchEvent(new Event("resize")); await wait(); return { narrow, live, fresh: look(), out }; }, [w, h, state]);
-    const at = `${w}x${h} nach Schriftwechsel ${state}`; if (r.narrow !== r.fresh) moved++; if (r.live !== r.fresh) note(`Schriftwechsel im laufenden Spiel bleibt unbemerkt (${r.live || "nichts"} statt ${r.fresh || "nichts"})`, at); for (const what of r.out) note(what, at);
+      await document.fonts.ready;
+      const narrow = look(), before = probe(); font(".12em"); await wait();
+      const live = look(), after = probe(); window.__fill(); const out = window.__clash().out; window.dispatchEvent(new Event("resize")); await wait(); return { narrow, live, fresh: look(), out, before, after }; }, [w, h, state]);
+    const at = `${w}x${h} nach Schriftwechsel ${state}`; if (!(r.after > r.before + 1)) note("Schriftprobe ohne Breitenwechsel", at);
+    else if (r.narrow !== r.fresh) moved++;
+    if (r.live !== r.fresh) note(`Schriftwechsel im laufenden Spiel bleibt unbemerkt (${r.live || "nichts"} statt ${r.fresh || "nichts"})`, at); for (const what of r.out) note(what, at);
   }
+  for (const err of errors) note(err, "Schriftwechsel");
   if (moved < 2) note("Schriftwechsel aendert die Oberflaeche nicht, die Probe sagt nichts aus", `${moved} von 4 Fenstern`);
   await context.close(); await browser.close();
   const top = [...bad].sort((a, b) => b[1].length - a[1].length).slice(0, all ? 99 : 3).map(([what, at]) => `${what} (${at.length}x, z. B. ${at[0]})`);
