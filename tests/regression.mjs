@@ -537,7 +537,7 @@ async function edges() {
         document.head.appendChild(css);
       }
       const font = gap => css.sheet.cssRules[0].style.setProperty("letter-spacing", gap, "important");
-      const probe = () => document.getElementById("fitProbe").getBoundingClientRect().width;
+      const probe = () => document.getElementById("fitProbe")?.getBoundingClientRect().width ?? 0;
       A.leaveDive(); font("-.05em"); host.style.width = w + "px"; host.style.height = h + "px"; if (state === "Tauchgang") { A.enterDive(); A.toggleWindow("joystick", true); } A.pause(); await wait();
       await document.fonts.ready;
       const narrow = look(), before = probe(); font(".12em"); await wait();
