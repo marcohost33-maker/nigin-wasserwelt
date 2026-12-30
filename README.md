@@ -1,6 +1,6 @@
 <h1 align="center">NIGIN · Wasserwelt</h1>
 
-<p align="center"><b><a href="https://marcohost33-maker.github.io/nigin-wasserwelt/NIGIN_Wasserwelt_v5_12_2.html">▶ Im Browser spielen</a></b> &nbsp;·&nbsp; <b><a href="https://marcohost33-maker.github.io/nigin-wasserwelt/">⬇ HTML herunterladen</a></b> &nbsp;·&nbsp; Version 5.12.2</p>
+<p align="center"><b><a href="https://marcohost33-maker.github.io/nigin-wasserwelt/NIGIN_Wasserwelt_v5_15_0.html">▶ Im Browser spielen</a></b> &nbsp;·&nbsp; <b><a href="https://marcohost33-maker.github.io/nigin-wasserwelt/">⬇ HTML herunterladen</a></b> &nbsp;·&nbsp; Version 5.15.0</p>
 <p align="center"><sub>Eine Datei · läuft offline · ohne Konto · die Welt sendet keine Daten</sub></p>
 
 <p align="center"><img src="docs/screenshot.jpg" width="720" alt="Bildschirmfoto aus der Wasserwelt beim Start: ein klarer, türkisblauer Bergsee mit feinen Wellen und Sonnenglitzer, dahinter bewaldete Ufer und verschneite Gipfel. Links der Titel „Wasser. Erleben.“ mit kurzer Einleitung, darunter die Stimmungen Spiegelstille, Brise, Aare, Abendlicht, Regen und Sturm sowie ein Play-Knopf, rechts unten der Knopf „Eintauchen und erkunden“."></p>
@@ -78,7 +78,7 @@ Unter *Einstellungen → Steuerung* lassen sich Blick-Empfindlichkeit und Achsen
 | **Zwei Pumpen** | Zu- und Abfluss gleichzeitig: Bleibt mehr oder weniger Wasser im Becken? | Bilanz der Wassermenge |
 | **Aare · Drei Wochen in Brugg** | Tagesmittel vom Dezember 2023 lesen und vergleichen. | veröffentlichte Werte des [BAFU](https://www.hydrodaten.admin.ch/documents/Jahrestabellen/2016Q_23.pdf#page=1), Station 2016 |
 
-In der **Flusswerkstatt** veränderst du Damm und Sohle selbst und misst, wie viel Wasser hinüberfließt.
+In der **Flusswerkstatt** veränderst du Damm und Sohle selbst und misst, wie viel Wasser hinüberfließt. *Messprofile vergleichen* zeigt an vier vermessenen Querprofilen des East Fork River ([USGS 78-928](https://pubs.usgs.gov/of/1978/0928/report.pdf#page=44), Tabelle 4), wie genau eine Flusssohle mit weniger Messpunkten getroffen wird. Unter *Gelände aus GeoTIFF* lädst du ein eigenes Höhenraster in LV95. Es bleibt auf deinem Gerät; gespeicherte CSV- und JSON-Dateien können aber Ortsangaben enthalten.
 
 Das sind vereinfachte Modelle zum Verstehen, keine Entscheidungshilfe. In echtes Hochwasser gehört niemand.
 
@@ -124,10 +124,10 @@ Das sind vereinfachte Modelle zum Verstehen, keine Entscheidungshilfe. In echtes
 
 ## Prüfsumme
 
-SHA-256 der aktuellen Fassung. `SHA256SUMS.txt` führt auch die früheren Fassungen 4.27.1, 5.2.1, 5.3.0, 5.4.0 und 5.5.0. Sie bleiben unverändert im Repository, damit alte Links weiter funktionieren.
+SHA-256 der aktuellen Fassung. `SHA256SUMS.txt` führt auch die früheren Fassungen 4.27.1, 5.2.1, 5.3.0, 5.4.0, 5.5.0 und 5.12.2. Sie bleiben unverändert im Repository, damit alte Links weiter funktionieren.
 
 ```
-d270b25a7bd0a1b53a328c9a5f1ace91d2b402848d7613b486f9d45d99d18dfd  NIGIN_Wasserwelt_v5_12_2.html
+dfd83885008b63fc1d7c6a81fdfcd09a08e020fa97c6625ece7fd549ac9481c5  NIGIN_Wasserwelt_v5_15_0.html
 ```
 
 Was sich je Version geändert hat, steht in [CHANGELOG.md](CHANGELOG.md).
@@ -139,8 +139,8 @@ Bei jeder Änderung prüft GitHub Actions Prüfsummen, Versionsangaben, Links un
 ```
 python3 tests/check.py
 cd tests && npm ci --ignore-scripts && npx playwright install chromium
-node regression.mjs ../NIGIN_Wasserwelt_v5_12_2.html
-node mutation.mjs ../NIGIN_Wasserwelt_v5_12_2.html
+node regression.mjs ../NIGIN_Wasserwelt_v5_15_0.html
+node mutation.mjs ../NIGIN_Wasserwelt_v5_15_0.html
 node start.mjs lokal
 ```
 

@@ -13,9 +13,24 @@ Alle nennenswerten Änderungen an diesem Repository stehen hier. Die Form folgt 
 
 - *Herunterladen* auf der Startseite liefert die Datei direkt von der Seite, nicht mehr aus dem Release.
 
+## [5.15.0]
+
+Entwurf, noch nicht veröffentlicht. Neue Datei `NIGIN_Wasserwelt_v5_15_0.html`; alle früheren Fassungen bleiben unverändert liegen. Sie fasst die Zwischenstände 5.12.3 bis 5.14.1 zusammen, die nie in diesem Repository lagen. Auf echten Handys ist sie noch nicht geprüft.
+
+### Hinzugefügt
+
+- *Flusswerkstatt → Gelände aus GeoTIFF*: Ein eigenes Höhenraster in LV95 laden, einen Ausschnitt von 32 × 32 Zellen wählen und erst nach der Vorschau übernehmen. Ungeeignete Dateien werden mit Begründung abgelehnt (5.13).
+- *Flusswerkstatt → Messprofile vergleichen*: Wie gut trifft man eine Flusssohle mit weniger Messpunkten? Vier Querprofile des USGS, verglichen an immer denselben acht Prüfpunkten (5.14).
+- Der eigene Rasterentwurf lässt sich nach einer Rückfrage wieder entfernen (5.14).
+
+### Geändert
+
+- *Gleitender Seeübergang* ersetzt *See ohne Gitternetz*: Zwischen 45 und 65 % Wellenhöhe geht die direkt berechnete Seefläche stufenlos in das räumliche Netz über, statt bei 46 % zu springen (5.12.3).
+- Ohne schnelle Grafikkarte sind in der Stufe *Auto* höchstens zwei Bilder gleichzeitig in Arbeit. Kommt die Grafik nicht nach, fallen Bilder aus, während Eingaben und Wasser weiterlaufen (5.15).
+
 ## [5.12.2]
 
-Entwurf, noch nicht veröffentlicht. Neue Datei `NIGIN_Wasserwelt_v5_12_2.html`; 4.27.1, 5.2.1, 5.3.0, 5.4.0 und 5.5.0 bleiben unverändert liegen. Sie fasst die Zwischenstände 5.6.0 bis 5.12.1 zusammen, die nie in diesem Repository lagen. Auf echten Handys ist sie noch nicht geprüft.
+Entwurf, abgelöst durch 5.15.0. Neue Datei `NIGIN_Wasserwelt_v5_12_2.html`; 4.27.1, 5.2.1, 5.3.0, 5.4.0 und 5.5.0 bleiben unverändert liegen. Sie fasst die Zwischenstände 5.6.0 bis 5.12.1 zusammen, die nie in diesem Repository lagen. Auf echten Handys ist sie noch nicht geprüft.
 
 ### Hinzugefügt
 
@@ -176,7 +191,8 @@ Zwischenstand ohne Release, die Datei liegt nur im Verlauf (Commit e391ff6). Ebe
 - Erste Fassung in diesem Repository.
 
 [Unreleased]: https://github.com/marcohost33-maker/nigin-wasserwelt/compare/v4.27.1...HEAD
-[5.12.2]: https://github.com/marcohost33-maker/nigin-wasserwelt/compare/b1a4f0c...HEAD
+[5.15.0]: https://github.com/marcohost33-maker/nigin-wasserwelt/compare/d577b99...HEAD
+[5.12.2]: https://github.com/marcohost33-maker/nigin-wasserwelt/compare/b1a4f0c...d577b99
 [5.5.0]: https://github.com/marcohost33-maker/nigin-wasserwelt/compare/9823aea...b1a4f0c
 [5.4.0]: https://github.com/marcohost33-maker/nigin-wasserwelt/compare/a039805...9823aea
 [5.3.0]: https://github.com/marcohost33-maker/nigin-wasserwelt/compare/3f25c17...a039805
