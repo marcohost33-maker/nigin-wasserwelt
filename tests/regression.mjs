@@ -827,11 +827,12 @@ async function device() {
   if (slow.gl) {
     const { browser, page, errors } = await open({ width: 480, height: 320 }, false, { init: `{ const next = window.requestAnimationFrame.bind(window); window.__from = 0; const wait = f => next(t => performance.now() < window.__from ? wait(f) : f(t)); window.requestAnimationFrame = wait; }` });
     const x = await page.evaluate(async () => {
-      const A = window.NiginWaterStudio, G = WebGL2RenderingContext.prototype, get = G.getSyncParameter, out = []; await A.deviceTest({ settle: 50, measure: 50, context: false, scenes: 1 });
+      const A = window.NiginWaterStudio, G = WebGL2RenderingContext.prototype, get = G.getSyncParameter, make = G.fenceSync, out = []; await A.deviceTest({ settle: 50, measure: 50, context: false, scenes: 1 });
       for (const f of ["drawArrays", "drawElements", "drawArraysInstanced", "drawElementsInstanced"]) G[f] = () => {};
       for (const halt of [true, false]) {
-        let armed = true; window.__from = 0;   // der erste fertige Zaun des Geraetetests gibt die Messung frei
-        G.getSyncParameter = function (...a) { const v = get.apply(this, a); if (armed && v === this.SIGNALED && new Error().stack.includes("gpuLag")) { armed = false; setTimeout(() => {
+        let armed = true, first = null; window.__from = 0;   // der erste Zaun des Geraetetests gibt die Messung frei, sobald er fertig ist
+        G.fenceSync = function (...a) { const f = make.apply(this, a); if (!first && new Error().stack.includes("gpuLag")) first = f; return f; };
+        G.getSyncParameter = function (...a) { const v = get.apply(this, a); if (armed && a[0] === first && v === this.SIGNALED) { armed = false; setTimeout(() => {
           if (!halt) { window.__from = Infinity; return; } const t = performance.now(); while (performance.now() - t < 3500); window.__from = performance.now() + 150; }, 200); } return v; };
         const t0 = performance.now(), run = A.deviceTest({ settle: 50, measure: 1000, context: false, scenes: 1 }), q = await Promise.race([run, new Promise(f => setTimeout(f, 30000, "haengt"))]);
         out.push({ armed, q: q && (q.runs ? q.runs[0] : q), ms: performance.now() - t0, why: document.getElementById("deviceStatus").textContent });
