@@ -823,7 +823,8 @@ async function device() {
     if (errors.length) bad.push(errors[0]); await browser.close(); if (!x || x.bad) break;   // die weiteren Faelle bauen darauf auf und koennten je 40 s warten
   }
   // Haelt langsame Grafik die ganze Seite laenger als drei Sekunden an, ist das eine sehr langsame Messung und kein Abbruch. Bleiben die Bilder dagegen
-  // aus, waehrend die Seite frei ist, muss der Test enden. Das naechste Bild kommt hier erst 150 ms nach dem Halt, damit die Ueberwachung sicher vorher nachsieht.
+  // aus, waehrend die Seite frei ist, muss der Test enden. Das naechste Bild kommt hier erst vier Zeitschritte nach dem Halt, damit die Ueberwachung sicher vorher nachsieht.
+  // Eine feste Wartezeit genuegt dafuer nicht: Mit 150 ms blieb der eingebaute Fehler einmal unentdeckt.
   if (slow.gl) {
     const { browser, page, errors } = await open({ width: 480, height: 320 }, false, { init: `{ const next = window.requestAnimationFrame.bind(window); window.__from = 0; const wait = f => next(t => performance.now() < window.__from ? wait(f) : f(t)); window.requestAnimationFrame = wait; }` });
     const x = await page.evaluate(async () => {
@@ -833,7 +834,8 @@ async function device() {
         let armed = true, first = null; window.__from = 0;   // der erste Zaun des Geraetetests gibt die Messung frei, sobald er fertig ist
         G.fenceSync = function (...a) { const f = make.apply(this, a); if (!first && new Error().stack.includes("gpuLag")) first = f; return f; };
         G.getSyncParameter = function (...a) { const v = get.apply(this, a); if (armed && a[0] === first && v === this.SIGNALED) { armed = false; setTimeout(() => {
-          if (!halt) { window.__from = Infinity; return; } const t = performance.now(); while (performance.now() - t < 3500); window.__from = performance.now() + 150; }, 200); } return v; };
+          window.__from = Infinity; if (!halt) return; const t = performance.now(); while (performance.now() - t < 3500);
+          let k = 0; const id = setInterval(() => { if (++k >= 4) { clearInterval(id); window.__from = 0; } }, 80); }, 200); } return v; };
         const t0 = performance.now(), run = A.deviceTest({ settle: 50, measure: 1000, context: false, scenes: 1 }), q = await Promise.race([run, new Promise(f => setTimeout(f, 30000, "haengt"))]);
         out.push({ armed, q: q && (q.runs ? q.runs[0] : q), ms: performance.now() - t0, why: document.getElementById("deviceStatus").textContent });
       }
@@ -841,9 +843,10 @@ async function device() {
     }), [held, gone] = x;
     if (held.armed || gone.armed) bad.push("Halt der Seite nicht nachgestellt");
     else if (!held.q) bad.push(`Halt der Seite bricht den Geraetetest ab: ${held.why}`);
-    else if (!(held.q.max >= 3500) || held.q.rating === "flüssig") bad.push(`Halt der Seite fehlt in der Messung: laengstes Bild ${held.q.max?.toFixed(0)} ms, ${held.q.rating}`);
+    // Gesamtzeit nach der Uhr. Der laengste Bildabstand taugt hier nicht: Nach dem Halt nennt der Browser fuer ein Bild zuweilen einen aelteren Zeitpunkt (gemessen 2950 ms).
+    else if (!(held.q.real * held.q.drawn >= 3500) || held.q.rating !== "zu langsam") bad.push(`Halt der Seite fehlt in der Messung: ${(held.q.real * held.q.drawn).toFixed(0)} ms fuer ${held.q.drawn} Bilder, ${held.q.rating}`);
     else if (gone.q !== null || !gone.why.includes("Keine neuen Bilder")) bad.push(`ausbleibende Bilder nicht erkannt: ${gone.q === "haengt" ? "Geraetetest endet nicht" : gone.why}`);
-    else log.push(`Halt von ${(held.q.max / 1000).toFixed(1)} s mitgemessen, ausbleibende Bilder nach ${(gone.ms / 1000).toFixed(1)} s erkannt`);
+    else log.push(`Halt von 3.5 s mitgemessen (${(held.q.real * held.q.drawn / 1000).toFixed(1)} s fuer ${held.q.drawn} Bilder), ausbleibende Bilder nach ${(gone.ms / 1000).toFixed(1)} s erkannt`);
     if (errors.length) bad.push(errors[0]); await browser.close();
   }
   // Der Ausfall meldet sich erst nach der Frist des Geraetetests. Die Grafik muss trotzdem zurueckkommen.
